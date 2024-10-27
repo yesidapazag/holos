@@ -4,7 +4,10 @@ namespace App\Livewire\Permiso;
 
 use App\Models\Permiso;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,11 +21,25 @@ class Solicitud extends Component
 
     public $crud;
 
+    public $idDepartamento, $idTipo, $idEstado;
+
+    public $startDate, $endDate;
+
     function mount(Request $request) : void {
         $this->search = "";
         $this->tituloPagina = "Listado de solicitudes";
         $this->crud = $request->attributes->get('permisos');
-        //dd($this->crud);
+        $this->idDepartamento = $this->idTipo = $this->idEstado = '';
+
+        $this->startDate = Carbon::now()->format('Y-m-d');
+        $this->endDate = Carbon::now()->format('Y-m-d');
+    }
+
+    #[On('update-range')]
+    public function updateDateRange($start, $end)
+    {
+        $this->startDate = $start;
+        $this->endDate = $end;
     }
 
     function setEstado($id, $estado) : void {
@@ -67,6 +84,16 @@ class Solicitud extends Component
                                 ->when(!$user->hasPermissionTo(3) && !$user->hasPermissionTo(2) && $user->hasPermissionTo(1), function($q) use ($empleado){
                                     $q->where('servicioId', $empleado->servicioId);
                                 })
+                                ->when(!empty($this->idDepartamento), function($q){
+                                    $q->where('departamentoId', $this->idDepartamento);
+                                })
+                                ->when(!empty($this->idTipo), function($q){
+                                    $q->where('tipoId', $this->idTipo);
+                                })
+                                ->when(!empty($this->idEstado), function($q){
+                                    $q->where('estadoId', $this->idEstado);
+                                })
+                                ->whereBetween(DB::raw("DATE(created_at)"),[$this->startDate, $this->endDate])
                                 ->paginate(10);
         }else{
             $permisos = collect();
@@ -75,6 +102,10 @@ class Solicitud extends Component
         $botonAprueba = (bool) count(array_intersect($permisosIds, [1,2,3]));
         $botonHora = in_array(4, $permisosIds);
 
-        return view('livewire.permiso.solicitud', compact('permisos', 'botonAprueba', 'botonHora'));
+        $departamentos = select_values('departamento_hospital', 'descripcion', [], ['descripcion', 'asc']);
+        $tipos = select_values('tipo_permiso', 'descripcion', [], ['descripcion', 'asc']);
+        $estados = select_values('estado_permiso', 'descripcion', [], ['descripcion', 'asc']);
+
+        return view('livewire.permiso.solicitud', compact('permisos', 'botonAprueba', 'botonHora', 'departamentos', 'tipos', 'estados'));
     }
 }

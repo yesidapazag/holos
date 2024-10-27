@@ -77,18 +77,19 @@
                             <tbody>
                                 @foreach ($departamentosRol as $departamento)
                                     <tr>
-                                        <th class="text-center departamento text-danger" colspan="{{ count($turnos) + count($diasMes)+2 }}">
+                                        <th class="text-center departamento text-danger" colspan="{{ count($turnos) + count($diasMes)+4 }}">
                                             {{ strtoupper($departamento->descripcion) }}
                                         </th>
                                     </tr>
                                     @foreach ($departamento->servicios as $servicio)
                                         @if ($servicio->roles->count() > 0)
                                             <tr>
-                                                <th class="servicio text-primary" colspan="{{ count($turnos) + count($diasMes)+2 }}">
+                                                <th class="servicio text-primary" colspan="{{ count($turnos) + count($diasMes)+4 }}">
                                                     {{ $servicio->descripcion }}
                                                 </th>
                                             </tr>
                                             <tr>
+                                                <th rowspan="2" class="vcent">DNI</th>
                                                 <th rowspan="2" class="vcent">NOMBRES</th>
                                                 @foreach ($diasMes as $i => $dia)
                                                     <th class="hcent cab-rol">{{ $i }}</th>
@@ -115,6 +116,9 @@
                                                     });
                                                 @endphp
                                                 <tr>
+                                                    <td style="white-space: nowrap;">
+                                                        {{ $empleado->empleado->nroDocumento }}
+                                                    </td>
                                                     <td style="white-space: nowrap;">
                                                         {{ strtoupper($empleado->empleado->nombreCompleto()) }}<br>
                                                         {{ $empleado->empleado->cargo?->descripcion }}

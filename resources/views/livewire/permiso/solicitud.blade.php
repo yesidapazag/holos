@@ -11,8 +11,26 @@
                 <div class="card-header">
                     <div class="row">
                         <div class="col-md-3">
-                            <label class="form-label" for="basicInput">Buscar usuario</label>
-                            <input type="text" class="form-control form-control-sm" id="basicInput" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
+                            <label class="form-label" for="filUsr">Buscar usuario</label>
+                            <input type="text" class="form-control form-control-sm" id="filUsr" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label" for="filDate">Rango de fechas</label>
+                            <div x-data="partAlpine($wire)">
+                                <input type="text" id="filDate" class="form-control form-control-sm" name="daterange">
+                            </div>
+                        </div>
+                        {{-- <div class="col-md-3">
+                            <label class="form-label" for="basicInput">Departamento</label>
+                            <x-select :datas="$departamentos" wire:model.live="idDepartamento"/>
+                        </div> --}}
+                        <div class="col-md-3">
+                            <label class="form-label" for="selTipo">Tipos</label>
+                            <x-select :datas="$tipos" id="selTipo" wire:model.live="idTipo"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="selEstados">Estados</label>
+                            <x-select :datas="$estados" id="selEstados" wire:model.live="idEstado"/>
                         </div>
                     </div>
                 </div>
@@ -24,8 +42,8 @@
                                     <th>Fecha</th>
                                     <th>Nombres</th>
                                     <th>Tipo</th>
-                                    <th>Departamento</th>
-                                    <th>Servicio</th>
+                                    {{-- <th>Departamento</th>
+                                    <th>Servicio</th> --}}
                                     <th>Estado</th>
                                     <th>Salida</th>
                                     <th>Retorno</th>
@@ -39,8 +57,8 @@
                                             <td>{{ date('d/m/Y', strtotime($item->created_at)) }}</td>
                                             <td>{{ $item->empleado->nombreCompleto() }}</td>
                                             <td>{{ $item->tipo->descripcion }}</td>
-                                            <td>{{ $item->departamento->descripcion }}</td>
-                                            <td>{{ $item->servicio->descripcion }}</td>
+                                            {{-- <td>{{ $item->departamento->descripcion }}</td>
+                                            <td>{{ $item->servicio->descripcion }}</td> --}}
                                             <td>
                                                 <span class="{{ $item->estado->class }}">{{ $item->estado->descripcion }}</span>
                                             </td>
@@ -128,6 +146,7 @@
         </div>
     </div>
     @livewire('permiso.form-detalle')
+    
 </x-content-body>
 
 @push('scripts')
@@ -159,5 +178,80 @@
             }
         });
     }
+    document.addEventListener('alpine:initializing', () => {
+        
+        Alpine.data('partAlpine', (wire) => ({
+            isLoading       : false,
+            startDate       : '',
+            endDate         : '',
+            medicId         : '',
+            medicName       : '',
+            consultingRooms : [],
+            init(){
+                this.initDaterangePicker()
+            },
+            initDaterangePicker(){
+                const alpineContext = this;
+                let start = moment();
+                let end = moment();
+                function cb(start, end) {
+                    alpineContext.startDate = start.format('YYYY-MM-DD')
+                    alpineContext.endDate = end.format('YYYY-MM-DD')
+                    wire.dispatch('update-range', [alpineContext.startDate, alpineContext.endDate]);
+                }
+                $("input[name='daterange']").daterangepicker({
+                    startDate: start,
+                    endDate: end,
+                    locale: {
+                        "format": "DD/MM/YYYY",
+                        "separator": " - ",
+                        "applyLabel": "Aplicar",
+                        "cancelLabel": "Cancelar",
+                        "fromLabel": "Desde",
+                        "toLabel": "Hasta",
+                        "customRangeLabel": "Personalizado",
+                        "daysOfWeek": [
+                            "Do",
+                            "Lu",
+                            "Ma",
+                            "Mi",
+                            "Ju",
+                            "Vi",
+                            "Sa"
+                        ],
+                        "monthNames": [
+                            "Enero",
+                            "Febrero",
+                            "Marzo",
+                            "Abril",
+                            "Mayo",
+                            "Junio",
+                            "Julio",
+                            "Agusto",
+                            "Septiembre",
+                            "Octubre",
+                            "Noviembre",
+                            "Diciembre"
+                        ],
+                        "firstDay": 1
+                    },
+                    autoApply: true,
+                    opens: 'right',
+                    ranges: {
+                        'Hoy': [moment(), moment()],
+                        'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Últimos 7 Días': [moment().subtract(6, 'days'), moment()],
+                        'Últimos 30 Días': [moment().subtract(29, 'days'), moment()],
+                        'Este Mes': [moment().startOf('month'), moment().endOf('month')],
+                        'Último Mes': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                        /* 'Este Año': [moment().startOf('year'), moment().endOf('year')], */
+                    },
+                    "alwaysShowCalendars": true
+                }, cb);
+
+                cb(start, end);
+            },
+        }))
+    })
 </script>
 @endpush
