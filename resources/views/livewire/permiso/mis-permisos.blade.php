@@ -1,4 +1,11 @@
 <x-content-body :title='$tituloPagina'>
+    <x-slot name="buttons">
+        <button class="btn btn-relief-primary" wire:click='muestraModal'>
+            <i class="fa-solid fa-plus"></i>
+            Imprimir mis salidas
+        </button>
+    </x-slot>
+
     <div class="row" id="basic-table">
         <div class="col-12">
             <div class="card">
@@ -33,8 +40,8 @@
                                     <th>Fecha</th>
                                     <th>Autoriza</th>
                                     <th>Tipo</th>
-                                    <th>Departamento</th>
-                                    <th>Servicio</th>
+                                    {{-- <th>Departamento</th>
+                                    <th>Servicio</th> --}}
                                     <th>Estado</th>
                                     <th>Salida</th>
                                     <th>Retorno</th>
@@ -47,8 +54,8 @@
                                             <td>{{ date('d/m/Y', strtotime($item->created_at)) }}</td>
                                             <td>{{ $item->autoriza?->nombreCompleto() }}</td>
                                             <td>{{ $item->tipo->descripcion }}</td>
-                                            <td>{{ $item->empleado->departamento->descripcion }}</td>
-                                            <td>{{ $item->empleado->servicio->descripcion }}</td>
+                                            {{-- <td>{{ $item->empleado->departamento->descripcion }}</td>
+                                            <td>{{ $item->empleado->servicio->descripcion }}</td> --}}
                                             <td>
                                                 <span class="{{ $item->estado->class }}">{{ $item->estado->descripcion }}</span>
                                             </td>
