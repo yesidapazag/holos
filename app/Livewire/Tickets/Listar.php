@@ -17,6 +17,7 @@ class Listar extends Component
 
     public function mount(Request $request) : void {
         $this->search = "";
+        $this->tituloPagina = "Listado de Tickets";
         $this->crud = $request->attributes->get('permisos');
         //dd($this->crud);
     }
@@ -24,19 +25,19 @@ class Listar extends Component
     function setEstado($id, $estado) : void {
             
         //dd($id);
-            $ticket = OtmTicket::find($id);
-            if(auth()->user()->id == $ticket->idSolicita && $estado != 6){
-                $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio ticket']);
-            }else{
-                $datos = [];
-        
-                if($estado == 2){
-                    $datos['idRecepciona'] = auth()->user()->id;
-                    $datos['fechaAsignado'] = now();
-                }
-                
-                OtmTicket::where('id', $id)->update(array_merge($datos, ['idEstadoTicket' => $estado]));
+        $ticket = OtmTicket::find($id);
+        if(auth()->user()->id == $ticket->idSolicita && $estado != 6){
+            $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio ticket']);
+        }else{
+            $datos = [];
+    
+            if($estado == 2){
+                $datos['idPersonalAtiende'] = auth()->user()->id;
+                $datos['fechaAsignado'] = now();
             }
+            
+            OtmTicket::where('id', $id)->update(array_merge($datos, ['idEstadoTicket' => $estado]));
+        }
     }
 
     function setTipo ($id, $tipo) : void {

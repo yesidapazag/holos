@@ -1,9 +1,9 @@
 <x-content-body :title='$tituloPagina'>
     <x-slot name="buttons">
-        {{-- <button class="btn btn-relief-primary" wire:click='muestraModal'>
+        <button class="btn btn-relief-primary" wire:click='muestraModal'>
             <i class="fa-solid fa-plus"></i>
-            Registrar
-        </button> --}}
+            Registrar Ticket
+        </button>
     </x-slot>
     <div class="row" id="basic-table">
         <div class="col-12">
@@ -102,6 +102,7 @@
     </div>
 
     @livewire('tickets.detalle-ticket')
+    @livewire('tickets.ticket')
 </x-content-body>
 
 @push('scripts')

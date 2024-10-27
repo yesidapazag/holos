@@ -20,6 +20,7 @@ class Solicitud extends Component
 
     function mount(Request $request) : void {
         $this->search = "";
+        $this->tituloPagina = "Listado de solicitudes";
         $this->crud = $request->attributes->get('permisos');
         //dd($this->crud);
     }
