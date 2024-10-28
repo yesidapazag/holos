@@ -131,4 +131,9 @@ if(!function_exists('mayusculas')){
         return encoding(mb_strtoupper($text, 'UTF-8'));
     }
 }
+if(!function_exists('minusculas')){
+    function minusculas($text) : string {
+        return mb_strtolower($text, 'UTF-8');
+    }
+}
     

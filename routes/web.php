@@ -85,6 +85,7 @@ Route::group(['middleware'=> 'auth'],function() {
     Route::prefix('permiso')->group(function () {
         Route::get('solicitud', Solicitud::class)->name('permiso.solicitud');
         Route::get('mis-permisos', MisPermisos::class)->name('permiso.mis-permisos');
+        Route::get('mis-permisos-pdf/', [App\Http\Controllers\PermisoController::class, 'misPermisosPdf'])->name('permiso.mis-permisos-pef');
     });
 
     Route::prefix('ticket')->group(function () {

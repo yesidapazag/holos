@@ -41,7 +41,7 @@ class MisPermisos extends Component
                             ->when(!empty($this->idEstado), function($q){
                                 $q->where('estadoId', $this->idEstado);
                             })
-                            ->whereBetween(DB::raw("DATE(created_at)"),[$this->startDate, $this->endDate])
+                            ->whereBetween(DB::raw("DATE(fechaHoraSalida)"),[$this->startDate, $this->endDate])
                             ->orderBy('id', 'desc')
                             ->paginate(10);
 

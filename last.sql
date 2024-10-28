@@ -16,8 +16,8 @@
 
 
 -- Dumping database structure for holos
-CREATE DATABASE IF NOT EXISTS `holos` /*!40100 DEFAULT CHARACTER SET latin1 COLLATE latin1_swedish_ci */;
-USE `holos`;
+CREATE DATABASE IF NOT EXISTS `holos2` /*!40100 DEFAULT CHARACTER SET latin1 COLLATE latin1_swedish_ci */;
+USE `holos2`;
 
 -- Dumping structure for table holos.ambientes
 CREATE TABLE IF NOT EXISTS `ambientes` (

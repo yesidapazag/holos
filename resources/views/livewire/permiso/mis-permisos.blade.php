@@ -1,7 +1,7 @@
 <x-content-body :title='$tituloPagina'>
     <x-slot name="buttons">
-        <button class="btn btn-relief-primary" wire:click='muestraModal'>
-            <i class="fa-solid fa-plus"></i>
+        <button class="btn btn-relief-primary" id="btnPrintSalidas" wire:loading.attr='disabled'>
+            <i class="fa-solid fa-print"></i>
             Imprimir mis salidas
         </button>
     </x-slot>
@@ -17,6 +17,8 @@
                         </div> --}}
                         <div class="col-sm-2">
                             <label class="form-label" for="filDate">Rango de fechas</label>
+                            <input type="text" class="hidden" id="from" wire:model.live="startDate">
+                            <input type="text" class="hidden" id="to" wire:model.live="endDate">
                             <div x-data="partAlpine($wire)">
                                 <input type="text" id="filDate" class="form-control form-control-sm" name="daterange">
                             </div>
@@ -27,8 +29,8 @@
                             <x-select :datas="$tipos" id="selTipo" wire:model.live="idTipo"/>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label" for="selEstados">Estados</label>
-                            <x-select :datas="$estados" id="selEstados" wire:model.live="idEstado"/>
+                            <label class="form-label" for="selEstado">Estados</label>
+                            <x-select :datas="$estados" id="selEstado" wire:model.live="idEstado"/>
                         </div>
                     </div>
                 </div>
@@ -188,6 +190,15 @@
                 cb(start, end);
             },
         }))
+    });
+    $('#btnPrintSalidas').click(function(){
+        let from = $('#from').val();
+        let to = $('#to').val();
+        let tipo = $('#selTipo').val();
+        let estado = $('#selEstado').val();
+
+        let ruta = @json(route('permiso.mis-permisos-pef')) + '?from=' + from + '&to=' + to + '&tipo=' + tipo + '&estado=' + estado;
+        window.open(ruta, '_blank');
     })
 </script>
 @endpush
