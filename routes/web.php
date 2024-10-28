@@ -63,6 +63,7 @@ Route::group(['middleware'=> 'auth'],function() {
     Route::prefix('rol')->group(function () {
         Route::get('general', App\Livewire\Rol\General::class)->name('rol.general');
         Route::get('administracion', App\Livewire\Rol\Administracion::class)->name('rol.administracion');
+        Route::get('variacion-rol', App\Livewire\Rol\VariacionRol::class)->name('rol.variacionrol');
 
         Route::get('pdf/{idRol}', [App\Http\Controllers\RolController::class, 'pdf'])->name('rol.pdf');
         Route::get('general-xlsx/', [App\Http\Controllers\RolController::class, 'generalXls'])->name('rol.general-xlsx');

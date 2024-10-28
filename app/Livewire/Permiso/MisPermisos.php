@@ -28,6 +28,13 @@ class MisPermisos extends Component
     {
         $this->startDate = $start;
         $this->endDate = $end;
+        
+        $this->resetPage();
+    }
+    public function updated($property) : void {
+        if(in_array($property, ['idTipo', 'idEstado', 'search'])){
+            $this->resetPage();
+        }
     }
     public function render()
     {

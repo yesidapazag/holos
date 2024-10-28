@@ -40,6 +40,7 @@ class Solicitud extends Component
     {
         $this->startDate = $start;
         $this->endDate = $end;
+        $this->resetPage();
     }
 
     function setEstado($id, $estado) : void {
@@ -64,6 +65,13 @@ class Solicitud extends Component
             Permiso::where('id', $id)->update(array_merge($datos, ['estadoId' => $estado]));
         }
 
+    }
+
+    
+    public function updated($property) : void {
+        if(in_array($property, ['idTipo', 'idEstado', 'search'])){
+            $this->resetPage();
+        }
     }
 
     public function render()
