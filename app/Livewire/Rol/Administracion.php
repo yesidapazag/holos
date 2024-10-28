@@ -40,7 +40,13 @@ class Administracion extends Component
         $this->crud = $request->attributes->get('permisos');
     }
     function changeDepartamento($init = false) : void {
-        $this->servicios = select_values('servicio', 'descripcion', ['departamentoId', $this->rol->departamentoId], ['descripcion', 'asc']);
+        if($this->user->hasPermissionTo(1)){
+            $where = ['id', $this->user->empleado->servicioId];
+        }else{
+            $where = ['departamentoId', $this->rol->departamentoId];
+        }
+        $this->servicios = select_values('servicio', 'descripcion', $where, ['descripcion', 'asc']);
+        
         if(!$init)
             $this->rol->servidioId = "";
     }
@@ -159,16 +165,27 @@ class Administracion extends Component
     public function render()
     {
         $rolesGeneral = $this->user->hasPermissionTo(5);
-        
-        $roles = Rol::when(!$rolesGeneral, function($q){
-                            $q->where('departamentoId', $this->empleado->departamentoId);
-                        })
-                        ->where('anio', $this->filAnio)
+        $jefeServicio = $this->user->hasPermissionTo(1);
+
+
+        if($jefeServicio){
+            $roles = Rol::where('anio', $this->filAnio)
                         ->where('mes', $this->filMes)
-                        ->when(!empty($this->filDepartamento), function($q){
-                            $q->where('departamentoId', $this->filDepartamento);
-                        })
+                        ->where('servicioId', $this->user->empleado->servicioId)
                         ->paginate(10);
+        }else{
+            $roles = Rol::when(!$rolesGeneral, function($q){
+                        $q->where('departamentoId', $this->empleado->departamentoId);
+                    })
+                    ->where('anio', $this->filAnio)
+                    ->where('mes', $this->filMes)
+                    ->when(!empty($this->filDepartamento), function($q){
+                        $q->where('departamentoId', $this->filDepartamento);
+                    })
+                    ->paginate(10);
+        }
+        
+        
         
         return view('livewire.rol.administracion', compact('roles'));
     }

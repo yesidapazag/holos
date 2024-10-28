@@ -9,6 +9,7 @@ use CustomPdf;
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class RolController extends Controller
@@ -359,11 +360,8 @@ class RolController extends Controller
         $pdf = new CustomPdf('L', 'mm', 'A4');
         $pdf->AddPage();
         $pdf->AliasNbPages();
+        $pdf->showFooter(2);
         $pdf->SetTitle(encoding($titulo));
-
-        $pdf->SetFillColor(247,201,91);
-
-        $pdf->setFont('Courier');
         $this->cabeceraGeneralPdf($pdf, $h, $h3, $size1, $size2, $w, $diasMes, $meses, $mes, $anio, $parametros);
 
         foreach ($departamentosRol as $dep) {
@@ -400,13 +398,18 @@ class RolController extends Controller
                     $totalHoras = 0;
                     foreach ($diasMes as $i => $dia) {
                         $turno = "";
+                        $color = "";
                         foreach ($empleado->detalles as $detalle) {
                             if($detalle->dia == $i) {
                                 $turno = $detalle->turno;
+                                $color = $detalle->color;
                                 $totalHoras += $detalle->rTurno->horas;
                             }
                         }
-                        $pdf->Cell($w, $h2, $turno,1,0,'C');
+                        $fill = $this->hexToRgb($color);
+                
+                        $pdf->SetFillColor($fill[0],$fill[1],$fill[2]);
+                        $pdf->Cell($w, $h2, $turno,1,0,'C',1);
                     }
         
                     $pdf->Ln();
@@ -422,7 +425,10 @@ class RolController extends Controller
     function cabeceraGeneralPdf($pdf, $h, $h3, $size1, $size2, $w, $diasMes, $meses, $mes, $anio, $parametros) : void {
         
         $pdf->setFontSize($size1);
+
+        $pdf->setFont('Courier');
         $pdf->setBold(true);
+        $pdf->SetFillColor(247,201,91);
         $pdf->Cell(0, $h, 'PROGRAMACION DE PERSONAL', 0, 1, 'C');
         $pdf->Cell(0, $h, $parametros[0]['valor'].' '.$meses[$mes].' '.$anio, 0, 1, 'C');
 
@@ -616,6 +622,10 @@ class RolController extends Controller
                             if(!is_null($turno)){
                                 $letra = numeroLetra($i + 5);
                                 $sheet->setCellValue($letra.$ini, $turno->turno);
+                                if(!is_null($turno->color)){
+                                    $sheet->getStyle($letra.$ini)->getFill()->setFillType(Fill::FILL_SOLID);
+                                    $sheet->getStyle($letra.$ini)->getFill()->getStartColor()->setARGB($turno->color);
+                                }
                             }
                         }
                         $ini++;

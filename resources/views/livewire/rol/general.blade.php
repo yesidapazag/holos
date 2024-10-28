@@ -133,9 +133,11 @@
                                                     @foreach ($diasMes as $i => $dia)
                                                         @php
                                                             $turno = "";
+                                                            $color = "";
                                                             foreach ($empleado->detalles as $detalle) {
                                                                 if($detalle->dia == $i) {
                                                                     $turno = $detalle->turno;
+                                                                    $color = 'background-color:#'.$detalle->color;
                                                                     $totalHoras += $detalle->rTurno->horas;
 
                                                                     $turnos->transform(function ($item) use ($turno) {
@@ -148,7 +150,11 @@
                                                                 }
                                                             }
                                                         @endphp
-                                                        <td class="hcent">{{ $turno }}</td>
+                                                        <td class="hcent"
+                                                            style="{{ $color }}"
+                                                        >
+                                                            {{ $turno }}
+                                                        </td>
                                                     @endforeach
                                                     @hasanyrole('Administrador|Jefe Servicio|Jefe departamento|Recursos Humanos')
                                                         @foreach ($turnos as $turno)

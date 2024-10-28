@@ -165,7 +165,7 @@
                                     @hasanyrole('Jefe departamento')
                                     @if ($rol->estadoId != 2 && $rol->departamento?->id == $idDepartamentoUsuario )
                                         <td wire:click="muestraModalTurno({{ $rolEmpleadoId }}, '{{ $turno }}', {{ $dia }})" 
-                                            class="hcent turno" 
+                                            class="hcent turno"
                                             style="{{ $color }}"
                                         >
                                             {{ $turno }}
