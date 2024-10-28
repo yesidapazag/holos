@@ -7,17 +7,43 @@ class CustomPdf extends Fpdf
     protected $widths;
     protected $aligns;
     protected $cfonts;
-    protected $showFooter = true;
+    protected $showFooter = 1;
     var $angle=0;
     
     function showFooter($action) : void {
         $this->showFooter = $action;
     }
     function Footer(): void{
-        if($this->showFooter){
+        if($this->showFooter == 1){
             $this->SetXY(10,-15);
             $this->SetFont('Arial', 'I', 8);
-            $this->Cell(0, 10, $this->PageNo().'/{nb}', 0, 0, 'C');
+            $this->Cell(0, 5, $this->PageNo().'/{nb}', 0, 0, 'C');
+        }
+        else if($this->showFooter == 2){
+            $this->SetXY(10,-15);
+            $this->SetFont('Arial', 'I', 8);
+
+            $this->SetFillColor(0,176,240);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(20, 5, 'RED Islay', 0, 0);
+
+            $this->SetFillColor(255,255,255);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(30, 5, 'Hospital Alto Inclan', 0, 0);
+
+            $this->SetFillColor(255,255,0);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(30, 5, 'C.S. Villa Lourdes', 0, 0);
+
+            $this->SetFillColor(0,176,80);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(20, 5, 'C.S. Mejia', 0, 0);
+
+            $this->SetFillColor(255,192,0);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(20, 5, 'C.S. Matarani', 0, 0);
+
+            $this->Cell(132, 5, $this->PageNo().'/{nb}', 0, 0, 'R');
         }
     }
 

@@ -50,3 +50,29 @@
 .cab-rol{
     /* padding: 0px 7px !important; */
 }
+.table-leyenda > :not(caption) > * > * {
+    padding: 0px;
+}
+.table-leyenda .text {
+    padding-right: 20px;
+    padding-left: 5px;
+}
+.table-leyenda .cube {
+    border: 1px solid black;
+    width: 20px;
+}
+.table-leyenda .hospital{
+    background-color: #FFFFFF;
+}
+.table-leyenda .lourdes{
+    background-color: #FFFF00;
+}
+.table-leyenda .mejia{
+    background-color: #00B050;
+}
+.table-leyenda .matarani{
+    background-color: #FFC000;
+}
+.table-leyenda .red{
+    background-color: #00B0F0;
+}

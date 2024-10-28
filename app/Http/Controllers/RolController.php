@@ -15,6 +15,7 @@ class RolController extends Controller
 {
     function pdf($idRol) : void {
         $rol = Rol::with('empleados.detalles.rTurno')->find($idRol);
+        
         $diasMes = getDiasMes($rol->anio, $rol->mes);
         $titulo = $rol->departamento->descripcion.' - '.$rol->servicio->descripcion.' ('.$rol->mes().' '.$rol->anio.')';
 
@@ -26,12 +27,14 @@ class RolController extends Controller
         $size3 = 7;
         /*277*/
         $h = 4;
+        $h1 = 6;
         $h2 = 8;
         $h3 = 12;
 
         $pdf = new CustomPdf('L', 'mm', 'A4');
         $pdf->AddPage();
         $pdf->AliasNbPages();
+        $pdf->showFooter(2);
         $pdf->SetTitle(encoding($titulo));
         $pdf->SetFillColor(247,201,91);
         $pdf->setFont('Helvetica');
@@ -97,28 +100,33 @@ class RolController extends Controller
         $pdf->Ln();
 
         foreach ($rol->empleados as $i => $empleado){
-            $pdf->Cell(7, $h2, ($i+1),1,0,'C');
+            $pdf->Cell(7, $h1, ($i+1),1,0,'C');
 
             $x = $pdf->getX();
             $y = $pdf->getY();
-            $pdf->Cell(75, $h2/2, mayusculas($empleado->empleado->nombreCompleto()),0,1);
+            $pdf->Cell(75, $h1/2, mayusculas($empleado->empleado->nombreCompleto()),0,1);
 
             $pdf->SetX($x);
-            $pdf->Cell(75, $h2/2, mayusculas($empleado->empleado->cargo?->descripcion),'B');
+            $pdf->Cell(75, $h1/2, mayusculas($empleado->empleado->cargo?->descripcion),'B');
             $pdf->SetXY($x+75, $y);
             $totalHoras = 0;
             foreach ($diasMes as $i => $dia) {
                 $turno = "";
+                $color = "";
                 foreach ($empleado->detalles as $detalle) {
 
                     if($detalle->dia == $i) {
                         $turno = $detalle->turno;
+                        $color = $detalle->color;
                         $totalHoras += $detalle->rTurno->horas;
                     }
                 }
-                $pdf->Cell($w, $h2, $turno,1,0,'C');
+                $fill = $this->hexToRgb($color);
+                
+                $pdf->SetFillColor($fill[0],$fill[1],$fill[2]);
+                $pdf->Cell($w, $h1, $turno,1,0,'C',1);
             }
-            $pdf->Cell($w, $h2, $totalHoras,1,0,'C');
+            $pdf->Cell($w, $h1, $totalHoras,1,0,'C');
 
             $pdf->Ln();
         }
@@ -126,6 +134,24 @@ class RolController extends Controller
 
         $pdf->Output('I', encoding($titulo).'.pdf');
         exit();
+    }
+    function hexToRgb($hex) : array | null {
+        
+        // Convertir el valor hexadecimal a RGB
+        if (strlen($hex) == 6) {
+            list($r, $g, $b) = sscanf($hex, "%02x%02x%02x");
+        } elseif (strlen($hex) == 3) {
+            // Para códigos cortos como "#fff"
+            list($r, $g, $b) = sscanf($hex, "%1x%1x%1x");
+            $r = $r * 17; // Expandir el valor a 255
+            $g = $g * 17; // Expandir el valor a 255
+            $b = $b * 17; // Expandir el valor a 255
+        } else {
+            //para cualquier error retorn blanco por defecto
+            return [255, 255, 255];
+        }
+    
+        return [$r, $g, $b];
     }
 
     function resumenRol(Request $request) : void {
@@ -530,13 +556,14 @@ class RolController extends Controller
 
         $sheet->setTitle('Rol');
         $sheet->getColumnDimension('A')->setWidth(5);
-        $sheet->getColumnDimension('B')->setWidth(30);
-        $sheet->getColumnDimension('C')->setWidth(15);
-        $sheet->getColumnDimension('D')->setWidth(10);
-        for ($i = 5; $i <= 45 ; $i++) {
+        $sheet->getColumnDimension('B')->setWidth(10);
+        $sheet->getColumnDimension('C')->setWidth(30);
+        $sheet->getColumnDimension('D')->setWidth(15);
+        $sheet->getColumnDimension('E')->setWidth(10);
+        for ($i = 6; $i <= 45 ; $i++) {
             $sheet->getColumnDimension(numeroLetra($i))->setWidth(5);
         }
-        $sheet->getStyle('A'.$ini.':'.numeroLetra(count($diasMes)+5).($ini+1))->applyFromArray($headerStyle);
+        $sheet->getStyle('A'.$ini.':'.numeroLetra(count($diasMes)+6).($ini+1))->applyFromArray($headerStyle);
         
 
         
@@ -547,11 +574,12 @@ class RolController extends Controller
                 ->setCellValue('D'.$ini, 'CONTRATO'); */
 
         $sheet->mergeCells('A'.$ini.':A'.$ini+1)->setCellValue('A'.$ini,'N°');
-        $sheet->mergeCells('B'.$ini.':B'.$ini+1)->setCellValue('B'.$ini,'APELLIDO Y NOMBRES');
-        $sheet->mergeCells('C'.$ini.':C'.$ini+1)->setCellValue('C'.$ini,'CARGO');
-        $sheet->mergeCells('D'.$ini.':D'.$ini+1)->setCellValue('D'.$ini,'CONTRATO');
+        $sheet->mergeCells('A'.$ini.':A'.$ini+1)->setCellValue('B'.$ini,'Nro. Doc.');
+        $sheet->mergeCells('B'.$ini.':B'.$ini+1)->setCellValue('C'.$ini,'APELLIDO Y NOMBRES');
+        $sheet->mergeCells('C'.$ini.':C'.$ini+1)->setCellValue('D'.$ini,'CARGO');
+        $sheet->mergeCells('D'.$ini.':D'.$ini+1)->setCellValue('E'.$ini,'CONTRATO');
         
-        $iniTurnos = 4;
+        $iniTurnos = 5;
 
         foreach ($diasMes as $i => $dia) {
             $letra = numeroLetra($iniTurnos + $i);
@@ -565,27 +593,28 @@ class RolController extends Controller
         $ini += 2;
 
         foreach ($departamentosRol as $departamento) {
-            $sheet->mergeCells('A'.$ini.':'.numeroLetra(count($diasMes)+5).$ini)
+            $sheet->mergeCells('A'.$ini.':'.numeroLetra(count($diasMes)+6).$ini)
                     ->setCellValue('A'.$ini, $departamento->descripcion)
-                    ->getStyle('A'.$ini.':'.numeroLetra(count($diasMes)+5).$ini)->applyFromArray($departamentoStyle);
+                    ->getStyle('A'.$ini.':'.numeroLetra(count($diasMes)+6).$ini)->applyFromArray($departamentoStyle);
             $ini++;
             foreach ($departamento->servicios as $servicio) {
                 if($servicio->roles->count() > 0){
-                    $sheet->mergeCells('A'.$ini.':'.numeroLetra(count($diasMes)+5).$ini)
+                    $sheet->mergeCells('A'.$ini.':'.numeroLetra(count($diasMes)+6).$ini)
                             ->setCellValue('A'.$ini, $servicio->descripcion)
-                            ->getStyle('A'.$ini.':'.numeroLetra(count($diasMes)+5).$ini)->applyFromArray($servicioStyle);
+                            ->getStyle('A'.$ini.':'.numeroLetra(count($diasMes)+6).$ini)->applyFromArray($servicioStyle);
                     $ini++;
                     foreach ($servicio->roles[0]->empleados as $i => $empleado) {
                         $emp = $empleado->empleado;
                         $sheet->setCellValue('A'.$ini, $i+1)
-                                ->setCellValue('B'.$ini, $emp->nombreCompleto())
-                                ->setCellValue('C'.$ini, $emp->cargo?->descripcion)
-                                ->setCellValue('D'.$ini, $emp->contrato?->descripcion);
+                                ->setCellValue('B'.$ini, $emp->nroDocumento)
+                                ->setCellValue('C'.$ini, $emp->nombreCompleto())
+                                ->setCellValue('D'.$ini, $emp->cargo?->descripcion)
+                                ->setCellValue('E'.$ini, $emp->contrato?->descripcion);
                             
                         foreach ($diasMes as $i => $dia) {
                             $turno = $empleado->detalles->where('dia', $i)->first();
                             if(!is_null($turno)){
-                                $letra = numeroLetra($i + 4);
+                                $letra = numeroLetra($i + 5);
                                 $sheet->setCellValue($letra.$ini, $turno->turno);
                             }
                         }

@@ -145,9 +145,11 @@
                                         $turno = "";
                                         $dia = $i;
                                         $rolEmpleadoId = $empleado->id;
+                                        $color = "";
                                         foreach ($empleado->detalles as $detalle) {
                                             if($detalle->dia == $i) {
                                                 $turno = $detalle->turno;
+                                                $color = 'background-color:#'.$detalle->color;
                                                 $totalHoras += $detalle->rTurno?->horas;
 
                                                 $turnosExistentes->transform(function ($item) use ($turno) {
@@ -162,17 +164,25 @@
                                     
                                     @hasanyrole('Jefe departamento')
                                     @if ($rol->estadoId != 2 && $rol->departamento?->id == $idDepartamentoUsuario )
-                                        <td wire:click="muestraModalTurno({{ $rolEmpleadoId }}, '{{ $turno }}', {{ $dia }})" class="hcent turno">
+                                        <td wire:click="muestraModalTurno({{ $rolEmpleadoId }}, '{{ $turno }}', {{ $dia }})" 
+                                            class="hcent turno" 
+                                            style="{{ $color }}"
+                                        >
                                             {{ $turno }}
                                         </td>
                                     @else
-                                        <td class="hcent turno">
+                                        <td class="hcent turno"  
+                                            style="{{ $color }}"
+                                        >
                                             {{ $turno }}
                                         </td>
                                     @endif
                                     @endhasanyrole
                                     @hasanyrole('Administrador')
-                                        <td wire:click="muestraModalTurno({{ $rolEmpleadoId }}, '{{ $turno }}', {{ $dia }})" class="hcent turno">
+                                        <td wire:click="muestraModalTurno({{ $rolEmpleadoId }}, '{{ $turno }}', {{ $dia }})" 
+                                            class="hcent turno"
+                                            style="{{ $color }}"
+                                        >
                                             {{ $turno }}
                                         </td>
                                     @endhasanyrole
@@ -188,6 +198,49 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+            <div class="">
+                <div class="col-sm-8">
+                    <table class="table-leyenda">
+                        <tbody>
+                            <tr>
+                                <td colspan="10">Leyenda:</td>
+                            </tr>
+                            <tr>
+                                <td class="red cube">
+                                    
+                                </td>
+                                <td class="text" >
+                                    RED Islay
+                                </td>
+                                <td class="hospital cube">
+                                    
+                                </td>
+                                <td class="text" >
+                                    Hospital Alto Inclan
+                                </td>
+                                <td class="lourdes cube">
+                                    
+                                </td>
+                                <td class="text" >
+                                    C.S. Villa Lourdes
+                                </td>
+                                <td class="mejia cube">
+                                    
+                                </td>
+                                <td class="text" >
+                                    C.S. Mejia
+                                </td>
+                                <td class="matarani cube">
+                                    
+                                </td>
+                                <td class="text" >
+                                    C.S. Matarani
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
         @slot('modalFooter')

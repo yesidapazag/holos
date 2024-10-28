@@ -150,13 +150,15 @@ class SubirRol extends Component
                         for ($j=3; $j < count($dias)+3; $j++) { 
                             $letra = numeroLetra($j);
                             $turno = $sheet->getCell($letra . $i)->getValue();
+                            $color = $sheet->getStyle($letra . $i)->getFill()->getStartColor()->getARGB();
                             $dia = $sheet->getCell($letra . '5')->getValue();
                             if(!empty($turno)){
                                 if(in_array($turno, $turnosExistentes)){
                                     $items[] = [
                                         'rolEmpleadoId' => $rolEmpleado->id,
                                         'turno' => $turno,
-                                        'dia' => $dia
+                                        'dia' => $dia,
+                                        'color' => substr($color, 2)
                                     ];
                                 }else{
                                     $errores[] = '('.$turno.') turno registrado no existe';            
