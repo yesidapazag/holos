@@ -83,7 +83,7 @@
                                                                 <button type="button" 
                                                                     class="btn btn-icon btn-flat-danger waves-effect" 
                                                                     title="Anular"
-                                                                    onclick="confirmar({{ $item->id }})"
+                                                                    onclick="confirmar({{ $item->id }},6)"
                                                                 >
                                                                     <i class="fa-solid fa-ban"></i>
                                                                 </button>
