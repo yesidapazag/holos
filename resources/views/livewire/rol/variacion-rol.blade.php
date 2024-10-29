@@ -1,11 +1,11 @@
 <x-content-body :title='$tituloPagina'>
     @if ($crud['crear'])
-        {{-- <x-slot name="buttons">
+        <x-slot name="buttons">
             <button class="btn btn-relief-primary" wire:click='muestraModal'>
                 <i class="fa-solid fa-plus"></i>
                 Registrar
             </button>
-        </x-slot> --}}
+        </x-slot>
     @endif
     <div class="row" id="basic-table">
         <div class="col-12">
@@ -41,61 +41,90 @@
                     </div>
                 </div>
                 <div class="card-body">
-                    {{-- <div class="table-responsive">
+                    <div class="table-responsive">
                         <table class="table table-sm">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>Año</th>
-                                    <th>Mes</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Año/Mes</th>
                                     <th>Departamento</th>
-                                    <th>Servicio</th>
+                                    <th>Nombres</th>
                                     <th>Estado</th>
                                     <th></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @if ($roles->count() > 0)
-                                    @foreach ($roles as $item)
+                                @if ($solicitudes->count() > 0)
+                                    @foreach ($solicitudes as $item)
                                         <tr>
-                                            <td>{{ $item->anio }}</td>
-                                            <td>{{ $item->mes() }}</td>
+                                            <td>{{ date('d/m/Y H:i', strtotime($item->created_at)) }}</td>
+                                            <td>{{ $item->anio.' '.$meses[$item->mes] }}</td>
                                             <td>{{ $item->departamento->descripcion }}</td>
-                                            <td>{{ $item->servicio->descripcion }}</td>
+                                            <td>{{ $item->empleado->nombreCompleto() }}</td>
                                             <td>
                                                 @if (!is_null($item->estadoId))
                                                     <span class="{{ $item->estado->class }}">{{ $item->estado->descripcion }}</span>
                                                 @endif
                                             </td>
                                             <td>
-                                                <button type="button" 
-                                                    class="btn btn-icon btn-flat-primary waves-effect" 
-                                                    title="Editar"
-                                                    wire:click="$dispatchTo('rol.detalle-rol', 'muestraDetalle', { id: {{ $item->id }} })"
-                                                >
-                                                    <i class="fa-solid fa-list"></i>
-                                                </button>
-                                                @if ($empleado->id == $item->registraId && (is_null($item->revisaId) || is_null($item->estadoId)))
-                                                    <div class="btn-group">
-                                                        @if ($crud['editar'])
+                                                <div class="btn-group">
+                                                    @if (auth()->user()->empleado->id == $item->empleadoId && $item->estadoId == 1)
+                                                        
+                                                            @if ($crud['editar'])
+                                                                <button type="button" 
+                                                                    class="btn btn-icon btn-flat-primary waves-effect" 
+                                                                    title="Editar"
+                                                                    wire:click="muestraModal({{ $item->id }})"
+                                                                >
+                                                                    <i class="fa-solid fa-edit"></i>
+                                                                </button>
+                                                            @endif
+                                                            @if ($crud['eliminar'])
+                                                                <button type="button" 
+                                                                    class="btn btn-icon btn-flat-danger waves-effect" 
+                                                                    title="Anular"
+                                                                    onclick="confirmar({{ $item->id }})"
+                                                                >
+                                                                    <i class="fa-solid fa-ban"></i>
+                                                                </button>
+                                                            @endif
+                                                    @endif
+
+                                                    @if ($crud['editar'])
+                                                        @if ($item->estadoId == 1 && auth()->user()->hasAnyRole(['Jefe departamento', 'Administrador']))
                                                             <button type="button" 
-                                                                class="btn btn-icon btn-flat-success waves-effect" 
-                                                                title="Editar"
-                                                                wire:click='muestraModal({{ $item->id }})'
+                                                                class="btn btn-icon btn-flat-primary waves-effect btn-sm" 
+                                                                title="Aprobar"
+                                                                onclick="confirmar({{ $item->id }}, 2)"
                                                             >
-                                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                                <i class="fa-solid fa-check"></i> Aprobar
+                                                            </button>
+                                                            <button type="button" 
+                                                                class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
+                                                                title="Rechazar"
+                                                                onclick="confirmar({{ $item->id }}, 4)"
+                                                            >
+                                                                <i class="fa-solid fa-xmark"></i> Rechazar
                                                             </button>
                                                         @endif
-                                                        @if ($crud['eliminar'])
+                                                        @if ($item->estadoId == 2 && auth()->user()->hasAnyRole(['Recursos Humanos', 'Administrador']))
                                                             <button type="button" 
-                                                                class="btn btn-icon btn-flat-danger waves-effect" 
-                                                                title="Eliminar"
-                                                                onclick="confirmar({{ $item->id }})"
+                                                                class="btn btn-icon btn-flat-primary waves-effect btn-sm" 
+                                                                title="Aprobar"
+                                                                onclick="confirmar({{ $item->id }}, 3)"
                                                             >
-                                                                <i class="fa-solid fa-trash-can"></i>
+                                                                <i class="fa-solid fa-check"></i> Aprobar
+                                                            </button>
+                                                            <button type="button" 
+                                                                class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
+                                                                title="Rechazar"
+                                                                onclick="confirmar({{ $item->id }}, 5)"
+                                                            >
+                                                                <i class="fa-solid fa-xmark"></i> Rechazar
                                                             </button>
                                                         @endif
-                                                    </div>
-                                                @endif
+                                                    @endif
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach    
@@ -106,47 +135,137 @@
                                 @endif
                             </tbody>
                         </table>
-                        {{ $roles->links() }}
-                    </div> --}}
+                        {{ $solicitudes->links() }}
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    {{-- <x-modal :modalTitulo="$tituloModal">
-        <x-form-select 
-            :datas="$departamentos" 
-            wire:change="changeDepartamento()"
-            label='Departamento' 
-            model="rol.departamentoId" 
-            wire:model='rol.departamentoId'/>
+    <x-modal :modalTitulo="$tituloModal" tipo="modal-lg">
+        <div class="row">
+            <div class="col-sm-5">
+                <x-form-select 
+                    lcol='3'
+                    :datas="$anios" 
+                    label='Año' 
+                    model="variacion.anio" 
+                    wire:model='variacion.anio'/>
 
-        <x-form-select 
-            :datas="$servicios" 
-            label='Servicio' 
-            model="rol.servicioId" 
-            wire:model='rol.servicioId'/>
-
-        <x-form-select 
-            :datas="$anios" 
-            label='Año' 
-            model="rol.anio" 
-            wire:model='rol.anio'/>
-
-        <x-form-select 
-            :datas="$meses" 
-            label='Mes' 
-            model="rol.mes" 
-            wire:model='rol.mes'/>
-
-        <x-form-text-area 
-            label='Observaciones' 
-            model="rol.observacion" 
-            wire:model='rol.observacion'/>
-    </x-modal> --}}
+                <x-form-select 
+                    lcol='3'
+                    :datas="$meses" 
+                    label='Mes' 
+                    model="variacion.mes" 
+                    wire:model='variacion.mes'/>
+                    
+                <x-form-text-area 
+                    lcol='3'
+                    rows='4'
+                    label='Justificante' 
+                    model="variacion.justificante" 
+                    wire:model='variacion.justificante'/> 
+            </div>
+            <div class="col-sm-7">
+                <table class="mb-1">
+                    <tr>
+                        <td><label class="form-label" for="sFecha">Fecha</label></td>
+                        <td><label class="form-label" for="sActual">Turno actual</label></td>
+                        <td><label class="form-label" for="sDebe">Turno cambio</label></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="date" class="form-control form-control-sm" id="sFecha" wire:model='detaFecha'>
+                        </td>
+                        <td>
+                            <x-select :datas="$turnos" id="sActual" wire:model.live="turnoActualId"/>
+                        </td>
+                        <td>
+                            <x-select :datas="$turnos" id="sDebe" wire:model.live="turnoCambioId"/>
+                        </td>
+                        <td>
+                            <button class="btn btn-relief-success btn-sm" wire:click='agregaDetalleItem'>
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+                <div class="table-responsive">
+                    <x-input-error for='detalle'/>
+                    @foreach ($errors->messages() as $field => $messages)
+                        @foreach ($messages as $message)
+                            @if (str_contains($field, 'turnoActualId') || str_contains($field, 'turnoCambioId') || str_contains($field, 'fechaVariacion'))
+                                <small class="text-danger">{{ $message }}</small><br>
+                            @endif
+                        @endforeach
+                    @endforeach
+                    <table class="table table-striped table-bordered table-hover table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>FECHA</th>
+                                <th>FIGURA EN ROL</th>
+                                <th>DEBERIA FIGURAR</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (count($detalle) > 0)
+                                @foreach ($detalle as $i => $det)
+                                    <tr>
+                                        <td>{{ $i+1 }}</td>
+                                        <td>{{ date('d/m/Y', strtotime($det['fechaVariacion'])) }}</td>
+                                        <td>{{ $det['turnoActual'] }}</td>
+                                        <td>{{ $det['turnoCambio'] }}</td>
+                                        <td>
+                                            <button wire:click='eliminaItemDetalle({{ $i }})' class="btn btn-relief-danger btn-sm" style="padding: 0.286rem 0.5rem;">
+                                                X
+                                            </button>
+                                        </td>
+                                    </tr>    
+                                @endforeach
+                            @else
+                                <tr>
+                                    <td colspan="4">No hay datos registrados</td>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </x-modal>
     
 </x-content-body>
 
 @push('scripts')
 <script>
+    const estados = {
+        1: 'pendiente',
+        2: 'aprobar como jefe',
+        3: 'aprobar como RRHH',
+        4: 'rechazar como jefe',
+        5: 'rechazar como RRHH',
+        6: 'anular'
+    };
+    
+    function confirmar(id, estado) {
+        Swal.fire({
+            text: `¿Seguro que desea ${estados[estado]}?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Si, continuar',
+            cancelButtonText: 'Cancelar',
+            customClass: {
+                confirmButton: 'btn btn-primary',
+                cancelButton: 'btn btn-outline-danger'
+            },
+            buttonsStyling: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                @this.setEstado(id, estado);
+            }
+        });
+    }
 </script>
 @endpush
