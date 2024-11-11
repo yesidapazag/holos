@@ -9,13 +9,13 @@ use App\Models\Empleado;
 use App\Models\Servicio;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Livewire\Attributes\On;
 
 class Ticket extends Component
 {
 
     use WithPagination;
-    public $tituloPagina, $tituloModal;
-    public $search;
+
     public $crud;
     public $user;
     public $descripcion_equipo="", $descripcion_problema="";
@@ -25,9 +25,11 @@ class Ticket extends Component
     public $totServicio;
     public $idServicio="";
 
+    public $mdlId, $mdlTitle;
+    public TicketModel $ticket;
+
     function mount(Request $request) : void {
-        
-        $this->search = "";
+
         $this->crud = $request->attributes->get('permisos');
         $this->user = Empleado::find(auth()->user()->id);
         $this->servicio = Servicio::where('id',$this->user->servicioId)->get();
@@ -36,39 +38,43 @@ class Ticket extends Component
         if($departamento == 4 || $departamento == 9)
             $this->servicio = Servicio::where('departamentoId', $departamento)->get();
         $this->totServicio = count($this->servicio);
+
+        $this->mdlId = "mdl-ticket";
+        $this->resetData();
+    }
+    function resetData() : void {
+        $this->ticket = new TicketModel();
     }
 
-    public function render()
-    {
-
-        return view('livewire.tickets.ticket', 
-            [
-            
-            ]);
-        
+    function inicializaDatos($id) : void {
+        if(empty($id)){
+            $this->mdlTitle = "Registrar Ticket";
+        }else{
+            $this->mdlTitle = "Editar Ticket";
+        }
     }
 
     
 
-    public function store()
-    {
-        //dd($this->totServicio);
-        if($this->totServicio==1){
-            $this->user = Empleado::find(auth()->user()->id);
-            $this->servicio = Servicio::where('id',$this->user->servicioId)->get();
-            $this->idServicio = $this->servicio[0]->id;
-        }
-        /*dd(
-            [
-                'totServicio' => $this->totServicio,
-                'idServicio' => $this->idServicio,
-            ]
-        );*/
-        $this->validate([
+    function rules() : array {
+        $rules = [
             'descripcion_equipo' => 'required',
             'descripcion_problema' => 'required',
             'idServicio' => 'required'
-        ]);
+        ];
+
+        return $rules;
+    }
+    public function store()
+    {
+
+        if($this->totServicio==1){
+            $this->user = Empleado::find(auth()->user()->id);
+            $this->servicio = Servicio::where('id',$this->user->servicioId)->first();
+            $this->idServicio = $this->servicio->id;
+        }
+
+        $this->validate();
 
         TicketModel::create([
             'idSolicita' => auth()->user()->id,
@@ -82,5 +88,25 @@ class Ticket extends Component
 
         $this->reset('descripcion_equipo', 'descripcion_problema', 'anexo_telefonico');
         $this->dispatch('alert', ['type' => 'success', 'message' => 'Ticket creado con éxito']);
+    }
+
+    #[On('muestra-modal-ticket')]
+    function muestraModal($id = "") : void {
+        $this->inicializaDatos($id);
+        $this->resetValidation();
+        $this->dispatch('openModal', $this->mdlId);
+    }
+    function cierraModal(){
+        $this->dispatch('closeModal', $this->mdlId);
+    }
+
+    public function render()
+    {
+
+        return view('livewire.tickets.ticket', 
+            [
+            
+            ]);
+        
     }
 }

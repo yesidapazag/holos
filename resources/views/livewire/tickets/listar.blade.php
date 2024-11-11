@@ -1,9 +1,13 @@
 <x-content-body :title='$tituloPagina'>
     <x-slot name="buttons">
-        <button class="btn btn-relief-primary" wire:click='muestraModal'>
+        <button 
+            class="btn btn-relief-primary" 
+            wire:click="showMdlTicket" 
+        >    
             <i class="fa-solid fa-plus"></i>
             Registrar Ticket
         </button>
+        
     </x-slot>
     <div class="row" id="basic-table">
         <div class="col-12">
@@ -37,18 +41,30 @@
                                             <td>{{ $item->servicio->descripcion }}</td>
                                             <td>{{ $item->equipo }}</td>
                                             <td>{{ $item->detalleProblema }}</td>
-                                            <td>{{ $item->estado->descripcion }}</td>
+                                            <td>
+                                                <span class="{{ $item->estado->class }}">{{ $item->estado->descripcion }}</span>
+                                            </td>
                                             <td>
                                                 <div class="btn-group">
                                                     <button type="button" 
                                                             class="btn btn-icon btn-flat-success waves-effect" 
                                                             title="Detalles"
-                                                            wire:click="$dispatchTo('tickets.detalle-ticket', 'muestra-modal', { id: {{ $item->id }} })"     
+                                                            wire:click="$dispatchTo('tickets.detalle-ticket', 'muestra-modal', { id: {{ $item->id }} })"
                                                     >
                                                         <x-icon icon="list"/>
                                                     </button>
                                                     @if ($crud['editar'])
                                                         @if ($item->idEstadoTicket == 1)
+                                                            @if ($item->idSolicita == $user->id)
+                                                                <button type="button" 
+                                                                        class="btn btn-icon btn-flat-primary waves-effect" 
+                                                                        title="Asignar"
+                                                                        wire:click="showMdlTicket({{ $item->id }})"
+                                                                >
+                                                                    <x-icon icon="edit"/>
+                                                                </button>
+                                                            @endif
+
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-primary waves-effect" 
                                                                     title="Asignar"
@@ -102,7 +118,33 @@
     </div>
 
     @livewire('tickets.detalle-ticket')
-    @livewire('tickets.ticket')
+
+    <x-modal :modalTitulo="$mdlTitle" :modalId="$mdlId" guardar="store">
+        <x-form-select 
+            :datas="$servicios" 
+            label='Servicio' 
+            model="ticket.idServicio" 
+            wire:model='ticket.idServicio'
+            lcol="3"/>
+
+        <x-form-input 
+            label='Equipo' 
+            model="ticket.equipo" 
+            wire:model='ticket.equipo' 
+            lcol="3"/>
+
+        <x-form-input 
+            label='Anexo' 
+            model="ticket.anexo" 
+            wire:model='ticket.anexo' 
+            lcol="3"/>
+
+        <x-form-text-area 
+            label='Descripción' 
+            model="ticket.detalleProblema" 
+            wire:model='ticket.detalleProblema' 
+            lcol="3"/>
+    </x-modal>
 </x-content-body>
 
 @push('scripts')

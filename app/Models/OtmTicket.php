@@ -15,6 +15,8 @@ class OtmTicket extends Model
         'equipo', 'detalleProblema', 'ubicacion' , 'tipoAtencion', 'observacion',
         'anexo', 'fechaRecepcion'
     ];
+    public $timestamps = false;
+
     public function servicio(){
         return $this->belongsTo(Servicio::class,'idServicio');
     }
@@ -30,7 +32,6 @@ class OtmTicket extends Model
     public function estado(){
         return $this->belongsTo(Otm_ticket_estados::class,'idEstadoTicket');
     }
-    public $timestamps = false;
 
     
 }
