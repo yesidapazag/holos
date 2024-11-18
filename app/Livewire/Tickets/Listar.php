@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Tickets;
 
+use App\Models\Actividad;
 use App\Models\DepartamentoHospital;
 use App\Models\Empleado;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Livewire\WithPagination;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\OtmTicket as Ticket;
+use App\Models\OtmTicket;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class Listar extends Component
@@ -79,6 +82,14 @@ class Listar extends Component
 
         return $attributes;
     }
+    function getNext() : int {
+        $max = OtmTicket::orderBy('numero', 'desc')->first();
+        if(is_null($max)){
+            return 1;
+        }else{
+            return $max->numero + 1;
+        }
+    }
     public function store()
     {
 
@@ -99,6 +110,8 @@ class Listar extends Component
                     $this->ticket->idSolicita = $this->user->id;
                     $this->ticket->idEstadoTicket = 1; //1 por defecto para pendiente
                     $this->ticket->fechaCreacion = now();
+                    $this->ticket->numero = $this->getNext();
+
                 }
                 $this->ticket->save();
     
@@ -122,14 +135,30 @@ class Listar extends Component
             
         //dd($id);
         $ticket = Ticket::find($id);
-        if(auth()->user()->id == $ticket->idSolicita && $estado != 6){
+
+        //omite la validacion cuando es 5: anulado, 6: recepcionado
+        if($this->user->id == $ticket->idSolicita && !in_array($estado, [5,6])){
             $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio ticket']);
         }else{
             $datos = [];
     
             if($estado == 2){
-                $datos['idPersonalAtiende'] = auth()->user()->id;
+                $datos['idPersonalAtiende'] = $this->user->id;
                 $datos['fechaAsignado'] = now();
+            }else if($estado == 6){
+                $datos['idRecepciona'] = $this->user->id;
+                $datos['fechaValida'] = now();
+
+                //verifica si tiene actividad relacionada
+                $actividad = Actividad::where('idTicket', $ticket->id)->first();
+                if(!is_null($actividad)){
+                    $actividad->idRecepciona = $this->user->id;
+                    $actividad->fechaRecepciona = now();
+                    $actividad->save();
+                }
+            }else if($estado == 5){
+                $datos['idEstadoTicket'] = $estado;
+                $datos['fechaValida'] = now();
             }
             
             Ticket::where('id', $id)->update(array_merge($datos, ['idEstadoTicket' => $estado]));
@@ -137,19 +166,19 @@ class Listar extends Component
     }
 
     function setTipo ($id, $tipo) : void {
-        $datos = [];
-        $datos['tipoAtencion'] = $tipo;
-        $datos['idEstadoTicket'] = 3;
-        Ticket::where('id', $id)->update($datos);
+        $ticket = Ticket::find($id);
+        if($ticket->idEstadoTicket == 2){
+            $datos = [];
+            $datos['tipoAtencion'] = $tipo;
+            $datos['idEstadoTicket'] = 3;
+            Ticket::where('id', $id)->update($datos);
+        }else{
+            $this->dispatch('alert', ['type' => 'error', 'message' => 'No es posible actualizar']);
+        }
     }
 
     public function render()
     {
-        $user = User::find(auth()->user()->id);
-        $empleado = $user->empleado;
-
-        $permisosIds = $user->getAllPermissions()->pluck('id')->toArray();
-        //dd($this->crud);
         $tickets = Ticket::with('personalAtiende', 'servicio','estado')
                             ->orderBy('id', 'desc')
                             

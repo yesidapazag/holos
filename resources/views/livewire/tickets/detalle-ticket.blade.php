@@ -11,7 +11,7 @@
                 </tr>
                 <tr>
                     <td class="fw-bolder">Solicita:</td>
-                    <td>{{ $ticket->personalAtiende?->nombreCompleto() }}</td>
+                    <td>{{ $ticket->personalSolicita?->nombreCompleto() }}</td>
                 </tr>
                 <tr>
                     <th class="fw-bolder">Servicio</th>
@@ -27,7 +27,9 @@
                 </tr>
                 <tr>
                     <th class="fw-bolder">Estado</th>
-                    <td>{{ $ticket->estado?->descripcion }}</td>
+                    <td>
+                        <span class="{{ $ticket->estado?->class }}">{{ $ticket->estado?->descripcion }}</span>
+                    </td>
                 </tr>
                 <tr>
                     <th class="fw-bolder">Observaciones</th>
@@ -39,6 +41,14 @@
                         {{ $ticket->anexo }}
                     </td>
                 </tr>
+                @if (!in_array($ticket->idEstadoTicket, [1,5]))
+                    <tr>
+                        <th class="fw-bolder">Atiende</th>
+                        <td>
+                            {{ $ticket->personalAtiende?->nombreCompleto() }}
+                        </td>
+                    </tr>
+                @endif
             </table>
                 
         </div>

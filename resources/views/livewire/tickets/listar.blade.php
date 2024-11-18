@@ -26,6 +26,7 @@
                             <thead class="table-dark">
                                 <tr>
                                     <th>Fecha</th>
+                                    <th>Numero</th>
                                     <th>Servicio</th>
                                     <th>Equipo</th>
                                     <th>Descripcion</th>
@@ -38,6 +39,7 @@
                                     @foreach ($tickets as $item)
                                         <tr>
                                             <td>{{ date('d/m/Y', strtotime($item->fechaCreacion)) }}</td>
+                                            <td>{{ str_pad($item->numero, 6, '0', STR_PAD_LEFT) }}</td>
                                             <td>{{ $item->servicio->descripcion }}</td>
                                             <td>{{ $item->equipo }}</td>
                                             <td>{{ $item->detalleProblema }}</td>
@@ -64,15 +66,17 @@
                                                                     <x-icon icon="edit"/>
                                                                 </button>
                                                             @endif
-
-                                                            <button type="button" 
-                                                                    class="btn btn-icon btn-flat-primary waves-effect" 
-                                                                    title="Asignar"
-                                                                    onclick="confirmarAsignar({{ $item->id }}, 2)"
-                                                            >
-                                                                <x-icon icon="check"/>
-                                                            </button>
-                                                        @elseif ($item->idEstadoTicket == 2)
+                                                            @hasrole('Soporte Tecnico')
+                                                                <button type="button" 
+                                                                        class="btn btn-icon btn-flat-primary waves-effect" 
+                                                                        title="Asignar"
+                                                                        onclick="confirmarAsignar({{ $item->id }}, 2)"
+                                                                >
+                                                                    <x-icon icon="check"/>
+                                                                </button>
+                                                            @endhasrole
+                                                            
+                                                        @elseif ($item->idEstadoTicket == 2 && $item->idPersonalAtiende == $user->id)
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-primary waves-effect" 
                                                                     title="ACT"
@@ -84,7 +88,6 @@
                                                                     class="btn btn-icon btn-flat-info waves-effect" 
                                                                     title="OTM"
                                                                     onclick="confirmarTipo({{ $item->id }}, 'OTM')"
-                                                                    
                                                             >
                                                                 OTM
                                                             </button>
@@ -94,8 +97,29 @@
                                                             >
                                                                 {{ $item->tipoAtencion }}
                                                             </button>
-                                                            
+                                                        
+                                                        
+                                                        @elseif ($item->idEstadoTicket == 4)
+                                                            <button type="button" 
+                                                                    class="btn btn-icon btn-flat-success waves-effect" 
+                                                                    title="Recepcionar"
+                                                                    onclick="confirmarRecepcionar({{ $item->id }})"
+                                                            >
+                                                                <x-icon icon="thumbs-up"/>
+                                                            </button>
                                                         @endif
+                                                    @endif
+                                                    @if ($crud['eliminar'] && 
+                                                        $item->idSolicita == $user->id && 
+                                                        in_array($item->idEstadoTicket, [1,2,3]))
+
+                                                        <button type="button" 
+                                                            class="btn btn-icon btn-flat-dark waves-effect" 
+                                                            title="Anular"
+                                                            onclick="confirmarAnular({{ $item->id }})"
+                                                        >
+                                                            <x-icon icon="ban"/>
+                                                        </button>
                                                     @endif
                                                 </div>
                                             </td>
@@ -149,6 +173,35 @@
 
 @push('scripts')
     <script>
+        function confirmarAnular(id) {
+            Swal.fire({
+                title: 'Anular ticket',
+                text: '¿Está seguro de anular este ticket?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Si',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    @this.setEstado(id, 5);
+                }
+            });
+        }
+        function confirmarRecepcionar(id) {
+            Swal.fire({
+                title: 'Recepcionar ticket',
+                text: '¿Está seguro de recepcionar este ticket?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Si',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    @this.setEstado(id, 6);
+                }
+            });
+        }
+
         function confirmarAsignar(id, estado) {
             Swal.fire({
                 title: 'Asignar ticket',

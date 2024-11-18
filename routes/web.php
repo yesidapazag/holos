@@ -23,7 +23,6 @@ use App\Livewire\Tickets\Listar as TicketListar;
 use App\Livewire\Otm\MisOtm;
 use App\Livewire\Otm\FormOtm;
 
-
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -115,7 +114,8 @@ Route::group(['middleware'=> 'auth'],function() {
         Route::get('form-otm/{id}', FormOtm::class)->name('otm.form-otm');
     });
 
-
-
+    Route::prefix('otm-actividad')->group(function () {
+        Route::get('actividades', App\Livewire\OtmActividad\Actividad::class)->name('otmactividad.actividades');
+    });
     
 });

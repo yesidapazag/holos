@@ -20,13 +20,13 @@ class OtmTicket extends Model
     public function servicio(){
         return $this->belongsTo(Servicio::class,'idServicio');
     }
-    public function personalAtiende(){
+    public function personalSolicita(){
         return $this->belongsTo(Empleado::class,'idSolicita');
     }
     public function personalRecepciona(){
         return $this->belongsTo(Empleado::class,'idRecepciona');
     }
-    public function personalAsignado(){
+    public function personalAtiende(){
         return $this->belongsTo(Empleado::class,'idPersonalAtiende');
     }
     public function estado(){
