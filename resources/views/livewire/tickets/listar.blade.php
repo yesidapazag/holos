@@ -72,18 +72,19 @@
                                                                         title="Asignar"
                                                                         onclick="confirmarAsignar({{ $item->id }}, 2)"
                                                                 >
-                                                                    <x-icon icon="check"/>
+                                                                    <x-icon icon="thumbtack"/>
                                                                 </button>
                                                             @endhasrole
                                                             
                                                         @elseif ($item->idEstadoTicket == 2 && $item->idPersonalAtiende == $user->id)
+                                                            
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-primary waves-effect" 
                                                                     title="ACT"
                                                                     onclick="confirmarTipo({{ $item->id }}, 'ACT')"
                                                             >
                                                                 ACT
-                                                            </button> &nbsp;
+                                                            </button>
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-info waves-effect" 
                                                                     title="OTM"
@@ -91,9 +92,11 @@
                                                             >
                                                                 OTM
                                                             </button>
-                                                        @elseif ($item->idEstadoTicket == 3)
+
+                                                        @elseif ((/* $item->idEstadoTicket == 3 &&  */in_array($user->departamentoId, $departamentosOtm)) || 
+                                                                auth()->user()->hasRole('Administrador'))
                                                             <button type="button" 
-                                                                class="btn btn-icon btn-flat-danger readonly"
+                                                                class="btn btn-icon btn-flat-dark readonly"
                                                             >
                                                                 {{ $item->tipoAtencion }}
                                                             </button>
@@ -144,12 +147,12 @@
     @livewire('tickets.detalle-ticket')
 
     <x-modal :modalTitulo="$mdlTitle" :modalId="$mdlId" guardar="store">
-        <x-form-select 
+        {{-- <x-form-select 
             :datas="$servicios" 
             label='Servicio' 
             model="ticket.idServicio" 
             wire:model='ticket.idServicio'
-            lcol="3"/>
+            lcol="3"/> --}}
 
         <x-form-input 
             label='Equipo' 
@@ -164,7 +167,7 @@
             lcol="3"/>
 
         <x-form-text-area 
-            label='Descripción' 
+            label='Descripción del problema presentado' 
             model="ticket.detalleProblema" 
             wire:model='ticket.detalleProblema' 
             lcol="3"/>

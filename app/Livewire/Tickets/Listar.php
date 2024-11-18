@@ -27,18 +27,22 @@ class Listar extends Component
     public $mdlTitle, $mdlId;
     public Ticket $ticket;
 
+    public $departamentosOtm;
+
     public function mount(Request $request) : void {
         $this->mdlId = "mdl-ticket";
         $this->search = "";
         $this->tituloPagina = "Listado de Tickets";
         $this->crud = $request->attributes->get('permisos');
         $this->user = Empleado::find(auth()->user()->id);
-        $departamentosOtm = DepartamentoHospital::where('realizaOtm', 1)->pluck('id')->toArray();
+        $this->departamentosOtm = DepartamentoHospital::where('realizaOtm', 1)->pluck('id')->toArray();
 
+        /*
         $where = in_array($this->user->departamentoId, $departamentosOtm) 
                 ? ['departamentoId', $this->user->departamentoId] 
                 : ['id', $this->user->servicioId];
         $this->servicios = select_values("servicio", "descripcion", $where, ["descripcion", "ASC"]);
+        */
         $this->resetData();
     }
 
@@ -66,9 +70,9 @@ class Listar extends Component
 
     function rules() : array {
         $rules = [
-            'ticket.idServicio' => 'required',
-            'ticket.equipo' => 'required',
-            'ticket.anexo' => '',
+            'ticket.idServicio'     => '',
+            'ticket.equipo'         => 'required',
+            'ticket.anexo'          => ['', 'max:15'],
             'ticket.detalleProblema' => 'required'
         ];
 
@@ -76,7 +80,7 @@ class Listar extends Component
     }
     function validationAttributes() : array {
         $attributes = [
-            'ticket.idServicio' => 'servicio',
+            'ticket.idServicio'     => 'servicio',
             'ticket.detalleProblema' => 'detalle del problema'
         ];
 
@@ -108,6 +112,7 @@ class Listar extends Component
                 }else{
                     $message = "Registrado con exito";
                     $this->ticket->idSolicita = $this->user->id;
+                    $this->ticket->idServicio = $this->user->servicioId;
                     $this->ticket->idEstadoTicket = 1; //1 por defecto para pendiente
                     $this->ticket->fechaCreacion = now();
                     $this->ticket->numero = $this->getNext();
@@ -179,7 +184,13 @@ class Listar extends Component
 
     public function render()
     {
+        $usr = User::find(auth()->user()->id);
+
         $tickets = Ticket::with('personalAtiende', 'servicio','estado')
+                            ->when(!in_array($this->user->departamentoId, $this->departamentosOtm) && 
+                                !$usr->hasRole('Administrador'), function($q){
+                                $q->where('idServicio', $this->user->servicioId);
+                            })
                             ->orderBy('id', 'desc')
                             
                             ->paginate(10);

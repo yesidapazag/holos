@@ -15,12 +15,14 @@ class Actividad extends Model
     function personal() : BelongsTo {
         return $this->belongsTo(Empleado::class, 'idRegistra');
     }
+    function ticket() : BelongsTo {
+        return $this->belongsTo(OtmTicket::class, 'idTicket');
+    }
     function inicio() : string {
         return date('d/m/Y H:i', strtotime($this->attributes['inicio']));
     }
     function fin() : string {
         return date('d/m/Y H:i', strtotime($this->attributes['fin']));
     }
-
 
 }

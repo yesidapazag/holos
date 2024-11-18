@@ -20,7 +20,7 @@ use App\Livewire\Tickets\Ticket;
 use App\Livewire\Tickets\Listar as TicketListar;
 
 /*OTM */
-use App\Livewire\Otm\MisOtm;
+use App\Livewire\Otm\Listado as OtmListado;
 use App\Livewire\Otm\FormOtm;
 
 /*
@@ -109,13 +109,10 @@ Route::group(['middleware'=> 'auth'],function() {
         Route::get('buscar', [App\Http\Controllers\EquipoController::class, 'buscarEquipo'])->name('equipo.buscar');
     });
 
-    Route::prefix('otm')->group(function () {
-        Route::get('mis-otm', MisOtm::class)->name('otm.mis-otm');
-        Route::get('form-otm/{id}', FormOtm::class)->name('otm.form-otm');
-    });
-
     Route::prefix('otm-actividad')->group(function () {
-        Route::get('actividades', App\Livewire\OtmActividad\Actividad::class)->name('otmactividad.actividades');
+        Route::get('actividades', App\Livewire\Actividad\Listado::class)->name('otmactividad.actividades');
+        Route::get('otm', OtmListado::class)->name('otmactividad.otm');
+        Route::get('registrar-otm', FormOtm::class)->name('otmactividad.formotm');
     });
     
 });

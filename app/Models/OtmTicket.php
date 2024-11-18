@@ -32,6 +32,9 @@ class OtmTicket extends Model
     public function estado(){
         return $this->belongsTo(Otm_ticket_estados::class,'idEstadoTicket');
     }
+    function strNumero() : string {
+        return str_pad($this->attributes['numero'], 6, '0', STR_PAD_LEFT);
+    }
 
     
 }

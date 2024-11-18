@@ -20,8 +20,7 @@ class FormOtm extends Component
     public $cantidad=1;
     
 
-    public function mount($id){
-        $this->id = $id;
+    public function mount(){
         $this->cantidad = 1;
 
         
@@ -33,16 +32,11 @@ class FormOtm extends Component
         $user = User::find(auth()->user()->id);
         $empleado = $user->empleado;
         $permisosId = $user->getAllPermissions()->pluck('id')->toArray();
-        $otm = OtmTicket::with('personalAtiende', 'servicio', 'estado')
-                        ->where('id', $this->id)
-                        ->first();
-        $this->ubicacion = $otm->ubicacion;
-        $this->detalleProblema = $otm->detalleProblema;
         //dd($otm);
         $modalidadAtencion = Otm_modalidad_atenciones::all();
 
         return view('livewire.otm.form-otm', 
-            compact('otm', 'modalidadAtencion'
+            compact('modalidadAtencion'
             ));
     }
 

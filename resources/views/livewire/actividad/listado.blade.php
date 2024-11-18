@@ -59,6 +59,7 @@
                                 <tr>
                                     <th>Inicio</th>
                                     <th>Fin</th>
+                                    <th>Ticket</th>
                                     <th>Nombres</th>
                                     <th>Detalle</th>
                                     <th></th>
@@ -70,17 +71,18 @@
                                         <tr>
                                             <td>{{ $item->inicio() }}</td>
                                             <td>{{ $item->fin() }}</td>
+                                            <td>{{ $item->ticket?->strNumero() }}</td>
                                             <td>{{ $item->personal->nombreCompleto() }}</td>
                                             <td>{{ $item->detalleActividad }}</td>
                                             
                                             <td>
                                                 <div class="btn-group">
-                                                    @if ($item->idRegistra == $user->id && is_null($item->idRecepcion))
+                                                    @if ($item->idRegistra == $user->id && is_null($item->idRecepciona))
                                                         @if ($crud['editar'])
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-primary waves-effect" 
                                                                 title="Editar"
-                                                                wire:click='muestraModal({{ $item->id }})'
+                                                                wire:click='showModal({{ $item->id }})'
                                                             >
                                                                 <x-icon icon="pen-to-square"/>
                                                             </button>
@@ -89,7 +91,7 @@
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-danger waves-effect" 
                                                                 title="Eliminar"
-                                                                onclick="confirmar({{ $item->id }})"
+                                                                onclick="confirmarAnular({{ $item->id }})"
                                                             >
                                                                 <x-icon icon="trash"/>
                                                             </button>
@@ -135,14 +137,14 @@
         <x-form-input 
             lcol='3'
             type='datetime-local'
-            label='Inicio' 
+            label='Fecha Inicio' 
             model="actividad.inicio" 
             wire:model.live='actividad.inicio'/>
 
         <x-form-input 
             lcol='3'
             type='datetime-local'
-            label='Inicio' 
+            label='Fecha Fin' 
             model="actividad.fin" 
             wire:model='actividad.fin'/>
         
@@ -159,3 +161,23 @@
 
     </x-modal>
 </x-content-body>
+
+@push('scripts')
+    <script>
+        function confirmarAnular(id) {
+            Swal.fire({
+                title: 'Eliminar Actividad',
+                text: '¿Está seguro de eliminar esta actividad?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Si',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    @this.deleteAct(id);
+                }
+            });
+        }
+
+    </script>
+@endpush
