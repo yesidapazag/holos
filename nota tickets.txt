@@ -1,0 +1,76 @@
+nota tickets:
+solo el personal que tenga el rol de “soporte tecnico” podra asignarse los tickets
+la edicion del ticket solo puede ser realizada por la persona que registro el ticket, y cuando el ticket este en estado pendiente (no asignado)
+
+
+
+
+consulta realizada para agregar campo “realizaOtm” en la tabla “departamento_hospital”, esto para designar qué departamentos registrados podran realizar OTM’s.
+
+ALTER TABLE departamento_hospital
+ADD COLUMN realizaOtm BOOLEAN DEFAULT 0 NULL AFTER descripcion;
+
+Se agrega de manera predeterminada a los departamentos “gestión de la información” e “Ingeniería”
+
+consulta realizada para agregar campo “class” en tabla “otm_ticket_estados”, esto para mostrar de manera mas facil en vista
+
+ALTER TABLE otm_ticket_estados
+ADD COLUMN class varchar(100) DEFAULT NULL AFTER descripcion;
+
+update otm_ticket_estados set `class` = 'badge rounded-pill badge-light-secondary me-1' where id = 1;
+update otm_ticket_estados set `class` = 'badge rounded-pill badge-light-warning me-1' where id = 2;
+update otm_ticket_estados set `class` = 'badge rounded-pill badge-light-info me-1' where id = 3;
+update otm_ticket_estados set `class` = 'badge rounded-pill badge-light-success me-1' where id = 4;
+update otm_ticket_estados set `class` = 'badge rounded-pill badge-light-dark me-1' where id = 5;
+
+crear tabla otm_actividad
+
+create table otm_actividad(
+	id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+	inicio dateTime not null,
+	fin dateTime not null,
+	idRegistra BIGINT UNSIGNED not null,
+	idEquipo int default null,
+	esFinalizado boolean default null,
+	idRecepciona BIGINT UNSIGNED default null,
+	fechaRecepciona datetime default null,
+	detalleActividad text not null,
+	idTicket int default null,
+	idDepartamento BIGINT unsigned not null,
+	idServicio BIGINT unsigned not null,
+	created_at datetime default null,
+	updated_at datetime default null,
+	PRIMARY KEY (id),
+	INDEX `fk_otmactividad_registra_idx` (idRegistra ASC),
+	INDEX `fk_otmactividad_equipo_idx` (idEquipo ASC),
+	INDEX `fk_otmactividad_recepciona_idx` (idRecepciona ASC),
+	INDEX `fk_otmactividad_ticket_idx` (idTicket ASC),
+	INDEX `fk_otmactividad_departamentohospital_idx` (idDepartamento ASC),
+	INDEX `fk_otmactividad_servicio_idx` (idServicio ASC),
+	CONSTRAINT `fk_otmactividad_registra` foreign key (idRegistra) references empleado(id) on delete restrict on update restrict,
+	CONSTRAINT `fk_otmactividad_equipo` foreign key (idEquipo) references equipos(id) on delete restrict on update restrict,
+	CONSTRAINT `fk_otmactividad_recepciona` foreign key (idRecepciona) references empleado(id) on delete restrict on update restrict,
+	CONSTRAINT `fk_otmactividad_ticket` foreign key (idTicket) references otm_tickets(id) on delete restrict on update restrict,
+	CONSTRAINT `fk_otmactividad_departamentohospital` foreign key (idDepartamento) references departamento_hospital(id) on delete restrict on update restrict,
+	CONSTRAINT `fk_otmactividad_servicio` foreign key (idServicio) references servicio(id) on delete restrict on update restrict
+)
+ENGINE = InnoDB;
+
+
+
+
+
+insertando items para el menu
+insert into menu (name, routeName, slug, icon, `order`, `enabled`)
+	values ('Otm Actividad', 'otmactividad', 'otm-actividad', 'briefcase',1,1);
+esta consulta devuelve id 24 del item, se agrea al sub item
+insert into menu (name, routeName, slug, icon, parentId ,`order`, `enabled`)
+	values ('Actividades', 'otmactividad.actividades', 'otm-actividad/actividades', 'circle',24,1,1);
+insert into menu (name, routeName, slug, icon, parentId ,`order`, `enabled`)
+	values ('Otm’s', 'otmactividad.otm', 'otm-actividad/otm', 'circle',24,2,1);
+agrego columna “numero” en tabla “otm_tickets”
+
+ALTER TABLE otm_tickets
+ADD COLUMN numero integer unique DEFAULT NULL AFTER id;
+
+creacion de migracion y seeder para tablas de otm, esto para manejar de manera mas facil la creacion y modificacion de tablas
