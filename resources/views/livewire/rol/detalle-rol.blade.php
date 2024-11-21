@@ -211,7 +211,7 @@
                                     
                                 </td>
                                 <td class="text" >
-                                    RED Islay
+                                    RED Islay 1/2 Turno
                                 </td>
                                 <td class="hospital cube">
                                     

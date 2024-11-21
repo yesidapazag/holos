@@ -45,6 +45,7 @@
                                         <li class="nav-item" role="presentation"><a class="nav-link" href="http://192.168.200.17" ><img src="{{('img/cie10black.jpg')}}" alt="" width="180" height="180"/><span>PAKAMUROS SOFT</span></a></li>
                                         <li class="nav-item" role="presentation"><a class="nav-link" href="https://sistemasyestrategias.com/catalogo/public" ><img src="{{('img/permiso.jpg')}}" alt="" width="180" height="180"/><span>CODIGO SIGA</span></a></li>
                                         <li class="nav-item" role="presentation"><a class="nav-link" href="http://192.168.200.11/" target="_blank"><img src="{{('img/visorrx.jpg')}}" alt="" width="180" height="180"/><span>VISOR RX</span></a></li>
+                                        <li class="nav-item" role="presentation"><a class="nav-link" href="http://192.168.200.18/" target="_blank"><img src="{{('img/permiso.jpg')}}" alt="" width="180" height="180"/><span>Tramite Documentario</span></a></li>
                                     </ul>
                                 </div>
                             </div>
