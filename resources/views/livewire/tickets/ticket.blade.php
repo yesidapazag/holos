@@ -1,40 +1,34 @@
-<x-modal :modalTitulo="$tituloModal">
-    <form wire:submit="store">
-        <div class="card-body">
-            <div class="form-group" >
-                <label for="name">Servicio</label>
-                <select class="form-control" wire:model="idServicio"
-                    >
-                    <option value="">Seleccione un servicio</option>
-                    @foreach ($servicio as $serv)
-                        <option value="{{$serv->id}}">
-                            {{$serv->descripcion}}
-                        </option>
-                        
-                    @endforeach
-                </select>
-                
-            </div>
-            <br>
-            <div class="form-group">
-                <label for="name">Equipo</label>
-                <input type="text" class="form-control" value="{{$descripcion_equipo}}" id="descripcion_equipo" wire:model="descripcion_equipo" required/>
-
-            </div>
-            <br>
-            <div class="form-group">
-                <label for="name">Descripcion problema</label>
-                <textarea class="form-control" id="descripcion_problema" wire:model="descripcion_problema" required></textarea>
-            </div>
-            <br>
-            <div class="form-group">
-                <label for="name">Anexo telefonico</label>
-                <input type="text" class="form-control" value="{{$anexo_telefonico}}" id="anexo_telefonico" wire:model="anexo_telefonico"/>
-            </div>
-                
+{{-- <x-modal :modalTitulo="$mdlTitle" :modalId="$mdlId" guardar="store"> --}}
+    <div class="card-body">
+        <div class="form-group" >
+            <label for="name">Servicio</label>
+            <select class="form-control" wire:model="idServicio"
+                >
+                <option value="">Seleccione un servicio</option>
+                @foreach ($servicio as $serv)
+                    <option value="{{$serv->id}}">
+                        {{$serv->descripcion}}
+                    </option>
+                    
+                @endforeach
+            </select>
+            
         </div>
-        <div class="card-footer">
-            <button class="btn btn-primary">Guardar</button>
+        <br>
+        <div class="form-group">
+            <label for="txtEquipo">Equipo</label>
+            <input type="text" class="form-control" id="txtEquipo" wire:model="ticket.equipo" required/>
         </div>
-    </form>
-</x-modal>
+        <br>
+        <div class="form-group">
+            <label for="txtDescripcionProblema">Descripcion problema</label>
+            <textarea class="form-control" id="txtDescripcionProblema" wire:model="ticket.detalleProblema" required></textarea>
+        </div>
+        <br>
+        <div class="form-group">
+            <label for="txtAnexo">Anexo telefonico</label>
+            <input type="text" class="form-control" id="txtAnexo" wire:model="ticket.anexo"/>
+        </div>
+            
+    </div>
+{{-- </x-modal> --}}

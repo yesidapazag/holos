@@ -136,4 +136,9 @@ if(!function_exists('minusculas')){
         return mb_strtolower($text, 'UTF-8');
     }
 }
+if(!function_exists('fechaHora')){
+    function fechaHora($time) : string {
+        return date('d/m/Y', strtotime($time));
+    }
+}
     

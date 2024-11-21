@@ -23,7 +23,7 @@ class DetalleTicket extends Component
         if(empty($id)){
             $this->reseteaDatos();
         }else{
-            $ticket = OtmTicket::find($id);
+            $ticket = OtmTicket::with('estado')->find($id);
             $this->ticket = $ticket;
             
         }

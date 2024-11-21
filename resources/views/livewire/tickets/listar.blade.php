@@ -1,9 +1,13 @@
 <x-content-body :title='$tituloPagina'>
     <x-slot name="buttons">
-        <button class="btn btn-relief-primary" wire:click='muestraModal'>
+        <button 
+            class="btn btn-relief-primary" 
+            wire:click="showMdlTicket" 
+        >    
             <i class="fa-solid fa-plus"></i>
             Registrar Ticket
         </button>
+        
     </x-slot>
     <div class="row" id="basic-table">
         <div class="col-12">
@@ -22,6 +26,7 @@
                             <thead class="table-dark">
                                 <tr>
                                     <th>Fecha</th>
+                                    <th>Numero</th>
                                     <th>Servicio</th>
                                     <th>Equipo</th>
                                     <th>Descripcion</th>
@@ -34,52 +39,90 @@
                                     @foreach ($tickets as $item)
                                         <tr>
                                             <td>{{ date('d/m/Y', strtotime($item->fechaCreacion)) }}</td>
+                                            <td>{{ str_pad($item->numero, 6, '0', STR_PAD_LEFT) }}</td>
                                             <td>{{ $item->servicio->descripcion }}</td>
                                             <td>{{ $item->equipo }}</td>
                                             <td>{{ $item->detalleProblema }}</td>
-                                            <td>{{ $item->estado->descripcion }}</td>
+                                            <td>
+                                                <span class="{{ $item->estado->class }}">{{ $item->estado->descripcion }}</span>
+                                            </td>
                                             <td>
                                                 <div class="btn-group">
                                                     <button type="button" 
                                                             class="btn btn-icon btn-flat-success waves-effect" 
                                                             title="Detalles"
-                                                            wire:click="$dispatchTo('tickets.detalle-ticket', 'muestra-modal', { id: {{ $item->id }} })"     
+                                                            wire:click="$dispatchTo('tickets.detalle-ticket', 'muestra-modal', { id: {{ $item->id }} })"
                                                     >
                                                         <x-icon icon="list"/>
                                                     </button>
                                                     @if ($crud['editar'])
                                                         @if ($item->idEstadoTicket == 1)
-                                                            <button type="button" 
-                                                                    class="btn btn-icon btn-flat-primary waves-effect" 
-                                                                    title="Asignar"
-                                                                    onclick="confirmarAsignar({{ $item->id }}, 2)"
-                                                            >
-                                                                <x-icon icon="check"/>
-                                                            </button>
-                                                        @elseif ($item->idEstadoTicket == 2)
+                                                            @if ($item->idSolicita == $user->id)
+                                                                <button type="button" 
+                                                                        class="btn btn-icon btn-flat-primary waves-effect" 
+                                                                        title="Asignar"
+                                                                        wire:click="showMdlTicket({{ $item->id }})"
+                                                                >
+                                                                    <x-icon icon="edit"/>
+                                                                </button>
+                                                            @endif
+                                                            @hasrole('Soporte Tecnico')
+                                                                <button type="button" 
+                                                                        class="btn btn-icon btn-flat-primary waves-effect" 
+                                                                        title="Asignar"
+                                                                        onclick="confirmarAsignar({{ $item->id }}, 2)"
+                                                                >
+                                                                    <x-icon icon="thumbtack"/>
+                                                                </button>
+                                                            @endhasrole
+                                                            
+                                                        @elseif ($item->idEstadoTicket == 2 && $item->idPersonalAtiende == $user->id)
+                                                            
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-primary waves-effect" 
                                                                     title="ACT"
                                                                     onclick="confirmarTipo({{ $item->id }}, 'ACT')"
                                                             >
                                                                 ACT
-                                                            </button> &nbsp;
+                                                            </button>
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-info waves-effect" 
                                                                     title="OTM"
                                                                     onclick="confirmarTipo({{ $item->id }}, 'OTM')"
-                                                                    
                                                             >
                                                                 OTM
                                                             </button>
-                                                        @elseif ($item->idEstadoTicket == 3)
+
+                                                        @elseif ((/* $item->idEstadoTicket == 3 &&  */in_array($user->departamentoId, $departamentosOtm)) || 
+                                                                auth()->user()->hasRole('Administrador'))
                                                             <button type="button" 
-                                                                class="btn btn-icon btn-flat-danger readonly"
+                                                                class="btn btn-icon btn-flat-dark readonly"
                                                             >
                                                                 {{ $item->tipoAtencion }}
                                                             </button>
-                                                            
+                                                        
+                                                        
+                                                        @elseif ($item->idEstadoTicket == 4)
+                                                            <button type="button" 
+                                                                    class="btn btn-icon btn-flat-success waves-effect" 
+                                                                    title="Recepcionar"
+                                                                    onclick="confirmarRecepcionar({{ $item->id }})"
+                                                            >
+                                                                <x-icon icon="thumbs-up"/>
+                                                            </button>
                                                         @endif
+                                                    @endif
+                                                    @if ($crud['eliminar'] && 
+                                                        $item->idSolicita == $user->id && 
+                                                        in_array($item->idEstadoTicket, [1,2,3]))
+
+                                                        <button type="button" 
+                                                            class="btn btn-icon btn-flat-dark waves-effect" 
+                                                            title="Anular"
+                                                            onclick="confirmarAnular({{ $item->id }})"
+                                                        >
+                                                            <x-icon icon="ban"/>
+                                                        </button>
                                                     @endif
                                                 </div>
                                             </td>
@@ -102,11 +145,66 @@
     </div>
 
     @livewire('tickets.detalle-ticket')
-    @livewire('tickets.ticket')
+
+    <x-modal :modalTitulo="$mdlTitle" :modalId="$mdlId" guardar="store">
+        {{-- <x-form-select 
+            :datas="$servicios" 
+            label='Servicio' 
+            model="ticket.idServicio" 
+            wire:model='ticket.idServicio'
+            lcol="3"/> --}}
+
+        <x-form-input 
+            label='Equipo' 
+            model="ticket.equipo" 
+            wire:model='ticket.equipo' 
+            lcol="3"/>
+
+        <x-form-input 
+            label='Anexo' 
+            model="ticket.anexo" 
+            wire:model='ticket.anexo' 
+            lcol="3"/>
+
+        <x-form-text-area 
+            label='Descripción del problema presentado' 
+            model="ticket.detalleProblema" 
+            wire:model='ticket.detalleProblema' 
+            lcol="3"/>
+    </x-modal>
 </x-content-body>
 
 @push('scripts')
     <script>
+        function confirmarAnular(id) {
+            Swal.fire({
+                title: 'Anular ticket',
+                text: '¿Está seguro de anular este ticket?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Si',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    @this.setEstado(id, 5);
+                }
+            });
+        }
+        function confirmarRecepcionar(id) {
+            Swal.fire({
+                title: 'Recepcionar ticket',
+                text: '¿Está seguro de recepcionar este ticket?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Si',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    @this.setEstado(id, 6);
+                }
+            });
+        }
+
         function confirmarAsignar(id, estado) {
             Swal.fire({
                 title: 'Asignar ticket',
