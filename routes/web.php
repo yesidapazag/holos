@@ -112,7 +112,6 @@ Route::group(['middleware'=> 'auth'],function() {
     Route::prefix('otm-actividad')->group(function () {
         Route::get('actividades', App\Livewire\Actividad\Listado::class)->name('otmactividad.actividades');
         Route::get('otm', OtmListado::class)->name('otmactividad.otm');
-        Route::get('registrar-otm', FormOtm::class)->name('otmactividad.formotm');
     });
     
 });

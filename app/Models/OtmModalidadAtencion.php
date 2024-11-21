@@ -5,12 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Otm_modalidad_atenciones extends Model
+class OtmModalidadAtencion extends Model
 {
     use HasFactory;
-    protected $table = 'otm_modalidad_atenciones';
+    protected $table = 'otm_modalidad_atencion';
+
     protected $fillable = [
-        'denominacion',
+        'descripcion',
     ];
     public $timestamps = false;
 

@@ -5,12 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Otm_registros extends Model
+class OtmRegistro extends Model
 {
     use HasFactory;
-    protected $table = 'otm_registros';
-
-    protected $fillable = [
+    protected $table = 'otm_registro';
+    protected $guarded = [];
+    /* protected $fillable = [
         'idServAtiende',
         'idServSolicita',
         'idEquipo',
@@ -46,7 +46,7 @@ class Otm_registros extends Model
         'fechaJefeMantenimiento',
         'idJefeArea',
         'fechaJefeArea'
-    ];
+    ]; */
 
     public function servicioAtiende(){
         return $this->belongsTo(Servicio::class,'idServAtiende');
@@ -58,6 +58,6 @@ class Otm_registros extends Model
         return $this->belongsTo(Equipo::class,'idEquipo');
     }
     public function otmModalidadAtencion(){
-        return $this->belongsTo(Otm_modalidad_atenciones::class,'idOtmModalidadAtencion');
+        return $this->belongsTo(OtmModalidadAtencion::class,'idOtmModalidadAtencion');
     }
 }

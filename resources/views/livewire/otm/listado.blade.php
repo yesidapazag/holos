@@ -7,7 +7,10 @@
                 </button>
                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton" style="">
                     @foreach ($tickets as $item)
-                        <a class="dropdown-item" href="www.google.com">
+                        <a class="dropdown-item" type="button"
+                            href="#"
+                            wire:click="$dispatchTo('otm.form-otm', 'show-modal', { tkt: {{ $item->id }} })"
+                        >
                             {{ $item->strNumero() }}
                             {{ $item->equipo }}
                         </a>    
@@ -30,7 +33,24 @@
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>FECHA</th>
+                                    <th>NUMERO</th>
+                                    <th>EQUIPO</th>
+                                    <th>AREA</th>
+                                    <th>RESPONSABLE</th>
+                                    <th>Estado OTM</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7">No se encontraron datos para mostrar</td>
+                                </tr>
+                            </tbody>
+                        </table>
                         
                     </div>
                 </div>
@@ -38,5 +58,5 @@
         </div>
     </div>
 
-
+    @livewire('otm.form-otm')
 </x-content-body>

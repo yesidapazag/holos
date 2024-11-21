@@ -1,177 +1,173 @@
-<div class="row">
-    <form 
-    wire:submit.prevent="guardarOtm"
-    >
-        <div class="card ">
-            <div class="card-header">
-                <div class="row">
-                    <div class="col-12">
-                        <h4 class="card-title">Orden de Trabajo</h4>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label required" for="areaUsuaria">Area Usuaria</label>
-                        <input type="text" class="form-control form-control-sm" id="areaUsuaria" placeholder="Area Usuaria" 
-                         disabled>
-                        
-                        
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label" for="ubicacion">Ubicacion Fisica</label>
-                        <input type="text" class="form-control form-control-sm" id="ubicacion" placeholder="Ubicacion Fisica" 
-                        wire:model="ubicacion">
-                        
-                        
-                    </div>
-                    <div class="col-6">
-                        <div class="card" x-data="appSearch($wire)">
-                            <div class="card-header">
-                                <div class="row">
-                                    <div class="col-md-12" wire:ignore>
-                                        <label class="form-label required" for="select2">Equipo</label>
-                                        <select class="form-select form-select-sm select2" 
-                                            x-init="initializeSelect2($el)"
-                                            wire:model="idEquipo"
-                                        >
-                                            <option></option>
-                                        </select>
-                                    </div>
+<x-modal :modalTitulo="$modalTitle" :modalId="$modalId" tipo="modal-xl">
+    
+    <ul class="nav nav-tabs nav-justified" id="myTab2" role="tablist" wire:ignore style="border-bottom: 3px solid #7367f0;">
+        <li class="nav-item">
+            <a class="nav-link active" id="tab-general" data-bs-toggle="tab" href="#general" role="tab" 
+                aria-controls="general" aria-selected="true">
+                General
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="tab-mano-obra" data-bs-toggle="tab" href="#mano-obra" role="tab" 
+                aria-controls="mano-obra" aria-selected="false">
+                Mano de obra
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="tab-trabajo-realizado" data-bs-toggle="tab" href="#trabajo-realizado" role="tab" 
+                aria-controls="trabajo-realizado" aria-selected="false">
+                Trabajo realizado
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="tab-repuestos-materiales" data-bs-toggle="tab" href="#repuestos-materiales" role="tab" 
+                aria-controls="repuestos-materiales" aria-selected="false">
+                Repuestos y materiales
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content pt-1">
+        <div class="tab-pane active" id="general" role="tabpanel" aria-labelledby="tab-general" wire:ignore.self>
+            <div class="row">
+                {{-- <div class="col-sm-4">
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                            <tr class="text-center table-info">
+                                <th colspan="2">Ticket Asignado</th>
+                            </tr>
+                            <tr>
+                                <th>Fecha / Hora</th>
+                                <td>{{ fechaHora($ticket->fechaCreacion) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Solicita</th>
+                                <td>{{ $ticket->personalSolicita?->nombreCompleto() }}</td>
+                            </tr>
+                            <tr>
+                                <th>Equipo</th>
+                                <td>{{ $ticket->equipo }}</td>
+                            </tr>
+                            <tr>
+                                <th>Descripción del problema</th>
+                                <td>{{ $ticket->detalleProblema }}</td>
+                            </tr>
+                            <tr>
+                                <th>Anexo</th>
+                                <td>{{ $ticket->anexo }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div> --}}
+                <div class="col-sm-12">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="row mb-1">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Numero</label>
+                                    <input type="number" class="form-control form-control-sm" id="iNumero" disabled>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Fecha</label>
+                                    <input type="date" class="form-control form-control-sm" id="iNumero">
                                 </div>
                             </div>
-                            <div class="card-body">
-
+                            <div class="row mb-1">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Estado Inicial</label>
+                                    <x-select model="otm.idEstadoInicial" :datas="$estadosEquipo" />
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Ubicacion Física</label>
+                                    <input type="number" class="form-control form-control-sm" id="iNumero">
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-12">
+                                    <label class="form-label" for="iNumero">Equipo</label>
+                                    <select class='form-select form-select-sm'>
+                                        <option value="">- seleccione -</option>
+                                        <option value="1">Computadora HP Series 1f334</option>
+                                        <option value="2">Sensor de humo</option>
+                                        <option value="3">Alarma contra incendios</option>
+                                    </select>
+                                </div>
+                                
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-12">
+                                    <label class="form-label" for="iNumero">Descripción del problema</label>
+                                    <textarea class="form-control form-control-sm" rows="4"></textarea>
+                                </div>
                             </div>
                         </div>
-                            
+                        <div class="col-sm-6">
+                            <div class="row mb-1">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Fecha Solicitud</label>
+                                    <input type='datetime-local' class="form-control form-control-sm" id="iNumero">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Fecha Recepción</label>
+                                    <input type='datetime-local' class="form-control form-control-sm" id="iNumero">
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-4">
+                                    <label class="form-label" for="iNumero">Prioridad</label>
+                                    <x-select model="otm.idPrioridad" :datas="$estadosEquipo" />
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="form-label" for="iNumero">Tipo de mantenimiento</label>
+                                    <x-select model="otm.idPrioridad" :datas="$tiposEstadoMantenimiento" />
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="form-label" for="iNumero">Modalidad de atención</label>
+                                    <x-select model="otm.idPrioridad" :datas="$tiposModalidadAtencion" />
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Fecha Inicio</label>
+                                    <input type="datetime-local" class="form-control form-control-sm" id="iNumero">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Fecha Termino</label>
+                                    <input type="datetime-local" class="form-control form-control-sm" id="iNumero">
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-12">
+                                    <label class="form-label" for="iNumero">Recomendaciones de uso y mantenimiento</label>
+                                    <textarea class="form-control form-control-sm" rows="4"></textarea>
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Estado Final</label>
+                                    <x-select model="otm.idEstadoFinal" :datas="$estadosEquipo" />
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Partida a afectar</label>
+                                    <input type="number" class="form-control form-control-sm" id="iNumero">
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-6">
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Detalle Problema</label>
-                        <textarea class="form-control form-control-sm" id="detalleProblema" placeholder="Detalle Problema"
-                        wire:model="detalleProblema"
-                        ></textarea>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Diagnostico tecnico</label>
-                        <textarea class="form-control form-control-sm" id="diagnostico" placeholder="Diagnostico tecnico"
-                        wire:model="diagTecnico"
-                        ></textarea>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Prioridad</label>
-                        <select class="form-select form-select-sm" id="prioridad" wire:model="prioridad" >
-                            <option value="">Seleccione una opcion...</option>
-                            <option value="MUY URGENTE">MUY URGENTE</option>
-                            <option value="URGENTE">URGENTE</option>
-                            <option value="PROGRAMAR">PROGRAMAR</option>
-                        </select>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Modalidad Atencion</label>
-                        <select class="form-select form-select-sm" id="idOtmModalidadAtencion" wire:model="idOtmModalidadAtencion">
-                            <option value="">Seleccione una opcion...</option>
-                            @foreach ($modalidadAtencion as $modalidad)
-                                <option value="{{$modalidad->id}}">{{$modalidad->denominacion}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Fe. Inicio</label>
-                        <input type="dateTime-local" class="form-control form-control-sm" id="fechaInicio" placeholder="Fecha Inicio"
-                        wire:model="fechaInicio"
-                        >
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Fe. Fin</label>
-                        <input type="dateTime-local" class="form-control form-control-sm" id="fechaFin" placeholder="Fecha Fin"
-                        wire:model="fechaFin"
-                        >
-                    </div>
-
                 </div>
             </div>
+            
         </div>
-        <div class="card">
-            <div class="card-header">
-                <div class="row">
-                    <div class="col-7">
-                        <h4 class="card-title">Descripcion del trabajo realizado</h4>
-                    </div>
-                    <div class="col-2">
-                        <input type="number" class="form-control form-control-sm" id="cantidad" placeholder="1" 
-                        wire:model="cantidad"
-                        >
-                    </div>
-                    <div class="col-3">
-                        <button type="button" class="btn-sm btn-info" x-on:click.prevent="$wire.agregarDetalleTrabajo()">
-                            <i class="fa fa-plus"></i>
-                            Agregar
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-            <div class="card-body">
-                
-                    @for( $i = 0; $i < $cantidad; $i++)
-                        <div class="row">
-                        <div class="col-10">
-                            <input type="text" class="form-control form-control-sm" id="descripcionTrabajo" placeholder="Descripcion del trabajo"
-                            wire:model= "descripcionTrabajo.{{$i}}"
-                            >
-                        </div>
-                        <div class="col-2">
-                            <button type="button" class="btn-sm btn-danger" x-on:click="$wire.eliminarDetalleTrabajo({{$i}})">
-                                <i class="fa fa-trash"></i>
-                                Eliminar
-                            </button>
-                        </div>
-                        </div>
-                    @endfor
-                    
-                
-            </div>
+        <div class="tab-pane" id="mano-obra" role="tabpanel" aria-labelledby="tab-mano-obra" wire:ignore.self>
+            @livewire('otm.form-mano-obra')
         </div>
-        <button type="submit" class="btn btn-primary">Guardar</button>
-    </form>
-</div>
-@push('scripts')
-    <script>
-        document.addEventListener('alpine:initializing', () =>  {
-            Alpine.data('appSearch', (wire) => ({
-                equipo: Object,
-                init() {
-                    
-                },
-                initializeSelect2(element){
-                    const alpineContext = this;
-                    $(element).select2({
-                        placeholder: 'Seleccione un equipo',
-                        allowClear: false,
-                        containerCssClass: 'form-control form-control-sm',
-                        dropdownParent: $(element).parent(),
-                        language: "es",
-                        ajax:{
-                            url: "{{route('equipo.buscar')}}",
-                            dataType: 'json',
-                            delay: 250,
-                            data: function (params) {
-                                var query = {
-                                    search: params.term,
-                                }
-                                return query;
-                            }
-                        },
-                        minimunInputLength: 3,
-                    })
-                    .on('select2:select', function (e) {
-                        alpineContext.equipo = e.params.data;
-                        wire.set('idEquipo', e.params.data.id);
-                    })
-                }
-            }))
-        })
+        <div class="tab-pane" id="trabajo-realizado" role="tabpanel" aria-labelledby="tab-trabajo-realizado" wire:ignore.self>
+            @livewire('otm.form-trabajo-realizado')
+        </div>
+        <div class="tab-pane" id="repuestos-materiales" role="tabpanel" aria-labelledby="tab-repuestos-materiales" wire:ignore.self>
+            @livewire('otm.form-repuestos-materiales')
+        </div>
+    </div>
 
-    </script>  
-@endpush
 
+    
+</x-modal>

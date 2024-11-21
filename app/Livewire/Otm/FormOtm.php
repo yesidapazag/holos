@@ -6,77 +6,64 @@ use Livewire\Component;
 use App\Models\OtmTicket;
 use App\Models\User;
 use App\Models\Otm_modalidad_atenciones;
-use GuzzleHttp\Psr7\Request;
+use App\Models\OtmModalidadAtencion;
+use App\Models\OtmRegistro;
+use Illuminate\Http\Request;
+use Livewire\Attributes\On;
+
+use function Laravel\Prompts\select;
 
 class FormOtm extends Component
 {
-    public $id;
-    public $crud;
-    public $idEquipo='',$ubicacion;
-    public $detalleProblema;
-    public $diagTecnico;
-    public $prioridad,$idOtmModalidadAtencion,$fechaInicio,$fechaFin;
-    public $descripcionTrabajo=[];
-    public $cantidad=1;
+    public $crud, $user;
+    public $modalTitle, $modalId;
+
+    public $estadosEquipo, $tiposPrioridad, $tiposEstadoMantenimiento, $tiposModalidadAtencion;
+
+    public OtmTicket $ticket;
+    public OtmRegistro $otm;
     
-
+    
     public function mount(){
-        $this->cantidad = 1;
-
         
-        //$this->servicio
+        //$this->user = User::find(auth()->user()->id);
+        $this->modalTitle = "Registro de OTM";
+        $this->modalId = "mdl-otm";
+        /* $empleado = $user->empleado;
+        $permisosId = $user->getAllPermissions()->pluck('id')->toArray(); */
+
+        $this->estadosEquipo = select_values('otm_estado_equipo', 'descripcion', [], ['descripcion', 'asc']);
+        $this->tiposPrioridad = select_values('otm_prioridad', 'descripcion', [], ['descripcion', 'asc']);
+        $this->tiposEstadoMantenimiento = select_values('otm_tipo_mantenimiento', 'descripcion', [], ['descripcion', 'asc']);
+        $this->tiposModalidadAtencion = select_values('otm_modalidad_atencion', 'descripcion', [], ['descripcion', 'asc']);
+
+        $this->resetData();
+    }
+    function resetData() : void {
+        $this->ticket = new OtmTicket();
+        $this->otm = new OtmRegistro();
+    }
+    function initData($id, $tkt) : void {
+        if(!empty($tkt)){
+            $this->ticket = OtmTicket::find($tkt);
+        }
     }
 
     public function render()
     {
-        $user = User::find(auth()->user()->id);
-        $empleado = $user->empleado;
-        $permisosId = $user->getAllPermissions()->pluck('id')->toArray();
-        //dd($otm);
-        $modalidadAtencion = Otm_modalidad_atenciones::all();
-
-        return view('livewire.otm.form-otm', 
-            compact('modalidadAtencion'
-            ));
+        return view('livewire.otm.form-otm');
     }
 
-    public function agregarDetalleTrabajo(){
-        $cantidad = $this->cantidad;
-        //$this->descripcionTrabajo =  array_fill(0, $cantidad, '');
-        //$cantidad = $this->cantidad;
-        //dd($cantidad);
-        
-        return view('livewire.otm.form-otm', 
-            compact('cantidad'
-            ));
+
+
+    #[On('show-modal')]
+    function showModal(int $id = null, int $tkt = null) : void {
+        $this->initData($id, $tkt);
+        $this->resetValidation();
+        $this->dispatch('openModal', $this->modalId);
     }
-
-    public function eliminarDetalleTrabajo($index){
-        
-        unset($this->descripcionTrabajo[$index]);
-        
-    }
-
-    public function store(){
-
-        $this->validate([
-            'otm.codigo' => 'required',
-            'otm.servicioId' => 'required',
-            'otm.personalAtiendeId' => 'required',
-            'otm.fechaInicio' => 'required',
-            'otm.fechaFin' => 'required',
-            'otm.descripcion' => 'required',
-            'otm.estadoId' => 'required',
-        ]);
-
-        $otm = OtmTicket::create($this->otm);
-        $this->reset('otm');
-        $this->emit('otm-added', $otm->id);
-    }
-
-    public function guardarOtm(){
-
-        dd($this->all());
+    function cierraModal(){
+        $this->dispatch('closeModal', ['idModal' => $this->modalId]);
     }
 
 }
