@@ -25,7 +25,7 @@ class CustomPdf extends Fpdf
 
             $this->SetFillColor(0,176,240);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
-            $this->Cell(20, 5, 'RED Islay', 0, 0);
+            $this->Cell(20, 5, 'RED 1/2 Turno', 0, 0);
 
             $this->SetFillColor(255,255,255);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
