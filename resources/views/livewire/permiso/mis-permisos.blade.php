@@ -26,11 +26,11 @@
                         
                         <div class="col-md-3">
                             <label class="form-label" for="selTipo">Tipos</label>
-                            <x-select :datas="$tipos" id="selTipo" wire:model.live="idTipo"/>
+                            <x-select :datas="$tipos" id="selTipo" model="idTipo" wire:model.live="idTipo"/>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label" for="selEstado">Estados</label>
-                            <x-select :datas="$estados" id="selEstado" wire:model.live="idEstado"/>
+                            <x-select :datas="$estados" id="selEstado" model="idTipo" wire:model.live="idEstado"/>
                         </div>
                     </div>
                 </div>
