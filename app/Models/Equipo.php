@@ -11,12 +11,8 @@ use Iluminate\Support\Facades\DB;
 class Equipo extends Model
 {
     use HasFactory;
-    protected $table = 'equipos';
-    protected $fillable = [
-        'denominacion', 'marca', 'modelo',
-        'serie','codPatrimonial','idAmbiente','idServicio',
-        'esProyecto','idTipoEquipo'
-    ];
+    protected $table = 'equipo';
+    protected $guarded = [];
 
     public function scopeSearch($query, $value){
         //dd($value);
@@ -36,6 +32,6 @@ class Equipo extends Model
         return $this->belongsTo(Servicio::class,'idServicio');
     }
     public function tipoEquipo(){
-        return $this->belongsTo(Tipo_equipo::class,'idTipoEquipo');
+        return $this->belongsTo(TipoEquipo::class,'idTipoEquipo');
     }
 }

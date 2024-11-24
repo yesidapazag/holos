@@ -12,6 +12,8 @@ class Ambiente extends Model
     protected $fillable = [
         'descripcion', 'codigo', 'idServicio', 'idSubservicio'
     ];
+    public $timestamps = false;
+    
     public function servicio(){
         return $this->belongsTo(Servicio::class,'idServicio');
     }
@@ -19,5 +21,5 @@ class Ambiente extends Model
         return $this->belongsTo(Sub_servicio::class,'idSubservicio');
     }
     
-    public $timestamps = false;
+    
 }

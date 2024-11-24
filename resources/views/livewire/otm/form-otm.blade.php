@@ -63,18 +63,21 @@
                         <div class="col-sm-6">
                             <div class="row mb-1">
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Numero</label>
-                                    <input type="number" class="form-control form-control-sm" id="iNumero" disabled>
+                                    <label class="form-label" for="iNumero">Número</label>
+                                    <input type="text" readonly class="form-control form-control-sm" id="iNumero" value="{{ str_pad($otm->numero, 6, '0', STR_PAD_LEFT) }}">
                                 </div>
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Fecha</label>
-                                    <input type="date" class="form-control form-control-sm" id="iNumero">
+                                    <x-form-input label="Fecha" lcol="0" type="date" model="otm.fecha" wire:model="otm.fecha" />
                                 </div>
                             </div>
                             <div class="row mb-1">
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Estado Inicial</label>
-                                    <x-select model="otm.idEstadoInicial" :datas="$estadosEquipo" />
+                                    <x-form-select label="Estado Inicial"
+                                        :datas="$estadosEquipo"
+                                        lcol="0"
+                                        model="otm.idEstadoInicial"
+                                        wire:model="otm.idEstadoInicial"
+                                    />
                                 </div>
                                 <div class="col-sm-6">
                                     <label class="form-label" for="iNumero">Ubicacion Física</label>

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Otm;
 
+use App\Models\Empleado;
 use Livewire\Component;
 use App\Models\OtmTicket;
 use App\Models\User;
@@ -26,8 +27,8 @@ class FormOtm extends Component
     
     public function mount(){
         
-        //$this->user = User::find(auth()->user()->id);
-        $this->modalTitle = "Registro de OTM";
+        $this->user = Empleado::where('userId', auth()->user()->id)->first();
+        
         $this->modalId = "mdl-otm";
         /* $empleado = $user->empleado;
         $permisosId = $user->getAllPermissions()->pluck('id')->toArray(); */
@@ -44,16 +45,35 @@ class FormOtm extends Component
         $this->otm = new OtmRegistro();
     }
     function initData($id, $tkt) : void {
-        if(!empty($tkt)){
-            $this->ticket = OtmTicket::find($tkt);
+        if(empty($id)){
+            $this->modalTitle = "Registro de OTM";
+
+            $this->resetData();
+    
+            if(!empty($tkt)){
+                $this->ticket = OtmTicket::find($tkt);
+            }
+            
+            $this->otm->fecha = date('Y-m-d');
+            $this->otm->idSolicita = $this->ticket->idSolicita;
+            $this->otm->idServSolicita = $this->ticket->idServicio;
+            $this->otm->fechaSolicita = $this->ticket->fechaCreacion;
+            $this->otm->idRegistra = $this->user->id;
+            $this->otm->idServAtiende = $this->user->servicioId;
+            $this->otm->numero = $this->getNext($this->user->servicioId);
+
+        }else{
+
         }
     }
+    function getNext(int $servicioId) : int {
+        $otm = OtmRegistro::where('idServAtiende', $servicioId)->orderBy('numero', 'desc')->first();
 
-    public function render()
-    {
-        return view('livewire.otm.form-otm');
+        if(is_null($otm))
+            return 1;
+
+        return $otm->numero + 1;
     }
-
 
 
     #[On('show-modal')]
@@ -64,6 +84,23 @@ class FormOtm extends Component
     }
     function cierraModal(){
         $this->dispatch('closeModal', ['idModal' => $this->modalId]);
+    }
+
+    function rules() : array {
+        $rules = [
+            'otm.numero' => 'required',
+            'otm.fecha' => 'date',
+        ];
+        return $rules;
+    }
+
+
+
+    
+
+    public function render()
+    {
+        return view('livewire.otm.form-otm');
     }
 
 }

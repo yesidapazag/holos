@@ -2,11 +2,16 @@
 @php
     $icol     = $lcol != "" ? abs(12 - $lcol) : '';
 @endphp
-
-<div class="form-group {{ $lcol != "" ? 'row' : '' }}">
-    <label class="{{ $lcol != "" ? 'col-sm-'.$lcol.' col-form-label' : '' }}">{{ $label }}</label>
-    <div class="col-sm-{{ $icol }}">
+@if (!empty($lcol))
+    <div class="form-group {{ !empty($lcol) ? 'row' : '' }}">
+@endif
+    <label class="form-label {{ !empty($lcol) ? 'col-sm-'.$lcol.' col-form-label' : '' }}">{{ $label }}</label>
+    @if (!empty($lcol))
+        <div class="col-sm-{{ $icol }}">
+    @endif
         <input {{ $attributes->merge(['class' => 'form-control form-control-sm'. ($errors->has($model) ? ' is-invalid' : '')]) }}>
         @error($model) <div class="invalid-feedback">{{ $message }}</div> @enderror
+@if (!empty($lcol))
     </div>
-</div>
+    </div>
+@endif

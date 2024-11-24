@@ -47,7 +47,6 @@ class OtmRegistro extends Model
         'idJefeArea',
         'fechaJefeArea'
     ]; */
-
     public function servicioAtiende(){
         return $this->belongsTo(Servicio::class,'idServAtiende');
     }
@@ -59,5 +58,9 @@ class OtmRegistro extends Model
     }
     public function otmModalidadAtencion(){
         return $this->belongsTo(OtmModalidadAtencion::class,'idOtmModalidadAtencion');
+    }
+
+    public function strNumero() : string {
+        return str_pad($this->attributes['numero'], 6, '0', STR_PAD_LEFT);
     }
 }

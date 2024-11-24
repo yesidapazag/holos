@@ -1,10 +1,5 @@
-@props(['datas', 'model' => ''])
-@if (empty($model))
-    <select {{ $attributes->merge(['class' => 'form-select form-select-sm']) }} >
-@else
-    <select {{ $attributes->merge(['class' => 'form-select form-select-sm'.($errors->has($model) ? ' is-invalid' : '')]) }} >
-@endif
-
+@props(['datas'])
+<select {{ $attributes->merge(['class' => 'form-select form-select-sm']) }} >
     <option value="">- seleccione -</option>
     @foreach ($datas as $key => $value)
         <option 
@@ -14,4 +9,3 @@
         </option>
     @endforeach
 </select>
-@error($model) <div class="invalid-feedback">{{ $message }}</div> @enderror
