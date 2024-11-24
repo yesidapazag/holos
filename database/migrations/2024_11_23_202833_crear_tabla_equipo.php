@@ -22,11 +22,16 @@ return new class extends Migration
             $table->unsignedBigInteger('idServicio')->nullable()->default(null);
             $table->boolean('esProyecto')->default(true);
             $table->integer('idTipoEquipo');
+            $table->unsignedBigInteger('idSector')->nullable()->default(null);
+            $table->unsignedBigInteger('idPiso')->nullable()->default(null);
+            $table->boolean('esActivo')->default(true);
             $table->timestamps();
 
             $table->foreign('idAmbiente')->references('id')->on('ambientes');
             $table->foreign('idServicio')->references('id')->on('servicio');
             $table->foreign('idTipoEquipo')->references('id')->on('tipo_equipos');
+            $table->foreign('idSector')->references('id')->on('sector');
+            $table->foreign('idPiso')->references('id')->on('piso');
         });
     }
 

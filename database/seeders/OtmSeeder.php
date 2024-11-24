@@ -16,9 +16,7 @@ class OtmSeeder extends Seeder
             OtmEstadoEquipoSeeder::class,
             OtmModalidadAtencionSeeder::class,
             OtmPrioridadSeeder::class,
-            OtmTipoMantenimientoSeeder::class,
-            AmbienteSeeder::class,
-            TipoEquipoSeeder::class
+            OtmTipoMantenimientoSeeder::class
         ]);
     }
 }

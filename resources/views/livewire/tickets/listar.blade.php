@@ -92,14 +92,6 @@
                                                             >
                                                                 OTM
                                                             </button>
-
-                                                        @elseif ((/* $item->idEstadoTicket == 3 &&  */in_array($user->departamentoId, $departamentosOtm)) || 
-                                                                auth()->user()->hasRole('Administrador'))
-                                                            <button type="button" 
-                                                                class="btn btn-icon btn-flat-dark readonly"
-                                                            >
-                                                                {{ $item->tipoAtencion }}
-                                                            </button>
                                                         
                                                         
                                                         @elseif ($item->idEstadoTicket == 4)
@@ -109,6 +101,16 @@
                                                                     onclick="confirmarRecepcionar({{ $item->id }})"
                                                             >
                                                                 <x-icon icon="thumbs-up"/>
+                                                            </button>
+                                                        @endif
+                                                        
+
+                                                        @if (($item->idEstadoTicket == 3 && in_array($user->departamentoId, $departamentosOtm)) || 
+                                                                auth()->user()->hasRole('Administrador'))
+                                                            <button type="button" 
+                                                                class="btn btn-icon btn-flat-dark readonly"
+                                                            >
+                                                                {{ $item->tipoAtencion }}
                                                             </button>
                                                         @endif
                                                     @endif

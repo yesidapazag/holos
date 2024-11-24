@@ -30,6 +30,8 @@ class EquipoFactory extends Factory
             'idAmbiente' => $this->faker->numberBetween(1, 20), // Relación con Ambiente
             'idServicio' => $this->faker->randomElement([7, 8,9,10,28,29,30]), // Relación con Servicio
             'idTipoEquipo' => $this->faker->numberBetween(1, 5), // Relación con TipoEquipo
+            'idPiso' => $this->faker->numberBetween(1, 3), // Relación con TipoEquipo
+            'idSector' => $this->faker->numberBetween(1, 5), // Relación con TipoEquipo
         ];
     }
 }

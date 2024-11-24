@@ -13,6 +13,11 @@ class EquipoSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call([
+            AmbienteSeeder::class,
+            PisoSeeder::class,
+            SectorSeeder::class
+        ]);
         Equipo::factory()->count(50)->create();
     }
 }
