@@ -80,52 +80,77 @@
                                     />
                                 </div>
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Ubicacion Física</label>
-                                    <input type="number" class="form-control form-control-sm" id="iNumero">
+                                    <label class="form-label" for="iUbicFisica">Ubicacion Física</label>
+                                    <input type="text" class="form-control form-control-sm" id="iUbicFisica" value="{{ $otm->ubicFisica }}" @readonly(true)>
                                 </div>
                             </div>
                             <div class="row mb-1">
                                 <div class="col-sm-12">
-                                    <label class="form-label" for="iNumero">Equipo</label>
-                                    <select class='form-select form-select-sm'>
-                                        <option value="">- seleccione -</option>
-                                        <option value="1">Computadora HP Series 1f334</option>
-                                        <option value="2">Sensor de humo</option>
-                                        <option value="3">Alarma contra incendios</option>
-                                    </select>
+                                    <label class="form-label" for="sEquipo">Equipo</label>
+                                    <div x-data="select2" wire:ignore>
+                                        <select class="form-select form-select-sm select2-procedure" id="sEquipo" 
+                                            x-init="initializeSelect2($el)"
+                                        >
+                                            <option></option>
+                                        </select>
+                                    </div>
                                 </div>
-                                
                             </div>
+                            
+                            
                             <div class="row mb-1">
                                 <div class="col-sm-12">
-                                    <label class="form-label" for="iNumero">Descripción del problema</label>
-                                    <textarea class="form-control form-control-sm" rows="4"></textarea>
+                                    <x-form-text-area label="Descripción del problema"
+                                        lcol="0"
+                                        rows="4"
+                                        model="otm.descripcionProblema"
+                                        wire:model="otm.descripcionProblema"
+                                    />
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-6">
+                            <pre>
+                                {{ $otm->fechaSolicita }}
+                            </pre>
                             <div class="row mb-1">
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Fecha Solicitud</label>
-                                    <input type='datetime-local' class="form-control form-control-sm" id="iNumero">
+                                    <x-form-input 
+                                        lcol='0'
+                                        type='datetime-local'
+                                        label='Fecha Solicitud' 
+                                        model="otm.fechaSolicita" 
+                                        wire:model='otm.fechaSolicita'/>
                                 </div>
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Fecha Recepción</label>
-                                    <input type='datetime-local' class="form-control form-control-sm" id="iNumero">
+                                    <label class="form-label" for="fFechaRecepcion">Fecha Recepción</label>
+                                    <input type='datetime-local' class="form-control form-control-sm" id="fFechaRecepcion" disabled>
                                 </div>
                             </div>
                             <div class="row mb-1">
                                 <div class="col-sm-4">
-                                    <label class="form-label" for="iNumero">Prioridad</label>
-                                    <x-select model="otm.idPrioridad" :datas="$estadosEquipo" />
+                                    <x-form-select label="Prioridad" 
+                                        lcol="0"
+                                        :datas="$tiposPrioridad"
+                                        model="otm.idPrioridad"
+                                        wire:model="otm.idPrioridad"
+                                        />
                                 </div>
                                 <div class="col-sm-4">
-                                    <label class="form-label" for="iNumero">Tipo de mantenimiento</label>
-                                    <x-select model="otm.idPrioridad" :datas="$tiposEstadoMantenimiento" />
+                                    <x-form-select label="Tipo mantenimiento" 
+                                        lcol="0"
+                                        :datas="$tiposEstadoMantenimiento"
+                                        model="otm.idTipoMantenimiento"
+                                        wire:model="otm.idTipoMantenimiento"
+                                        />
                                 </div>
                                 <div class="col-sm-4">
-                                    <label class="form-label" for="iNumero">Modalidad de atención</label>
-                                    <x-select model="otm.idPrioridad" :datas="$tiposModalidadAtencion" />
+                                    <x-form-select label="Modalidad atención" 
+                                        lcol="0"
+                                        :datas="$tiposModalidadAtencion"
+                                        model="otm.idModalidadAtencion"
+                                        wire:model="otm.idModalidadAtencion"
+                                        />
                                 </div>
                             </div>
                             <div class="row mb-1">
@@ -170,7 +195,74 @@
             @livewire('otm.form-repuestos-materiales')
         </div>
     </div>
+</x-modal>
 
+@push('scripts')
+<script>
+    document.addEventListener('alpine:initializing', () => {
+        
+        Alpine.data('select2', () => ({
+            
+            init(){
+                
+            },
+            initializeSelect2(element){
+                const alpineContext = this;
+                $(element).select2({
+                    placeholder: 'Buscar equipo',
+                    allowClear: false,
+                    //containerCssClass: 'rounded-0',
+                    language: "es",
+                    dropdownParent: $('#mdl-otm .modal-body'),
+                    //minimumInputLength: 4,
+                    ajax: {
+                        url: "{{ route('equipo.buscar') }}",
+                        dataType: 'json',
+                        delay: 250,
+                        data: function (params) {
+                            return {
+                                q: params.term,
+                                p: params.page
+                            };
+                        },
+                        processResults: function (data, params) {
+                            params.page = params.page || 1;
+                            return {
+                                results: data.items,
+                                pagination: {
+                                    more: (params.page * 30) < data.total_count
+                                }
+                            };
+                        },
+                        cache: true
+                    },
+                    escapeMarkup: function (markup) {
+                        return markup;
+                    },
+                    templateResult: function(data){
+                        if (!data.id) { return data.text; }
+
+                        var $state = $(
+                                '<span>'+
+                                data.denominacion + '</br>'+
+                                '<b>Marca</b>:  ' + data.marca + '</br>'+
+                                '<b>Modelo</b>:  ' + data.modelo + '</br>'+
+                                '<b>Serie</b>:  ' + data.serie + '</br>'+
+                                '<b>Codigo patrimonial</b>:  ' + data.codPatrimonial + '</br>'+
+                                '<b>Ambiente</b>:  ' + data.ambiente + '</br>'+
+                                '<b>Tipo Equipo</b>:  ' + data.tipoEquipo + '</br>'+
+                                '</span>'
+                            );
+                        return $state;
+                    }
+                }).on("select2:select", function (e) {
+                    const data = e.params.data
+                    @this.selectedEquipo(data.id, data.ambiente);
+                })
+            },
+        }))
+    })
+</script>
+@endpush
 
     
-</x-modal>

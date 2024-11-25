@@ -3,6 +3,7 @@
 namespace App\Livewire\Otm;
 
 use App\Models\Empleado;
+use App\Models\Equipo;
 use Livewire\Component;
 use App\Models\OtmTicket;
 use App\Models\User;
@@ -19,7 +20,9 @@ class FormOtm extends Component
     public $crud, $user;
     public $modalTitle, $modalId;
 
-    public $estadosEquipo, $tiposPrioridad, $tiposEstadoMantenimiento, $tiposModalidadAtencion;
+    public $estadosEquipo, $tiposPrioridad, $tiposEstadoMantenimiento, $tiposModalidadAtencion, $equipos;
+
+    public $servicios;
 
     public OtmTicket $ticket;
     public OtmRegistro $otm;
@@ -37,8 +40,13 @@ class FormOtm extends Component
         $this->tiposPrioridad = select_values('otm_prioridad', 'descripcion', [], ['descripcion', 'asc']);
         $this->tiposEstadoMantenimiento = select_values('otm_tipo_mantenimiento', 'descripcion', [], ['descripcion', 'asc']);
         $this->tiposModalidadAtencion = select_values('otm_modalidad_atencion', 'descripcion', [], ['descripcion', 'asc']);
+        
 
         $this->resetData();
+    }
+    function selectedEquipo($id, $ubicacion) : void {
+        $this->otm->idEquipo = $id;
+        $this->otm->ubicFisica = $ubicacion;
     }
     function resetData() : void {
         $this->ticket = new OtmTicket();
@@ -61,6 +69,7 @@ class FormOtm extends Component
             $this->otm->idRegistra = $this->user->id;
             $this->otm->idServAtiende = $this->user->servicioId;
             $this->otm->numero = $this->getNext($this->user->servicioId);
+            $this->otm->descripcionProblema = $this->ticket->detalleProblema;
 
         }else{
 
@@ -88,8 +97,15 @@ class FormOtm extends Component
 
     function rules() : array {
         $rules = [
-            'otm.numero' => 'required',
-            'otm.fecha' => 'date',
+            'otm.numero'            => 'required',
+            'otm.fecha'             => 'date',
+            'otm.idEstadoInicial'   => 'required',
+            'otm.ubicFisica'        => 'required',
+            'otm.descripcionProblema' => 'required',
+            'otm.fechaSolicita'     => 'date|required',
+            'otm.idPrioridad' => 'required',
+            'otm.idTipoMantenimiento' => 'required',
+            'otm.idModalidadAtencion' => 'required',
         ];
         return $rules;
     }

@@ -15,7 +15,6 @@ class Equipo extends Model
     protected $guarded = [];
 
     public function scopeSearch($query, $value){
-        //dd($value);
         return $query->where(function($q) use ($value){
             $q->where('denominacion','like','%'.$value.'%')
                 ->orWhere('marca','like','%'.$value.'%')
