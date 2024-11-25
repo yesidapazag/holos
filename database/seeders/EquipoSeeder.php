@@ -14,7 +14,7 @@ class EquipoSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            AmbienteSeeder::class,
+            //AmbienteSeeder::class,
             PisoSeeder::class,
             SectorSeeder::class
         ]);

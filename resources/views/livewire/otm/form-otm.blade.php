@@ -1,5 +1,13 @@
-<x-modal :modalTitulo="$modalTitle" :modalId="$modalId" tipo="modal-xl">
-    
+<x-modal :modalTitulo="$modalTitle" :modalId="$modalId" tipo="modal-xl" guardar="store">
+    @if ($errors->any())
+                                <div class="alert alert-danger" role="alert">
+                                    <div class="alert-body">
+                                        @foreach ($errors->all() as $error)
+                                            <span>{{ $error }}</span></br>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                @endif
     <ul class="nav nav-tabs nav-justified" id="myTab2" role="tablist" wire:ignore style="border-bottom: 3px solid #7367f0;">
         <li class="nav-item">
             <a class="nav-link active" id="tab-general" data-bs-toggle="tab" href="#general" role="tab" 
@@ -71,15 +79,8 @@
                                 </div>
                             </div>
                             <div class="row mb-1">
-                                <div class="col-sm-6">
-                                    <x-form-select label="Estado Inicial"
-                                        :datas="$estadosEquipo"
-                                        lcol="0"
-                                        model="otm.idEstadoInicial"
-                                        wire:model="otm.idEstadoInicial"
-                                    />
-                                </div>
-                                <div class="col-sm-6">
+                                
+                                <div class="col-sm-12">
                                     <label class="form-label" for="iUbicFisica">Ubicacion Física</label>
                                     <input type="text" class="form-control form-control-sm" id="iUbicFisica" value="{{ $otm->ubicFisica }}" @readonly(true)>
                                 </div>
@@ -93,7 +94,11 @@
                                         >
                                             <option></option>
                                         </select>
+                                        {{-- <div x-show="isInvalid" class="text-danger">
+                                            Este campo es obligatorio.
+                                        </div> --}}
                                     </div>
+                                    <x-input-error for='otm.idEquipo'/>
                                 </div>
                             </div>
                             
@@ -108,19 +113,29 @@
                                     />
                                 </div>
                             </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-12">
+                                    <x-form-text-area label="Diagnóstico técnico"
+                                        lcol="0"
+                                        rows="4"
+                                        model="otm.diagTecnico"
+                                        wire:model="otm.diagTecnico"
+                                    />
+                                </div>
+                            </div>
                         </div>
                         <div class="col-sm-6">
-                            <pre>
-                                {{ $otm->fechaSolicita }}
-                            </pre>
                             <div class="row mb-1">
                                 <div class="col-sm-6">
-                                    <x-form-input 
+                                    {{-- <x-form-input 
                                         lcol='0'
                                         type='datetime-local'
                                         label='Fecha Solicitud' 
                                         model="otm.fechaSolicita" 
-                                        wire:model='otm.fechaSolicita'/>
+                                        wire:model='otm.fechaSolicita'/> --}}
+
+                                    <label class="form-label" for="fFechaSolicitud">Fecha Solicitud</label>
+                                    <input type='datetime-local' value="{{ $otm->fechaSolicita }}" class="form-control form-control-sm" id="fFechaSolicitud" disabled>
                                 </div>
                                 <div class="col-sm-6">
                                     <label class="form-label" for="fFechaRecepcion">Fecha Recepción</label>
@@ -128,6 +143,14 @@
                                 </div>
                             </div>
                             <div class="row mb-1">
+                                <div class="col-sm-4">
+                                    <x-form-select label="Modalidad atención" 
+                                        lcol="0"
+                                        :datas="$tiposModalidadAtencion"
+                                        model="otm.idModalidadAtencion"
+                                        wire:model="otm.idModalidadAtencion"
+                                        />
+                                </div>
                                 <div class="col-sm-4">
                                     <x-form-select label="Prioridad" 
                                         lcol="0"
@@ -144,39 +167,64 @@
                                         wire:model="otm.idTipoMantenimiento"
                                         />
                                 </div>
-                                <div class="col-sm-4">
-                                    <x-form-select label="Modalidad atención" 
-                                        lcol="0"
-                                        :datas="$tiposModalidadAtencion"
-                                        model="otm.idModalidadAtencion"
-                                        wire:model="otm.idModalidadAtencion"
-                                        />
-                                </div>
                             </div>
                             <div class="row mb-1">
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Fecha Inicio</label>
-                                    <input type="datetime-local" class="form-control form-control-sm" id="iNumero">
+                                    <x-form-input 
+                                        lcol='0'
+                                        type='datetime-local'
+                                        label='Fecha Inicio' 
+                                        model="otm.fechaInicio" 
+                                        wire:model='otm.fechaInicio'/>
                                 </div>
                                 <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Fecha Termino</label>
-                                    <input type="datetime-local" class="form-control form-control-sm" id="iNumero">
+                                    <x-form-input 
+                                        lcol='0'
+                                        type='datetime-local'
+                                        label='Fecha Termino' 
+                                        model="otm.fechaFin" 
+                                        wire:model='otm.fechaFin'/>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-1">
+                                <div class="col-sm-6">
+                                    <x-form-select label="Estado Inicial"
+                                        :datas="$estadosEquipo"
+                                        lcol="0"
+                                        model="otm.idEstadoInicial"
+                                        wire:model="otm.idEstadoInicial"
+                                    />
+                                </div>
+                                <div class="col-sm-6">
+                                    <x-form-select label="Estado Final"
+                                        :datas="$estadosEquipo"
+                                        lcol="0"
+                                        model="otm.idEstadoFinal"
+                                        wire:model="otm.idEstadoFinal"
+                                    />
+                                </div>
+                                {{-- <div class="col-sm-6">
+                                    <label class="form-label" for="iNumero">Partida a afectar</label>
+                                    <input type="number" class="form-control form-control-sm" id="iNumero">
+                                </div> --}}
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-sm-6">
+                                    <x-form-input label="Garantía del servicio" lcol="0" type="text" model="otm.garantia" wire:model="otm.garantia" />
+                                </div>
+                                <div class="col-sm-6">
+                                    <x-form-input label="Costo del servicio" lcol="0" type="number" model="otm.costoTotal" wire:model="otm.costoTotal" readonly />
                                 </div>
                             </div>
                             <div class="row mb-1">
                                 <div class="col-sm-12">
-                                    <label class="form-label" for="iNumero">Recomendaciones de uso y mantenimiento</label>
-                                    <textarea class="form-control form-control-sm" rows="4"></textarea>
-                                </div>
-                            </div>
-                            <div class="row mb-1">
-                                <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Estado Final</label>
-                                    <x-select model="otm.idEstadoFinal" :datas="$estadosEquipo" />
-                                </div>
-                                <div class="col-sm-6">
-                                    <label class="form-label" for="iNumero">Partida a afectar</label>
-                                    <input type="number" class="form-control form-control-sm" id="iNumero">
+                                    <x-form-text-area label="Recomendaciones de uso y mantenimiento"
+                                        lcol="0"
+                                        rows="4"
+                                        model="otm.recomendaciones"
+                                        wire:model="otm.recomendaciones"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -206,6 +254,7 @@
             init(){
                 
             },
+            //isInvalid: @entangle('errors.otm.idEquipo'),
             initializeSelect2(element){
                 const alpineContext = this;
                 $(element).select2({
@@ -222,7 +271,8 @@
                         data: function (params) {
                             return {
                                 q: params.term,
-                                p: params.page
+                                p: params.page,
+                                s: @this.otm.idServAtiende
                             };
                         },
                         processResults: function (data, params) {
@@ -260,7 +310,20 @@
                     @this.selectedEquipo(data.id, data.ambiente);
                 })
             },
-        }))
+        }));
+        Livewire.on('validationUpdated', (isInvalid) => {
+            console.log("entra aqui?");
+            if (isInvalid) {
+                $('#sEquipo').addClass('is-invalid');
+                $('#sEquipo').removeClass('is-valid');
+            } else {
+                $('#sEquipo').removeClass('is-invalid');
+                $('#sEquipo').addClass('is-valid');
+            }
+
+            // Re-inicializar select2 para actualizar el estilo
+            $('#sEquipo').trigger('change');
+        });
     })
 </script>
 @endpush

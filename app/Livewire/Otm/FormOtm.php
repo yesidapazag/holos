@@ -11,6 +11,7 @@ use App\Models\Otm_modalidad_atenciones;
 use App\Models\OtmModalidadAtencion;
 use App\Models\OtmRegistro;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
 
 use function Laravel\Prompts\select;
@@ -44,6 +45,16 @@ class FormOtm extends Component
 
         $this->resetData();
     }
+    function datosIniciales() : void {
+        $this->otm->diagTecnico = "este es el diagnostico nomas";
+        $this->otm->idModalidadAtencion = 1;
+        $this->otm->idPrioridad = 1;
+        $this->otm->idTipoMantenimiento = 1;
+        $this->otm->fechaInicio = date('Y-m-d\TH:i');
+        $this->otm->fechaFin = date('Y-m-d\TH:i');
+        $this->otm->idEstadoInicial = 2;
+        $this->otm->idEstadoFinal = 3;
+    }
     function selectedEquipo($id, $ubicacion) : void {
         $this->otm->idEquipo = $id;
         $this->otm->ubicFisica = $ubicacion;
@@ -62,14 +73,15 @@ class FormOtm extends Component
                 $this->ticket = OtmTicket::find($tkt);
             }
             
-            $this->otm->fecha = date('Y-m-d');
-            $this->otm->idSolicita = $this->ticket->idSolicita;
-            $this->otm->idServSolicita = $this->ticket->idServicio;
-            $this->otm->fechaSolicita = $this->ticket->fechaCreacion;
-            $this->otm->idRegistra = $this->user->id;
-            $this->otm->idServAtiende = $this->user->servicioId;
-            $this->otm->numero = $this->getNext($this->user->servicioId);
+            $this->otm->fecha               = date('Y-m-d');
+            $this->otm->idSolicita          = $this->ticket->idSolicita;
+            $this->otm->idServSolicita      = $this->ticket->idServicio;
+            $this->otm->fechaSolicita       = date('Y-m-d H:i', strtotime($this->ticket->fechaCreacion));
+            
+            $this->otm->idServAtiende       = $this->user->servicioId;
+            $this->otm->numero              = $this->getNext($this->user->servicioId);
             $this->otm->descripcionProblema = $this->ticket->detalleProblema;
+            $this->otm->idTicket            = $this->ticket->id;
 
         }else{
 
@@ -88,6 +100,7 @@ class FormOtm extends Component
     #[On('show-modal')]
     function showModal(int $id = null, int $tkt = null) : void {
         $this->initData($id, $tkt);
+        $this->datosIniciales();
         $this->resetValidation();
         $this->dispatch('openModal', $this->modalId);
     }
@@ -97,17 +110,87 @@ class FormOtm extends Component
 
     function rules() : array {
         $rules = [
-            'otm.numero'            => 'required',
-            'otm.fecha'             => 'date',
-            'otm.idEstadoInicial'   => 'required',
-            'otm.ubicFisica'        => 'required',
-            'otm.descripcionProblema' => 'required',
-            'otm.fechaSolicita'     => 'date|required',
-            'otm.idPrioridad' => 'required',
-            'otm.idTipoMantenimiento' => 'required',
-            'otm.idModalidadAtencion' => 'required',
+            'otm.numero'                => 'required',
+            'otm.fecha'                 => 'date',
+            'otm.idSolicita'            => 'required',
+            'otm.idServSolicita'        => 'required',
+            'otm.fechaSolicita'         => 'date|required',
+            //'otm.idRegistra'            => 'required',
+            'otm.idServAtiende'         => 'required',
+            'otm.ubicFisica'            => 'required',
+            'otm.idEquipo'              => 'required',
+            'otm.descripcionProblema'   => 'required',
+            'otm.diagTecnico'           => 'required',
+            'otm.idPrioridad'           => 'required',
+            'otm.idTipoMantenimiento'   => 'required',
+            'otm.idModalidadAtencion'   => 'required',
+            'otm.idEstadoInicial'       => 'required',
+            'otm.idEstadoFinal'         => 'required',
+            'otm.fechaInicio'           => 'date|required',
+            'otm.fechaFin'              => 'date|required',
+            'otm.garantia'              => '',
+            'otm.recomendaciones'       => '',
+            'otm.costoManoObra'         => '',
+            'otm.costoMateriales'       => '',
+            'otm.costoOtros'            => '',
+            'otm.costoTotal'            => '',
+            'otm.detalleOtrosCostos'    => '',
+            'otm.idTicket'              => '',
         ];
         return $rules;
+    }
+    function validationAttributes() : array {
+        $attributes = [
+            'otm.idEquipo'              => 'requipo',
+            'otm.diagTecnico'           => 'diagnóstico técnico',
+            'otm.idModalidadAtencion'   => 'modalidad atención',
+            'otm.idPrioridad'           => 'prioridad',
+            'otm.idTipoMantenimiento'   => 'tipo de mantenimiento',
+            'otm.idEstadoInicial'       => 'estado inicial',
+            'otm.idEstadoFinal'         => 'estado final',
+        ];
+
+        return $attributes;
+    }
+    function store() : void {
+        $this->validate();
+
+        DB::beginTransaction();
+
+            try {
+                if(!is_null($this->otm->id) && $this->otm->id != ""){
+                $message = "Actualizado con exito";
+            }else{
+                $message = "Registrado con exito";
+                $this->otm->idRegistra = $this->user->id;
+            }
+
+            $this->otm->garantia   = !is_null($this->otm->garantia) ? $this->otm->garantia : '';
+            $this->otm->recomendaciones   = !is_null($this->otm->recomendaciones) ? $this->otm->recomendaciones : '';
+            $this->otm->detalleOtrosCostos   = !is_null($this->otm->detalleOtrosCostos) ? $this->otm->detalleOtrosCostos : '';
+
+            $this->otm->costoManoObra   = 0;
+            $this->otm->costoMateriales = 0;
+            $this->otm->costoOtros      = 0;
+            $this->otm->costoTotal      = 0;
+            $this->otm->esFinalizado    = true;
+            
+            $this->otm->save();
+
+
+            $resp["type"] = 'success';
+            $resp["message"] = $message;
+
+            DB::commit();
+            
+            $this->cierraModal();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $resp["type"] = 'error';
+            $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
+        }
+        
+        $this->dispatch('alert', $resp);
     }
 
 

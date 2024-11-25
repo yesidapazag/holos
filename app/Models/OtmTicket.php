@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class OtmTicket extends Model
 {
     use HasFactory;
-    protected $table = 'otm_tickets';
+    protected $table = 'otm_ticket';
     protected $fillable = [
         'idSolicita', 'idServicio', 'idPersonalAtiende', 'idEstadoTicket',
         'idRecepciona', 'fechaCreacion', 'fechaAsignado', 'fechaFinalizado',

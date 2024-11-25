@@ -105,7 +105,7 @@
                                                         @endif
                                                         
 
-                                                        @if (($item->idEstadoTicket == 3 && in_array($user->departamentoId, $departamentosOtm)) || 
+                                                        @if (($item->idEstadoTicket == 3 && in_array($user->servicioId, $serviciosOtm)) || 
                                                                 auth()->user()->hasRole('Administrador'))
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-dark readonly"

@@ -41,6 +41,7 @@ class EquipoController extends Controller
                             ->when(!empty($search), function($q) use ($search){
                                 $q->search($search);
                             })
+                            ->where('idServicio', $servicio)
                             ->get();
 
         return response()->json([

@@ -45,7 +45,7 @@ return new class extends Migration
             $table->unsignedBigInteger('idRecepciona')->nullable()->default(null);
             $table->datetime('fechaRecepciona')->nullable()->default(null);
             $table->string('ubicFisica');
-            $table->integer('idEquipo');
+            $table->unsignedBigInteger('idEquipo');
             $table->text('descripcionProblema');
             $table->string('diagTecnico');
             $table->unsignedBigInteger('idPrioridad');
@@ -55,20 +55,22 @@ return new class extends Migration
             $table->unsignedBigInteger('idEstadoFinal');
             $table->datetime('fechaInicio');
             $table->datetime('fechaFin');
-            $table->string('garantia');
-            $table->text('recomendaciones');
+            $table->string('garantia')->default('');
+            $table->text('recomendaciones')->default('');;
             $table->double('costoManoObra', 7, 2);
             $table->double('costoMateriales', 7, 2);
             $table->double('costoOtros', 7, 2);
             $table->double('costoTotal', 7, 2);
-            $table->string('detalleOtrosCostos');
-            $table->string('observaciones');
+            $table->string('detalleOtrosCostos')->default('');
+            $table->string('observaciones')->default('');
             $table->unsignedBigInteger('idRevision')->nullable()->default(null);
             $table->dateTime('fechaRevision')->nullable()->default(null);
             $table->unsignedBigInteger('idJefeMto')->nullable()->default(null);
             $table->dateTime('fechaJefeMto')->nullable()->default(null);
             $table->unsignedBigInteger('idJefeArea')->nullable()->default(null);
             $table->dateTime('fechaJefeArea')->nullable()->default(null);
+            $table->boolean('esFinalizado');
+            $table->unsignedBigInteger('idTicket');
             
 
             $table->timestamps();
@@ -78,7 +80,7 @@ return new class extends Migration
             $table->foreign('idRegistra')->references('id')->on('empleado');
             $table->foreign('idServAtiende')->references('id')->on('servicio');
             $table->foreign('idRecepciona')->references('id')->on('empleado');
-            $table->foreign('idEquipo')->references('id')->on('equipos');
+            $table->foreign('idEquipo')->references('id')->on('equipo');
             $table->foreign('idPrioridad')->references('id')->on('otm_prioridad');
             $table->foreign('idTipoMantenimiento')->references('id')->on('otm_tipo_mantenimiento');
             $table->foreign('idModalidadAtencion')->references('id')->on('otm_modalidad_atencion');
@@ -87,6 +89,7 @@ return new class extends Migration
             $table->foreign('idRevision')->references('id')->on('empleado');
             $table->foreign('idJefeMto')->references('id')->on('empleado');
             $table->foreign('idJefeArea')->references('id')->on('empleado');
+            $table->foreign('idTicket')->references('id')->on('otm_ticket');
         });
     }
 

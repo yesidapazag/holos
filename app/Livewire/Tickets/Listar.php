@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\OtmTicket as Ticket;
 use App\Models\OtmTicket;
+use App\Models\Servicio;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -27,7 +28,7 @@ class Listar extends Component
     public $mdlTitle, $mdlId;
     public Ticket $ticket;
 
-    public $departamentosOtm;
+    public $serviciosOtm;
 
     public function mount(Request $request) : void {
         $this->mdlId = "mdl-ticket";
@@ -35,7 +36,7 @@ class Listar extends Component
         $this->tituloPagina = "Listado de Tickets";
         $this->crud = $request->attributes->get('permisos');
         $this->user = Empleado::find(auth()->user()->id);
-        $this->departamentosOtm = DepartamentoHospital::where('realizaOtm', 1)->pluck('id')->toArray();
+        $this->serviciosOtm = Servicio::where('realizaOtm', 1)->pluck('id')->toArray();
 
         /*
         $where = in_array($this->user->departamentoId, $departamentosOtm) 
@@ -187,7 +188,7 @@ class Listar extends Component
         $usr = User::find(auth()->user()->id);
 
         $tickets = Ticket::with('personalAtiende', 'servicio','estado')
-                            ->when(!in_array($this->user->departamentoId, $this->departamentosOtm) && 
+                            ->when(!in_array($this->user->servicioId, $this->serviciosOtm) && 
                                 !$usr->hasRole('Administrador'), function($q){
                                 $q->where('idServicio', $this->user->servicioId);
                             })

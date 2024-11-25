@@ -11,13 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::dropIfExists('equipo');
+        
         Schema::create('equipo', function (Blueprint $table) {
             $table->id();
             $table->string('denominacion');
             $table->string('marca');
             $table->string('modelo');
             $table->string('serie');
-            $table->string('codPatrimonial');
+            $table->string('codPatrimonial')->unique();
             $table->integer('idAmbiente')->nullable()->default(null);
             $table->unsignedBigInteger('idServicio')->nullable()->default(null);
             $table->boolean('esProyecto')->default(true);
