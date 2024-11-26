@@ -94,9 +94,6 @@
                                         >
                                             <option></option>
                                         </select>
-                                        {{-- <div x-show="isInvalid" class="text-danger">
-                                            Este campo es obligatorio.
-                                        </div> --}}
                                     </div>
                                     <x-input-error for='otm.idEquipo'/>
                                 </div>
@@ -127,13 +124,6 @@
                         <div class="col-sm-6">
                             <div class="row mb-1">
                                 <div class="col-sm-6">
-                                    {{-- <x-form-input 
-                                        lcol='0'
-                                        type='datetime-local'
-                                        label='Fecha Solicitud' 
-                                        model="otm.fechaSolicita" 
-                                        wire:model='otm.fechaSolicita'/> --}}
-
                                     <label class="form-label" for="fFechaSolicitud">Fecha Solicitud</label>
                                     <input type='datetime-local' value="{{ $otm->fechaSolicita }}" class="form-control form-control-sm" id="fFechaSolicitud" disabled>
                                 </div>
@@ -234,10 +224,127 @@
             
         </div>
         <div class="tab-pane" id="mano-obra" role="tabpanel" aria-labelledby="tab-mano-obra" wire:ignore.self>
-            @livewire('otm.form-mano-obra')
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="col-sm-4">Encargado del mantenimiento</th>
+                            <th colspan="2">Hr/Hombre</th>
+                            <th rowspan="2">Valor Hr/Hombre</th>
+                            <th rowspan="2">Costo M.O.</th>
+                            <th style="width: 30px" rowspan="2"></th>
+                        </tr>
+                        <tr>
+                            <th>horas</th>
+                            <th>minutos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (count($itemsManoObra) > 0)
+                            @foreach ($itemsManoObra as $index => $item)
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <div wire:ignore>
+                                                <select class="form-select form-select-sm select2-procedure" wire:model.blur='itemsManoObra.{{$index}}.idPersonal' id="sel{{$index}}">
+                                                    <option></option>
+                                                    @foreach ($empleados as $emp)
+                                                        <option value="{{ $emp['id'] }}">{{ $emp['text'] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0" class="form-control form-control-sm" 
+                                            wire:change='updateRowMo({{ $index }})' 
+                                            wire:model='itemsManoObra.{{$index}}.horas'
+                                            @disabled(empty($itemsManoObra[$index]['idPersonal']))
+                                            >
+                                    </td>
+                                    <td>
+                                        <select class="form-select form-select-sm" 
+                                            wire:model='itemsManoObra.{{$index}}.minutos' 
+                                            wire:change='updateRowMo({{ $index }})'
+                                            @disabled(empty($itemsManoObra[$index]['idPersonal']))
+                                        >
+                                            <option selected value="0">0</option>
+                                            <option selected value="5">5</option>
+                                            <option value="10">10</option>
+                                            <option value="15">15</option>
+                                            <option value="20">20</option>
+                                            <option value="25">25</option>
+                                            <option value="30">30</option>
+                                            <option value="35">35</option>
+                                            <option value="40">40</option>
+                                            <option value="45">45</option>
+                                            <option value="50">50</option>
+                                            <option value="55">55</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.5" class="form-control form-control-sm" wire:model='itemsManoObra.{{$index}}.costoHora' 
+                                        wire:change='updateRowMo({{ $index }})' disabled>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.5" class="form-control form-control-sm" wire:model='itemsManoObra.{{$index}}.total' disabled>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-icon btn-flat-danger btn-sm" wire:click='deleteItemManoObra({{ $index }})'>
+                                            <x-icon icon="trash"/>
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="5">No se encontraron datos</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+                <button  class="btn btn-relief-dark btn-sm mb-1" wire:click='addItemManoObra'>
+                    <x-icon icon="plus" />
+                    agregar
+                </button>
+            </div>
         </div>
         <div class="tab-pane" id="trabajo-realizado" role="tabpanel" aria-labelledby="tab-trabajo-realizado" wire:ignore.self>
-            @livewire('otm.form-trabajo-realizado')
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>DESCRIPCION DEL TRABAJO REALIZADO</th>
+                            <th style="width: 30px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (count($itemsTrabajo) > 0)
+                            @foreach ($itemsTrabajo as $index => $item)
+                                <tr>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" wire:model='itemsTrabajo.{{$index}}.descripcion'
+                                            placeholder="Descripcion del trabajo realizado">
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-icon btn-flat-danger btn-sm" wire:click='deleteItemTrabajo({{ $index }})'>
+                                            <x-icon icon="trash"/>
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="2">no se encontraron datos para mostrar</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+                <button  class="btn btn-relief-dark btn-sm mb-1" wire:click='addItemTrabajo'>
+                    <x-icon icon="plus" />
+                    agregar
+                </button>
+            </div>
         </div>
         <div class="tab-pane" id="repuestos-materiales" role="tabpanel" aria-labelledby="tab-repuestos-materiales" wire:ignore.self>
             @livewire('otm.form-repuestos-materiales')
@@ -311,19 +418,31 @@
                 })
             },
         }));
-        Livewire.on('validationUpdated', (isInvalid) => {
-            console.log("entra aqui?");
-            if (isInvalid) {
-                $('#sEquipo').addClass('is-invalid');
-                $('#sEquipo').removeClass('is-valid');
-            } else {
-                $('#sEquipo').removeClass('is-invalid');
-                $('#sEquipo').addClass('is-valid');
-            }
-
-            // Re-inicializar select2 para actualizar el estilo
-            $('#sEquipo').trigger('change');
-        });
+    })
+    function initSelect2(index){
+        $('#sel' + index).select2({
+            placeholder: 'Buscar personal',
+            allowClear: false,
+            //containerCssClass: 'rounded-0',
+            language: "es",
+            dropdownParent: $('#mdl-otm .modal-body'),
+            //minimumInputLength: 4,
+            escapeMarkup: function (markup) {
+                return markup;
+            },
+        }).on("select2:select", function (e) {
+            const data = e.params.data
+            @this.selectedEmpleado(data.id, index);
+        })
+    }
+    document.addEventListener('livewire:init', () => {
+        Livewire.on('initSelect2itemsManoObra', (event) => {
+            setTimeout(() => {
+                for (let i = 0; i < event[0]; i++) {
+                    initSelect2(i);
+                }
+            }, 10);
+       });
     })
 </script>
 @endpush

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OtmRegistro extends Model
 {
@@ -63,11 +64,17 @@ class OtmRegistro extends Model
     public function registra() : BelongsTo {
         return $this->belongsTo(Empleado::class, 'idRegistra');
     }
+    public function ticket() : BelongsTo {
+        return $this->belongsTo(OtmTicket::class, 'idTicket');
+    }
 
     public function strNumero() : string {
         return str_pad($this->attributes['numero'], 6, '0', STR_PAD_LEFT);
     }
     public function fecha() : string {
         return date('d/m/Y', strtotime($this->attributes['fecha']));
+    }
+    function manoObra() : HasMany {
+        return $this->hasMany(OtmManoObra::class, 'idOtm', 'id');
     }
 }

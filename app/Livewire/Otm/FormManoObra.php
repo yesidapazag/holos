@@ -7,6 +7,7 @@ use App\Models\OtmManoObra;
 use App\Models\Parametros;
 use App\Models\Servicio;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class FormManoObra extends Component
@@ -20,8 +21,9 @@ class FormManoObra extends Component
         $this->moIng = floatval($parametros->where('id',5)->first()->valor);
         $this->moTec = floatval($parametros->where('id',6)->first()->valor);
         $this->empleados = $this->getEmpleadosOtm();
-
+        
         $this->resetData();
+        $this->addItem();
     }
     function getEmpleadosOtm() : array {
         $serviciosOtm = Servicio::where('realizaOtm', 1)->pluck('id')->toArray();
@@ -61,10 +63,27 @@ class FormManoObra extends Component
             'idPersonal' => null,
             'horas' => 0,
             'minutos' => 5,
-            'costoHora' => 1,
-            'total' => price(5/60)
+            'costoHora' => 0,
+            'total' => 0
         ];
-        array_push($this->items, $item);;
+        array_push($this->items, $item);
+        $this->dispatch('initSelect2items', count($this->items));
+
+    }
+    function deleteItem($index) : void {
+        unset($this->items[$index]);
+        $this->items = array_values($this->items);
+        $this->dispatch('initSelect2items', count($this->items));
+    }
+    #[On('get-datas')]
+    function sendDatas(){
+        $this->dispatch('envia-datos-form', datas: $this->items)->to('otm.form-otm');
+    }
+    function selectedEmpleado($idPersonal, $index) : void {
+        $empleado = Empleado::with('cargo')->find($idPersonal);
+        $this->items[$index]['idPersonal'] = $idPersonal;
+        $this->items[$index]['costoHora'] = $empleado->cargo->otmCargo == 'ESPECIALISTA' ? $this->moIng : $this->moTec;
+        $this->updateRow($index);
     }
 
     public function render()

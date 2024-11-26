@@ -54,6 +54,13 @@
                                         <td>{{ $item->servicioAtiende->descripcion }}</td>
                                         <td>{{ $item->equipo->denominacion }}</td>
                                         <td>{{ $item->registra->nombreCompleto() }}</td>
+                                        <td>
+                                            <button class="btn btn-relief-primary btn-sm" 
+                                                wire:click="$dispatchTo('otm.form-otm', 'show-modal', { id: {{ $item->id }} })"
+                                            >
+                                                <x-icon icon="edit"/>
+                                            </button>
+                                        </td>
                                     </tr>
                                     @endforeach
                                 @else
