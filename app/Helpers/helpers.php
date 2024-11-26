@@ -141,4 +141,9 @@ if(!function_exists('fechaHora')){
         return date('d/m/Y', strtotime($time));
     }
 }
+if(!function_exists('price')){
+    function price(float $price, int $decimals = 2) : string {
+        return number_format($price, $decimals);
+    }
+}
     

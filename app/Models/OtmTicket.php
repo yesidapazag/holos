@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class OtmTicket extends Model
 {
@@ -35,6 +36,8 @@ class OtmTicket extends Model
     function strNumero() : string {
         return str_pad($this->attributes['numero'], 6, '0', STR_PAD_LEFT);
     }
-
+    public function otm() : HasOne {
+        return $this->hasOne(OtmRegistro::class, 'idTicket');
+    }
     
 }

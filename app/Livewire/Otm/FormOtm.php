@@ -104,8 +104,8 @@ class FormOtm extends Component
         $this->resetValidation();
         $this->dispatch('openModal', $this->modalId);
     }
-    function cierraModal(){
-        $this->dispatch('closeModal', ['idModal' => $this->modalId]);
+    function hideModal(){
+        $this->dispatch('closeModal', $this->modalId);
     }
 
     function rules() : array {
@@ -153,6 +153,7 @@ class FormOtm extends Component
         return $attributes;
     }
     function store() : void {
+        
         $this->validate();
 
         DB::beginTransaction();
@@ -183,7 +184,7 @@ class FormOtm extends Component
 
             DB::commit();
             
-            $this->cierraModal();
+            $this->hideModal();
         } catch (\Exception $e) {
             DB::rollback();
             $resp["type"] = 'error';
@@ -191,7 +192,8 @@ class FormOtm extends Component
         }
         
         $this->dispatch('alert', $resp);
-    }
+        
+    } 
 
 
 

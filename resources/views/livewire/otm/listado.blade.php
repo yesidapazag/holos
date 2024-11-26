@@ -38,20 +38,32 @@
                                 <tr>
                                     <th>FECHA</th>
                                     <th>NUMERO</th>
+                                    <th>SERVICIO</th>
                                     <th>EQUIPO</th>
-                                    <th>AREA</th>
                                     <th>RESPONSABLE</th>
                                     <th>Estado OTM</th>
                                     <th></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td colspan="7">No se encontraron datos para mostrar</td>
-                                </tr>
+                                @if ($otms->count() > 0)
+                                    @foreach ($otms as $item)
+                                    <tr>
+                                        <td>{{ $item->fecha() }}</td>
+                                        <td>{{ $item->strNumero() }}</td>
+                                        <td>{{ $item->servicioAtiende->descripcion }}</td>
+                                        <td>{{ $item->equipo->denominacion }}</td>
+                                        <td>{{ $item->registra->nombreCompleto() }}</td>
+                                    </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td colspan="7">No se encontraron datos para mostrar</td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
-                        
+                        {{ $otms->links() }}
                     </div>
                 </div>
             </div>

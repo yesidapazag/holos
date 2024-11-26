@@ -3,6 +3,7 @@
 namespace App\Livewire\Otm;
 
 use App\Models\Empleado;
+use App\Models\OtmRegistro;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Http\Request;
@@ -30,10 +31,17 @@ class Listado extends Component
         $empleado = $user->empleado;
 
         /* $permisosIds = $user->getAllPermissions()->pluck('id')->toArray();*/
-        $tickets = OtmTicket::where(['idPersonalAtiende' => $this->user->id,
+        $tickets = OtmTicket::where([
+                        'idPersonalAtiende' => $this->user->id,
                         'idEstadoTicket' => 3,
-                        'tipoAtencion' => 'OTM'])->get();
+                        'tipoAtencion' => 'OTM'
+                        ])
+                        ->whereDoesntHave('otm')
+                        ->get();
 
-        return view('livewire.otm.listado', compact('tickets'));
+
+        $otms = OtmRegistro::paginate(10);
+
+        return view('livewire.otm.listado', compact('otms','tickets'));
     }
 }

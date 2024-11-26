@@ -13,15 +13,14 @@ return new class extends Migration
     {
         Schema::create('otm_mano_obra', function (Blueprint $table) {
             $table->id();
-           
-            // Otros campos
-            $table->unsignedInteger('idOtm'); // INTEGER UNSIGNED
+            $table->unsignedBigInteger('idOtm'); // INTEGER UNSIGNED
             $table->unsignedBigInteger('idPersonal'); // BIGINT UNSIGNED
             $table->dateTime('feInicio')->nullable()->default(null); // CAMPO DATE
             $table->dateTime('feFinal')->nullable()->default(null); // CAMPO DATE
-            $table->time('horas'); // CAMPO DECIMAL
-            $table->decimal('costoHora', 10, 2); // CAMPO DECIMAL
-            $table->decimal('total', 10, 2); // CAMPO DECIMAL
+            $table->unsignedBigInteger('horas');
+            $table->unsignedBigInteger('minutos');
+            $table->decimal('costoHora', 10, 2);
+            $table->decimal('total', 10, 2);
             $table->timestamps();
 
             $table->foreign('idOtm')->references('id')->on('otm_registro');
