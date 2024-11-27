@@ -14,9 +14,10 @@ class TipoProductoSeeder extends Seeder
     public function run(): void
     {
         $datas = [
-            ['descripcion' => 'material', 'esConsumible' => false],
-            ['descripcion' => 'respuesto', 'esConsumible' => true],
-            ['descripcion' => 'insumo', 'esConsumible' => true],
+            ['descripcion' => 'Material', 'esConsumible' => false],
+            ['descripcion' => 'Repuesto', 'esConsumible' => true],
+            ['descripcion' => 'Insumo', 'esConsumible' => true],
+            ['descripcion' => 'Equipo', 'esConsumible' => false],
         ];
 
         foreach ($datas as $item) {

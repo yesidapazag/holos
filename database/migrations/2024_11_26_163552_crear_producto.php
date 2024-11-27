@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::dropIfExists('producto');
         Schema::create('producto', function (Blueprint $table) {
             $table->id();
+            $table->string('codigo', 20)->unique();
             $table->string('descripcion');
             $table->integer('idUnidadMedida');
             $table->unsignedBigInteger('idTipoProducto');

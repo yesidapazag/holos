@@ -13,10 +13,14 @@ class AlmacenSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call([
+            ProductoSeeder::class,
+            TipoMovimientoSeeder::class
+        ]);
         $datas = [
-            ['descripcion' => 'Almacen de Hospital', 'esActivo' => 1],
-            ['descripcion' => 'Almacen de Ingenieria Hospitalaria', 'esActivo' => 1],
-            ['descripcion' => 'Almacen de Gestion de la Información', 'esActivo' => 1],
+            ['descripcion' => 'Almacen de Hospital', 'esActivo' => 1, 'saldos' => 1],
+            ['descripcion' => 'Almacen de Ingenieria Hospitalaria', 'esActivo' => 1, 'saldos' => 1],
+            ['descripcion' => 'Almacen de Gestion de la Información', 'esActivo' => 1, 'saldos' => 1],
         ];
 
         foreach ($datas as $item) {

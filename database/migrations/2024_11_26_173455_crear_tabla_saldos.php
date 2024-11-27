@@ -16,11 +16,15 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('idAlmacen');
             $table->unsignedBigInteger('idProducto');
+            $table->integer('idUnidadMedida');
+            $table->unsignedBigInteger('idTipoProducto');
             $table->integer('cantidad');
             $table->timestamps();
 
             $table->foreign('idAlmacen')->references('id')->on('almacen');
             $table->foreign('idProducto')->references('id')->on('producto');
+            $table->foreign('idUnidadMedida')->references('id')->on('unidad_medida');
+            $table->foreign('idTipoProducto')->references('id')->on('tipo_producto');
         });
     }
 

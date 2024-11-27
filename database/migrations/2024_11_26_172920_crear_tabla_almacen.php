@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('descripcion');
             $table->boolean('esActivo')->nullable()->default(null);
+            $table->boolean('saldos')->default(true);
             $table->timestamps();
         });
     }

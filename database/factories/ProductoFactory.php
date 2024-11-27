@@ -17,6 +17,7 @@ class ProductoFactory extends Factory
     public function definition(): array
     {
         return [
+            'codigo' => $this->faker->unique()->numberBetween(100000, 999999),
             'descripcion' => $this->faker->randomElement([
                 // Herramientas
                 'Destornillador',
@@ -53,7 +54,7 @@ class ProductoFactory extends Factory
                 'Pegamento',
             ]),
             'idUnidadMedida' => $this->faker->numberBetween(1, 7),  // Selecciona un id al azar de la tabla 'unidad_medida'
-            'idTipoProducto' => $this->faker->numberBetween(1, 3),  // Selecciona un id al azar de la tabla 'tipo_producto'
+            'idTipoProducto' => $this->faker->numberBetween(1, 4),  // Selecciona un id al azar de la tabla 'tipo_producto'
             'precio' => $this->faker->randomFloat(2, 1, 1000),  // Precio aleatorio entre 1 y 1000 con 2 decimales
             //'marca' => $this->faker->word(),  // Valor ficticio para 'marca'
         ];

@@ -115,5 +115,10 @@ Route::group(['middleware'=> 'auth'],function() {
         Route::get('actividades', App\Livewire\Actividad\Listado::class)->name('otmactividad.actividades');
         Route::get('otm', OtmListado::class)->name('otmactividad.otm');
     });
+
+    Route::prefix('almacen')->group(function () {
+        Route::get('listado', App\Livewire\Almacen\Listado::class)->name('almacen.listado');
+        Route::get('productos', App\Livewire\Almacen\Producto::class)->name('almacen.productos');
+    });
     
 });
