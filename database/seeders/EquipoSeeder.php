@@ -15,9 +15,9 @@ class EquipoSeeder extends Seeder
     {
         $this->call([
             //AmbienteSeeder::class,
-            PisoSeeder::class,
-            SectorSeeder::class
+            //PisoSeeder::class,
+            //SectorSeeder::class
         ]);
-        Equipo::factory()->count(50)->create();
+        Equipo::factory()->count(100)->create();
     }
 }

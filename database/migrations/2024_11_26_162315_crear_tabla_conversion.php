@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::dropIfExists('conversion');
         Schema::create('conversion', function (Blueprint $table) {
             $table->id();
             $table->integer('idUnidadOrigen');

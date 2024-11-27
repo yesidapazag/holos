@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::dropIfExists('otm_trabajo_realizado');
         Schema::create('otm_trabajo_realizado', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('idOtm');

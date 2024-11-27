@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::dropIfExists('tipo_producto');
         Schema::create('tipo_producto', function (Blueprint $table) {
             $table->id();
             $table->string('descripcion', 30);

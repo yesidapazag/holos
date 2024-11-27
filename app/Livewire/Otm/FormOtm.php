@@ -112,6 +112,11 @@ class FormOtm extends Component
             $this->otm->numero              = $this->getNext($this->user->servicioId);
             $this->otm->descripcionProblema = $this->ticket->detalleProblema;
             $this->otm->idTicket            = $this->ticket->id;
+            
+            $this->otm->costoManoObra   = 0;
+            $this->otm->costoMateriales = 0;
+            $this->otm->costoOtros      = 0;
+            $this->otm->costoTotal      = 0;
 
         }else{
             $this->modalTitle = "Editar de OTM";
@@ -317,11 +322,6 @@ class FormOtm extends Component
             $this->otm->garantia   = !is_null($this->otm->garantia) ? $this->otm->garantia : '';
             $this->otm->recomendaciones   = !is_null($this->otm->recomendaciones) ? $this->otm->recomendaciones : '';
             $this->otm->detalleOtrosCostos   = !is_null($this->otm->detalleOtrosCostos) ? $this->otm->detalleOtrosCostos : '';
-
-            
-            $this->otm->costoMateriales = 0;
-            $this->otm->costoOtros      = 0;
-            $this->otm->costoTotal      = 0;
             $this->otm->esFinalizado    = true;
             
             $this->otm->save();
