@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RolVariacion extends Model
 {
@@ -27,8 +28,21 @@ class RolVariacion extends Model
     function departamento() : BelongsTo {
         return $this->belongsTo(DepartamentoHospital::class, 'departamentoId');
     }
+    function servicio() : BelongsTo {
+        return $this->belongsTo(Servicio::class, 'servicioId');
+    }
 
     function estado() : BelongsTo {
         return $this->belongsTo(RolVariacionEstado::class, 'estadoId');
     }
+    function detalle() : HasMany {
+        return $this->hasMany(RolVariacionDetalle::class, 'variacionId');
+    }
+    /* function strFechaRegistro() : string {
+        if(isset($this->attributes['created_at']) && !is_null($this->attributes['created_at'])){
+            return date('d-m-Y H:i', strtotime($this->attributes['created_at']));
+        }else{
+            return '';
+        }
+    } */
 }

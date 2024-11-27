@@ -2,9 +2,14 @@
 
 namespace App\Livewire\Rol;
 
+use App\Models\Empleado;
+use App\Models\Rol;
+use App\Models\RolDetalle;
 use App\Models\RolVariacion;
 use App\Models\RolVariacionDetalle;
+use App\Models\Turno;
 use App\Models\User;
+use Carbon\Carbon;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +20,7 @@ class VariacionRol extends Component
 {
     use WithPagination;
     public $tituloPagina, $tituloModal;
-    public $crud;
+    public $crud, $user;
 
     public $variacion, $detalle;
 
@@ -23,18 +28,22 @@ class VariacionRol extends Component
 
     //detalle
     public $detaId, $detaFecha, $turnoActualId, $turnoCambioId;
-
+    /* public $turnosProgramados; */
+    public $modalDetalleId, $detalleVariacion;
 
     public function mount(Request $request)
     {
+        $this->user = Empleado::where('userId', auth()->user()->id)->first();
         $this->crud = $request->attributes->get('permisos');
         $this->tituloPagina = "Solicitud de variacion de rol de trabajo";
+        $this->modalDetalleId = 'mdl-detalle';
         $this->turnos = select_values('turno', 'abrev', [], ['abrev', 'asc']);
         
         $this->anios = getAnios();
         $this->meses = getMeses();
 
         $this->reseteaDatos();
+        $this->detalleVariacion = new RolVariacion();
     }
 
     function reseteaDatos() : void {
@@ -42,10 +51,56 @@ class VariacionRol extends Component
         $this->variacion->anio = intval(date('Y'));
         $this->variacion->mes = intval(date('m'));
 
-
         $this->detalle = [];
+        /* $this->turnosProgramados = collect(); */
         $this->reseteDetalleItem();
     }
+    /* function changeFecha() {
+        $this->turnosProgramados();
+    } */
+    function changeDate(){
+        $dateObject = Carbon::parse($this->detaFecha);
+
+        $dia = $dateObject->day;
+        $mes = $dateObject->month;
+        $anio = $dateObject->year;
+
+        /* if($year == date('Y') && $month == date('m')){
+            dd($this->turnosProgramados);
+        }else{
+            $this->dispatch('alert', ['message' => 'Año o mes fuera de rango seleccionado', 'type' => 'error']);
+        } */
+        $turno = RolDetalle::where('dia', $dia)
+                                ->whereHas('personal', function($q) use ($anio, $mes){
+                                    $q->where('empleadoId', $this->user->id)
+                                        ->whereHas('rol', function($qq) use ($anio, $mes){
+                                            $qq->where(['anio' => $anio, 'mes' => $mes]);
+                                        });
+                                })
+                                ->first();
+        if(!is_null($turno)){
+            $turno = Turno::where('abrev', $turno->turno)->first();
+            if(!is_null($turno)){
+                $this->turnoActualId = $turno->id;
+            }else{
+                $this->dispatch('alert', ['message' => 'Turno registrado no existe', 'type' => 'error']);
+            }
+        }else{
+            $this->dispatch('alert', ['message' => 'No tiene turnos programados en la fecha seleccionada', 'type' => 'error']);
+        }
+    }
+    /* function turnosProgramados(){
+        $anio = $this->variacion->anio;
+        $mes = $this->variacion->mes;
+        $turnos = RolDetalle::whereHas('personal', function($q) use ($anio, $mes){
+                                    $q->where('empleadoId', $this->user->id)
+                                        ->whereHas('rol', function($qq) use ($anio, $mes){
+                                            $qq->where(['anio' => $anio, 'mes' => $mes]);
+                                        });
+                                })
+                                ->get();
+        $this->turnosProgramados = $turnos;
+    } */
     function reseteDetalleItem() : void {
         $this->detaId = $this->detaFecha = $this->turnoActualId = $this->turnoCambioId = "";
     }
@@ -53,6 +108,7 @@ class VariacionRol extends Component
         if(empty($id)){
             $this->tituloModal = "Registrar Solicitud";
             $this->reseteaDatos();
+            /* $this->turnosProgramados(); */
         }else{
             $variacion = RolVariacion::find($id);
             $this->variacion = $variacion;
@@ -111,7 +167,26 @@ class VariacionRol extends Component
     }
 
 
+    function muestraModalDetalle($id = "") : void {
 
+        if(!empty($id)){
+            $this->detalleVariacion = RolVariacion::find($id);
+            if(!is_null($this->detalleVariacion)){
+                $this->dispatch('openModal', $this->modalDetalleId);
+            }else{
+                $resp["type"] = 'error';
+                $resp["message"] = 'Registo no encontrado';
+            
+                $this->dispatch('alert', $resp);
+            }
+        }else{
+            $resp["type"] = 'error';
+            $resp["message"] = 'Registo vacio';
+        
+            $this->dispatch('alert', $resp);
+        }
+
+    }
     
     function muestraModal($id = "") : void {
         $this->inicializaDatos($id);
@@ -181,12 +256,10 @@ class VariacionRol extends Component
             }else{
                 $message = "Registrado con exito";
 
-                $empleado = auth()->user()->empleado;
-
                 $this->variacion->estadoId = 1;
-                $this->variacion->empleadoId = $empleado->id;
-                $this->variacion->departamentoId = $empleado->departamentoId;
-                $this->variacion->servicioId = $empleado->servicioId;
+                $this->variacion->empleadoId = $this->user->id;
+                $this->variacion->departamentoId = $this->user->departamentoId;
+                $this->variacion->servicioId = $this->user->servicioId;
             }
             $this->variacion->save();
             $this->guardarDetalles($this->variacion);
@@ -206,22 +279,64 @@ class VariacionRol extends Component
         $this->dispatch('alert', $resp);
     }
     function setEstado($id, $estado) {
-        $permiso = RolVariacion::find($id);
-        /* if(auth()->user()->id == $permiso->empleadoId && $estado != 6){
-            $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio permiso']);
-        }else{ */
-        $datos = [];
 
-        if($estado == 2 || $estado == 4){
-            $datos['jefeRevisaId'] = auth()->user()->empleado->id;
-            $datos['fechaRevisaJefe'] = now();
-        }else if($estado == 3 || $estado == 5){
-            $datos['responsableRevisaId'] = auth()->user()->empleado->id;
-            $datos['fechaRevisaResponsable'] = now();
+        DB::beginTransaction();
+        try{
+
+            $variacion = RolVariacion::find($id);
+            /* if(auth()->user()->id == $permiso->empleadoId && $estado != 6){
+                $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio permiso']);
+            }else{ */
+            $datos = [];
+
+            if($estado == 2 || $estado == 4){
+                $variacion->fechaRevisaJefe = now();
+                $variacion->jefeRevisaId = $this->user->id;
+                $resp['message'] = 'Aprobado con exito';
+                $resp['type'] = 'success';
+            }else if($estado == 3 || $estado == 5){
+                $resp['message'] = 'Aprobado con exito, y actualizado en rol de forma automatica';
+                $resp['type'] = 'success';
+                
+                foreach ($variacion->detalle as $item) {
+                    $dateObject = Carbon::parse($item->fechaVariacion);
+
+                    $dia = $dateObject->day;
+                    $mes = $dateObject->month;
+                    $anio = $dateObject->year;
+                    $empleadoId = $variacion->empleadoId;
+
+                    $programacion = RolDetalle::where('dia', $dia)
+                                        ->whereHas('personal', function($q) use ($anio, $mes, $empleadoId){
+                                            $q->where('empleadoId', $empleadoId)
+                                                ->whereHas('rol', function($qq) use ($anio, $mes){
+                                                    $qq->where(['anio' => $anio, 'mes' => $mes]);
+                                                });
+                                        })
+                                        ->first();
+                    if(!is_null($programacion)){
+                        $programacion->turno = Turno::find($item->turnoCambioId)->abrev;
+                        $programacion->esActualizado = 1;
+                        $programacion->save();
+                    }else{
+                        $resp['message'] = 'Aprobado con exito, pero no se actualizo el turno en el rol. Actualizar manualmente';
+                    }
+                }
+
+                $variacion->responsableRevisaId = $this->user->id;
+                $variacion->fechaRevisaResponsable = now();
+            }
+            $variacion->estadoId = $estado;
+            $variacion->save();
+            //RolVariacion::where('id', $id)->update(array_merge($datos, ['estadoId' => $estado]));
+            /* } */
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $resp["type"] = 'error';
+            $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
         }
-        
-        RolVariacion::where('id', $id)->update(array_merge($datos, ['estadoId' => $estado]));
-        /* } */
+        $this->dispatch('alert', $resp);
     }
 
 

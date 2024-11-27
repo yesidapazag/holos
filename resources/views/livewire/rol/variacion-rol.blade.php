@@ -72,7 +72,7 @@
                                                         
                                                             @if ($crud['editar'])
                                                                 <button type="button" 
-                                                                    class="btn btn-icon btn-flat-primary waves-effect" 
+                                                                    class="btn btn-icon btn-flat-primary waves-effect btn-sm" 
                                                                     title="Editar"
                                                                     wire:click="muestraModal({{ $item->id }})"
                                                                 >
@@ -81,7 +81,7 @@
                                                             @endif
                                                             @if ($crud['eliminar'])
                                                                 <button type="button" 
-                                                                    class="btn btn-icon btn-flat-danger waves-effect" 
+                                                                    class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                                     title="Anular"
                                                                     onclick="confirmar({{ $item->id }},6)"
                                                                 >
@@ -124,6 +124,13 @@
                                                             </button>
                                                         @endif
                                                     @endif
+                                                    <button type="button" 
+                                                        class="btn btn-icon btn-flat-dark waves-effect btn-sm" 
+                                                        title="Detalle"
+                                                        wire:click="muestraModalDetalle({{ $item->id }})"
+                                                    >
+                                                        <i class="fa-solid fa-search"></i>
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -149,14 +156,16 @@
                     :datas="$anios" 
                     label='Año' 
                     model="variacion.anio" 
-                    wire:model='variacion.anio'/>
+                    wire:model.live='variacion.anio'
+                    wire:change='changeFecha'/>
 
                 <x-form-select 
                     lcol='3'
                     :datas="$meses" 
                     label='Mes' 
                     model="variacion.mes" 
-                    wire:model='variacion.mes'/>
+                    wire:model.live='variacion.mes'
+                    wire:change='changeFecha'/>
                     
                 <x-form-text-area 
                     lcol='3'
@@ -175,13 +184,13 @@
                     </tr>
                     <tr>
                         <td>
-                            <input type="date" class="form-control form-control-sm" id="sFecha" wire:model='detaFecha'>
+                            <input type="date" class="form-control form-control-sm" id="sFecha" wire:model.blur='detaFecha' wire:change='changeDate'>
                         </td>
                         <td>
-                            <x-select :datas="$turnos" id="sActual" wire:model.live="turnoActualId"/>
+                            <x-select :datas="$turnos" id="sActual" wire:model.blur="turnoActualId" disabled/>
                         </td>
                         <td>
-                            <x-select :datas="$turnos" id="sDebe" wire:model.live="turnoCambioId"/>
+                            <x-select :datas="$turnos" id="sDebe" wire:model.live="turnoCambioId" />
                         </td>
                         <td>
                             <button class="btn btn-relief-success btn-sm" wire:click='agregaDetalleItem'>
@@ -234,6 +243,51 @@
                 </div>
             </div>
         </div>
+    </x-modal>
+    <x-modal modalTitulo="Detalles de solicitud" :modalId="$modalDetalleId">
+        <div class="table-responsive">
+            <table class="table table-responsive table-sm">
+                <tr>
+                    <th>Solicita</th>
+                    <td>{{ $detalleVariacion->empleado?->nombreCompleto() }}</td>
+                </tr>
+                <tr>
+                    <th>Departamento</th>
+                    <td>{{ $detalleVariacion->departamento?->descripcion }}</td>
+                </tr>
+                <tr>
+                    <th>Servicio</th>
+                    <td>{{ $detalleVariacion->servicio?->descripcion }}</td>
+                </tr>
+                <tr>
+                    <th>Fecha Solicitud</th>
+                    <td>{{ date('d/m/Y H:i', strtotime($detalleVariacion->created_at)) }}</td>
+                </tr>
+                <tr>
+                    <th>Variación</th>
+                    <td>
+                        @if ($detalleVariacion->detalle->count() > 0)
+                            @foreach ($detalleVariacion->detalle as $item)
+                                {{ date('d/m/Y', strtotime($item->fechaVariacion)) }}
+                                <span class="text-danger">{{ $item->turnoActual->abrev }}</span>
+                                <x-icon icon="arrow-right"/>
+                                <span class="text-primary">{{ $item->turnoCambio->abrev }}</span>
+                                <br>
+                            @endforeach
+                        @endif
+                    </td>
+                </tr>
+                <tr>
+                    <th>Justificante</th>
+                    <td>{{ $detalleVariacion->justificante }}</td>
+                </tr>
+            </table>
+        </div>
+
+
+
+        @slot('modalFooter')
+        @endslot
     </x-modal>
     
 </x-content-body>
