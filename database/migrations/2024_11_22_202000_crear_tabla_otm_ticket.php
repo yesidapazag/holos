@@ -12,23 +12,23 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('otm_ticket', function (Blueprint $table) {
-            $table->id(); // `id` auto incrementable
-            $table->unsignedBigInteger('numero')->nullable(); // `numero` puede ser nulo
-            $table->unsignedBigInteger('idSolicita'); // `idSolicita` es bigint unsigned
-            $table->unsignedBigInteger('idServicio'); // `idServicio` es bigint unsigned
-            $table->unsignedBigInteger('idPersonalAtiende')->nullable(); // `idPersonalAtiende` es bigint unsigned y puede ser nulo
-            $table->integer('idEstadoTicket'); // `idEstadoTicket` es un integer
-            $table->unsignedBigInteger('idRecepciona')->nullable(); // `idRecepciona` es bigint unsigned y puede ser nulo
-            $table->dateTime('fechaCreacion'); // `fechaCreacion` es datetime
-            $table->dateTime('fechaAsignado')->nullable(); // `fechaAsignado` puede ser nulo
-            $table->dateTime('fechaFinalizado')->nullable(); // `fechaFinalizado` puede ser nulo
-            $table->string('equipo', 200); // `equipo` es un varchar(200)
-            $table->text('detalleProblema'); // `detalleProblema` es text
-            $table->string('ubicacion', 200)->nullable(); // `ubicacion` es varchar(200) y puede ser nulo
-            $table->enum('tipoAtencion', ['OTM', 'ACT'])->nullable(); // `tipoAtencion` es un enum
-            $table->string('observacion', 250)->nullable(); // `observacion` es varchar(250) y puede ser nulo
-            $table->string('anexo', 15)->nullable(); // `anexo` es varchar(15) y puede ser nulo
-            $table->dateTime('fechaValida')->nullable(); // `fechaValida` es datetime y puede ser nulo
+            $table->id(); 
+            $table->unsignedBigInteger('numero')->nullable();
+            $table->unsignedBigInteger('idSolicita'); 
+            $table->unsignedBigInteger('idServicio'); 
+            $table->unsignedBigInteger('idPersonalAtiende')->nullable(); 
+            $table->integer('idEstadoTicket'); 
+            $table->unsignedBigInteger('idRecepciona')->nullable(); 
+            $table->dateTime('fechaCreacion'); 
+            $table->dateTime('fechaAsignado')->nullable(); 
+            $table->dateTime('fechaFinalizado')->nullable(); 
+            $table->string('equipo', 200); 
+            $table->text('detalleProblema'); 
+            $table->string('ubicacion', 200)->nullable(); 
+            $table->enum('tipoAtencion', ['OTM', 'ACT'])->nullable(); 
+            $table->string('observacion', 250)->nullable(); 
+            $table->string('anexo', 15)->nullable(); 
+            $table->dateTime('fechaValida')->nullable(); 
             $table->timestamps();
 
             // Definición de las claves foráneas (foreign keys)

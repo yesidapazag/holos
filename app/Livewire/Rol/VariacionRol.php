@@ -346,7 +346,7 @@ class VariacionRol extends Component
         $empleado = $user->empleado;
         
         $solicitudes = RolVariacion::with('empleado','estado')
-                                    ->when($user->hasRole('Jefe departamento'), function($q) use ($empleado){
+                                    ->when($user->hasRole('Jefe departamento') && !$user->hasAnyRole(['Administrador','Recursos Humanos']), function($q) use ($empleado){
                                         $q->where('departamentoId', $empleado->departamentoId);
                                     })
                                     ->when(!$user->hasAnyRole(['Administrador','Jefe departamento','Recursos Humanos']), function($q) use ($empleado){
