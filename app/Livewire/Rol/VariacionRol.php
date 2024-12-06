@@ -289,42 +289,53 @@ class VariacionRol extends Component
             }else{ */
             $datos = [];
 
-            if($estado == 2 || $estado == 4){
+            /* si revisa el jefe de area */
+            if($estado == 2 || $estado == 5){
                 $variacion->fechaRevisaJefe = now();
                 $variacion->jefeRevisaId = $this->user->id;
-                $resp['message'] = 'Aprobado con exito';
+                $resp['message'] = 'Actualizado con exito';
                 $resp['type'] = 'success';
-            }else if($estado == 3 || $estado == 5){
-                $resp['message'] = 'Aprobado con exito, y actualizado en rol de forma automatica';
-                $resp['type'] = 'success';
-                
-                foreach ($variacion->detalle as $item) {
-                    $dateObject = Carbon::parse($item->fechaVariacion);
-
-                    $dia = $dateObject->day;
-                    $mes = $dateObject->month;
-                    $anio = $dateObject->year;
-                    $empleadoId = $variacion->empleadoId;
-
-                    $programacion = RolDetalle::where('dia', $dia)
-                                        ->whereHas('personal', function($q) use ($anio, $mes, $empleadoId){
-                                            $q->where('empleadoId', $empleadoId)
-                                                ->whereHas('rol', function($qq) use ($anio, $mes){
-                                                    $qq->where(['anio' => $anio, 'mes' => $mes]);
-                                                });
-                                        })
-                                        ->first();
-                    if(!is_null($programacion)){
-                        $programacion->turno = Turno::find($item->turnoCambioId)->abrev;
-                        $programacion->esActualizado = 1;
-                        $programacion->save();
-                    }else{
-                        $resp['message'] = 'Aprobado con exito, pero no se actualizo el turno en el rol. Actualizar manualmente';
-                    }
-                }
-
-                $variacion->responsableRevisaId = $this->user->id;
+            }else if($estado == 3 || $estado == 6){ //si revisa rrhh
                 $variacion->fechaRevisaResponsable = now();
+                $variacion->responsableRevisaId = $this->user->id;
+                $resp['message'] = 'Actualizado con exito';
+                $resp['type'] = 'success';
+            }else if($estado == 4 || $estado == 7){ //si revisa direccion
+                $variacion->direccionRevisaId = $this->user->id;
+                $variacion->fechaRevisaDireccion = now();
+
+                $resp['type'] = 'success';
+
+                /* si el estado es 4, osea se aprueba se actualiza automaticamente el rol */
+                if($estado == 4){
+                    $resp['message'] = 'Aprobado con exito, y actualizado en rol de forma automatica';
+                    foreach ($variacion->detalle as $item) {
+                        $dateObject = Carbon::parse($item->fechaVariacion);
+    
+                        $dia = $dateObject->day;
+                        $mes = $dateObject->month;
+                        $anio = $dateObject->year;
+                        $empleadoId = $variacion->empleadoId;
+    
+                        $programacion = RolDetalle::where('dia', $dia)
+                                            ->whereHas('personal', function($q) use ($anio, $mes, $empleadoId){
+                                                $q->where('empleadoId', $empleadoId)
+                                                    ->whereHas('rol', function($qq) use ($anio, $mes){
+                                                        $qq->where(['anio' => $anio, 'mes' => $mes]);
+                                                    });
+                                            })
+                                            ->first();
+                        if(!is_null($programacion)){
+                            $programacion->turno = Turno::find($item->turnoCambioId)->abrev;
+                            $programacion->esActualizado = 1;
+                            $programacion->save();
+                        }else{
+                            $resp['message'] = 'Aprobado con exito, pero no se actualizo el turno en el rol. Actualizar manualmente';
+                        }
+                    }
+                }else{
+                    $resp['message'] = 'Rechazado con exito';
+                }
             }
             $variacion->estadoId = $estado;
             $variacion->save();
@@ -342,14 +353,23 @@ class VariacionRol extends Component
 
     public function render()
     {
+        /*
+        1	permiso autoriza servicio
+        2	permiso autoriza departamento
+        3	permiso autoriza general
+        */
         $user = User::find(auth()->user()->id);
+        $permisosIds = $user->getAllPermissions()->pluck('id')->toArray();
         $empleado = $user->empleado;
         
         $solicitudes = RolVariacion::with('empleado','estado')
-                                    ->when($user->hasRole('Jefe departamento') && !$user->hasAnyRole(['Administrador','Recursos Humanos']), function($q) use ($empleado){
+                                    ->when(!$user->hasPermissionTo(3) && $user->hasPermissionTo(2), function($q) use ($empleado){
                                         $q->where('departamentoId', $empleado->departamentoId);
                                     })
-                                    ->when(!$user->hasAnyRole(['Administrador','Jefe departamento','Recursos Humanos']), function($q) use ($empleado){
+                                    ->when(!$user->hasPermissionTo(3) && !$user->hasPermissionTo(2) && $user->hasPermissionTo(1), function($q) use ($empleado){
+                                        $q->where('servicioId', $empleado->servicioId);
+                                    })
+                                    ->when(!$user->hasPermissionTo(3) && !$user->hasPermissionTo(2) && !$user->hasPermissionTo(1), function($q) use ($empleado){
                                         $q->where('empleadoId', $empleado->id);
                                     })
                                     ->orderBy('id', 'desc') 

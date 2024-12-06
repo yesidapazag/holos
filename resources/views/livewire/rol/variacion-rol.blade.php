@@ -68,8 +68,8 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group">
+                                                    {{-- si esta pendiente, se puede editar o eliminar por el que registro la solicitud --}}
                                                     @if (auth()->user()->empleado->id == $item->empleadoId && $item->estadoId == 1)
-                                                        
                                                             @if ($crud['editar'])
                                                                 <button type="button" 
                                                                     class="btn btn-icon btn-flat-primary waves-effect btn-sm" 
@@ -83,7 +83,7 @@
                                                                 <button type="button" 
                                                                     class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                                     title="Anular"
-                                                                    onclick="confirmar({{ $item->id }},6)"
+                                                                    onclick="confirmar({{ $item->id }},8)"
                                                                 >
                                                                     <i class="fa-solid fa-ban"></i>
                                                                 </button>
@@ -91,6 +91,7 @@
                                                     @endif
 
                                                     @if ($crud['editar'])
+                                                        {{-- pendiente: administrador y jefe departamento --}}
                                                         @if ($item->estadoId == 1 && auth()->user()->hasAnyRole(['Jefe departamento', 'Administrador']))
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-primary waves-effect btn-sm" 
@@ -102,11 +103,12 @@
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                                 title="Rechazar"
-                                                                onclick="confirmar({{ $item->id }}, 4)"
+                                                                onclick="confirmar({{ $item->id }}, 5)"
                                                             >
                                                                 <i class="fa-solid fa-xmark"></i> Rechazar
                                                             </button>
                                                         @endif
+                                                        {{-- aprobado jefe: rrhh y administrador --}}
                                                         @if ($item->estadoId == 2 && auth()->user()->hasAnyRole(['Recursos Humanos', 'Administrador']))
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-primary waves-effect btn-sm" 
@@ -118,7 +120,24 @@
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                                 title="Rechazar"
-                                                                onclick="confirmar({{ $item->id }}, 5)"
+                                                                onclick="confirmar({{ $item->id }}, 6)"
+                                                            >
+                                                                <i class="fa-solid fa-xmark"></i> Rechazar
+                                                            </button>
+                                                        @endif
+                                                        {{-- aprobado jefe: rrhh y administrador --}}
+                                                        @if ($item->estadoId == 3 && auth()->user()->hasAnyRole(['Direccion', 'Administrador']))
+                                                            <button type="button" 
+                                                                class="btn btn-icon btn-flat-primary waves-effect btn-sm" 
+                                                                title="Aprobar"
+                                                                onclick="confirmar({{ $item->id }}, 4)"
+                                                            >
+                                                                <i class="fa-solid fa-check"></i> Aprobar
+                                                            </button>
+                                                            <button type="button" 
+                                                                class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
+                                                                title="Rechazar"
+                                                                onclick="confirmar({{ $item->id }}, 7)"
                                                             >
                                                                 <i class="fa-solid fa-xmark"></i> Rechazar
                                                             </button>
@@ -298,9 +317,11 @@
         1: 'pendiente',
         2: 'aprobar como jefe',
         3: 'aprobar como RRHH',
-        4: 'rechazar como jefe',
-        5: 'rechazar como RRHH',
-        6: 'anular'
+        4: 'aprobar como Dirección',
+        5: 'rechazar como jefe',
+        6: 'rechazar como RRHH',
+        7: 'rechazar como Dirección',
+        8: 'anular'
     };
     
     function confirmar(id, estado) {
