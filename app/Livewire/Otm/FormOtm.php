@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Otm;
 
+use App\Http\Controllers\EmpleadoController;
 use App\Models\Empleado;
 use App\Models\Equipo;
 use Livewire\Component;
@@ -14,6 +15,7 @@ use App\Models\OtmRegistro;
 use App\Models\OtmTrabajoRealizado;
 use App\Models\Parametros;
 use App\Models\Servicio;
+use App\Service\EmpleadoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
@@ -34,11 +36,28 @@ class FormOtm extends Component
 
     public OtmTicket $ticket;
     public OtmRegistro $otm;
+
+    private EmpleadoService $empleadoService;
+
+    function boot(EmpleadoService $empleado) : void {
+        $this->empleadoService = $empleado;
+
+        $this->withValidator(function ($validator) {
+            $validator->after(function ($validator) {
+                if(count($this->itemsManoObra) < 1){
+                    $validator->errors()->add('itemsManoObra', 'Debe agregar items en mano de obra.');
+                }
+                if(count($this->itemsTrabajo) < 1){
+                    $validator->errors()->add('itemsTrabajo', 'Debe agregar descripción de trabajo realizado.');
+                }
+            });
+        });
+    }
     
     
     public function mount(){
         
-        $this->user = Empleado::where('userId', auth()->user()->id)->first();
+        $this->user = $this->empleadoService->findByCurrentUserId();
         $parametros = Parametros::all();
         $this->moIng = floatval($parametros->where('id',5)->first()->valor);
         $this->moTec = floatval($parametros->where('id',6)->first()->valor);
@@ -47,28 +66,17 @@ class FormOtm extends Component
         /* $empleado = $user->empleado;
         $permisosId = $user->getAllPermissions()->pluck('id')->toArray(); */
 
-        $this->estadosEquipo = select_values('otm_estado_equipo', 'descripcion', [], ['descripcion', 'asc']);
-        $this->tiposPrioridad = select_values('otm_prioridad', 'descripcion', [], ['descripcion', 'asc']);
+        $this->estadosEquipo            = select_values('otm_estado_equipo', 'descripcion', [], ['descripcion', 'asc']);
+        $this->tiposPrioridad           = select_values('otm_prioridad', 'descripcion', [], ['descripcion', 'asc']);
         $this->tiposEstadoMantenimiento = select_values('otm_tipo_mantenimiento', 'descripcion', [], ['descripcion', 'asc']);
-        $this->tiposModalidadAtencion = select_values('otm_modalidad_atencion', 'descripcion', [], ['descripcion', 'asc']);
-        $this->empleados = $this->getEmpleadosOtm();
+        $this->tiposModalidadAtencion   = select_values('otm_modalidad_atencion', 'descripcion', [], ['descripcion', 'asc']);
+        $this->empleados                = $this->getEmpleadosOtm();
 
 
         $this->resetData();
     }
     function getEmpleadosOtm() : array {
-        $serviciosOtm = Servicio::where('realizaOtm', 1)->pluck('id')->toArray();
-        $empleados = Empleado::whereIn('servicioId', $serviciosOtm)
-                                ->orderBy('apellidoPaterno')
-                                ->orderBy('apellidoMaterno')
-                                ->orderBy('nombres')
-                                ->get()->map(function($q){
-                                    return [
-                                        'id' => $q->id,
-                                        'text' => $q->apellidoPaterno.' '.$q->apellidoMaterno.', '.$q->nombres
-                                    ];
-                                })->toArray();
-        return $empleados;
+        return $this->empleadoService->empleadosOtm();
     }
     function datosIniciales() : void {
         $this->otm->diagTecnico = "este es el diagnostico nomas";
@@ -177,19 +185,33 @@ class FormOtm extends Component
             'otm.costoTotal'            => '',
             'otm.detalleOtrosCostos'    => '',
             'otm.idTicket'              => '',
+            'itemsManoObra.*.idPersonal'    => 'required',
+            'itemsManoObra.*.costoHora'     => 'required|numeric|gt:0',
+            'itemsManoObra.*.total'         => 'required|numeric|gt:0',
+            'itemsTrabajo.*.descripcion'    => 'required',
         ];
         return $rules;
     }
     function validationAttributes() : array {
         $attributes = [
-            'otm.idEquipo'              => 'requipo',
+            'otm.idEquipo'              => 'equipo',
             'otm.diagTecnico'           => 'diagnóstico técnico',
             'otm.idModalidadAtencion'   => 'modalidad atención',
             'otm.idPrioridad'           => 'prioridad',
+            'otm.ubicFisica'            => 'ubicación física',
             'otm.idTipoMantenimiento'   => 'tipo de mantenimiento',
             'otm.idEstadoInicial'       => 'estado inicial',
             'otm.idEstadoFinal'         => 'estado final',
         ];
+        foreach ($this->itemsManoObra as $index => $value) {
+            $attributes['itemsManoObra.'.$index.'.idPersonal'] = '['.($index + 1).'] encargado de mantenimiento';
+            $attributes['itemsManoObra.'.$index.'.costoHora'] = '['.($index + 1).'] valor hora/hombre';
+            $attributes['itemsManoObra.'.$index.'.total'] = '['.($index + 1).'] costo M.O.';
+            
+        }
+        foreach ($this->itemsTrabajo as $index => $value) {
+            $attributes['itemsTrabajo.'.$index.'.descripcion'] = '['.($index + 1).'] descripcion trabajo realizado';
+        }
 
         return $attributes;
     }
@@ -201,13 +223,13 @@ class FormOtm extends Component
     /*********************************** MANO OBRA ******************************************** */
     function addItemManoObra() : void {
         $item = [
-            'id' => null,
-            'idOtm' => null,
-            'idPersonal' => null,
-            'horas' => 0,
-            'minutos' => 5,
-            'costoHora' => 0,
-            'total' => 0
+            'id'            => null,
+            'idOtm'         => null,
+            'idPersonal'    => null,
+            'horas'         => 0,
+            'minutos'       => 5,
+            'costoHora'     => 0,
+            'total'         => 0
         ];
         array_push($this->itemsManoObra, $item);
         $this->dispatch('initSelect2itemsManoObra', count($this->itemsManoObra));
@@ -247,9 +269,9 @@ class FormOtm extends Component
     /*********************************** TRABAJO REALIZADO ******************************************** */
     function addItemTrabajo() : void {
         $item = [
-            'id' => null,
-            'idOtm' => null,
-            'descripcion' => null,
+            'id'            => null,
+            'idOtm'         => null,
+            'descripcion'   => null,
         ];
         array_push($this->itemsTrabajo, $item);
     }
@@ -305,11 +327,8 @@ class FormOtm extends Component
     function store() : void {
         
         $this->validate();
-        
-        //dd($ids);
-        
 
-        DB::beginTransaction();
+        /* DB::beginTransaction();
 
             try {
                 if(!is_null($this->otm->id) && $this->otm->id != ""){
@@ -341,7 +360,7 @@ class FormOtm extends Component
             $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
         }
         
-        $this->dispatch('alert', $resp);
+        $this->dispatch('alert', $resp); */
         
     } 
 

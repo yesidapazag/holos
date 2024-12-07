@@ -1,13 +1,13 @@
 <x-modal :modalTitulo="$modalTitle" :modalId="$modalId" tipo="modal-xl" guardar="store">
     @if ($errors->any())
-                                <div class="alert alert-danger" role="alert">
-                                    <div class="alert-body">
-                                        @foreach ($errors->all() as $error)
-                                            <span>{{ $error }}</span></br>
-                                        @endforeach
-                                    </div>
-                                </div>
-                                @endif
+    <div class="alert alert-danger" role="alert">
+        <div class="alert-body">
+            @foreach ($errors->all() as $error)
+                <span>{{ $error }}</span></br>
+            @endforeach
+        </div>
+    </div>
+    @endif
     <ul class="nav nav-tabs nav-justified" id="myTab2" role="tablist" wire:ignore style="border-bottom: 3px solid #7367f0;">
         <li class="nav-item">
             <a class="nav-link active" id="tab-general" data-bs-toggle="tab" href="#general" role="tab" 
@@ -228,6 +228,7 @@
                 <table class="table table-bordered table-hover table-sm">
                     <thead>
                         <tr>
+                            <th rowspan="2"></th>
                             <th rowspan="2" class="col-sm-4">Encargado del mantenimiento</th>
                             <th colspan="2">Hr/Hombre</th>
                             <th rowspan="2">Valor Hr/Hombre</th>
@@ -243,6 +244,7 @@
                         @if (count($itemsManoObra) > 0)
                             @foreach ($itemsManoObra as $index => $item)
                                 <tr>
+                                    <td>{{ $index + 1 }}</td>
                                     <td>
                                         <div>
                                             <div wire:ignore>

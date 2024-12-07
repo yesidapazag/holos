@@ -17,6 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('idProducto');
             $table->unsignedBigInteger('idUnidadMedida');
             $table->unsignedBigInteger('idTipoProducto');
+            $table->string('marca');
             $table->integer('cantidad');
             $table->decimal('precio',10,2);
             $table->decimal('total',10,2);

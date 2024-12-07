@@ -53,6 +53,7 @@ class ProductoFactory extends Factory
                 'Masilla',
                 'Pegamento',
             ]),
+            'marca' => $this->faker->randomElement(['Dell', 'HP', 'Samsung', 'GE', 'Philips', 'Trupper', 'Asus']),
             'idUnidadMedida' => $this->faker->numberBetween(1, 7),  // Selecciona un id al azar de la tabla 'unidad_medida'
             'idTipoProducto' => $this->faker->numberBetween(1, 4),  // Selecciona un id al azar de la tabla 'tipo_producto'
             'precio' => $this->faker->randomFloat(2, 1, 1000),  // Precio aleatorio entre 1 y 1000 con 2 decimales

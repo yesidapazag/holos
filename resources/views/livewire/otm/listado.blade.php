@@ -55,11 +55,13 @@
                                         <td>{{ $item->equipo->denominacion }}</td>
                                         <td>{{ $item->registra->nombreCompleto() }}</td>
                                         <td>
-                                            <button class="btn btn-relief-primary btn-sm" 
-                                                wire:click="$dispatchTo('otm.form-otm', 'show-modal', { id: {{ $item->id }} })"
-                                            >
-                                                <x-icon icon="edit"/>
-                                            </button>
+                                            @if (auth()->user()->empleado->id == $item->idRegistra)
+                                                <button class="btn btn-relief-primary btn-sm" 
+                                                    wire:click="$dispatchTo('otm.form-otm', 'show-modal', { id: {{ $item->id }} })"
+                                                >
+                                                    <x-icon icon="edit"/>
+                                                </button>
+                                            @endif
                                         </td>
                                     </tr>
                                     @endforeach

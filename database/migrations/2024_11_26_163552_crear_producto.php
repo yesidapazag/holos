@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('codigo', 20)->unique();
             $table->string('descripcion');
+            $table->string('marca');
             $table->integer('idUnidadMedida');
             $table->unsignedBigInteger('idTipoProducto');
             $table->decimal('precio', 10, 2);

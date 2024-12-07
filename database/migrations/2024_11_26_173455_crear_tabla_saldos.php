@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('idProducto');
             $table->integer('idUnidadMedida');
             $table->unsignedBigInteger('idTipoProducto');
+            $table->string('marca');
             $table->integer('cantidad');
             $table->timestamps();
 

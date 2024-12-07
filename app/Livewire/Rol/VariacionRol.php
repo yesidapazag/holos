@@ -245,6 +245,7 @@ class VariacionRol extends Component
         }
     }
     function guardar() : void {
+        
         $this->validate();
         
         DB::beginTransaction();
@@ -261,11 +262,16 @@ class VariacionRol extends Component
                 $this->variacion->departamentoId = $this->user->departamentoId;
                 $this->variacion->servicioId = $this->user->servicioId;
             }
-            $this->variacion->save();
-            $this->guardarDetalles($this->variacion);
-
-            $resp["type"] = 'success';
-            $resp["message"] = $message;
+            if($this->variacion->estadoId == 1){
+                $this->variacion->save();
+                $this->guardarDetalles($this->variacion);
+    
+                $resp["message"] = $message;
+                $resp["type"] = 'success';
+            }else{
+                $resp["message"] = 'Solo se puede actualizar una solicitud que este en estado PENDIENTE';
+                $resp["type"] = 'error';
+            }
 
             DB::commit();
             
