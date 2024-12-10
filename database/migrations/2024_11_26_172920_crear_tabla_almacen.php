@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('descripcion');
             $table->boolean('esActivo')->nullable()->default(null);
             $table->boolean('saldos')->default(true);
+            $table->foreignId('idServicio')->nullable(true)->references('id')->on('servicio');
             $table->timestamps();
         });
     }

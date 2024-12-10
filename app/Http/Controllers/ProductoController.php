@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Service\ProductoService;
+use Illuminate\Http\Request;
+
+class ProductoController extends Controller
+{
+    protected $productoService;
+
+    public function __construct(ProductoService $producto){
+        $this->productoService = $producto;
+    }
+    
+    function buscarProducto(Request $request) {
+        $buscar = $request->get('search');
+        $servicio = $request->get('s');
+
+        $productos = $this->productoService->buscarProducto($servicio, $buscar);
+
+        return response()->json([
+            'total_count' => count($productos),
+            'items' => $productos
+        ]);
+    }
+}

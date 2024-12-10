@@ -246,15 +246,13 @@
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
                                     <td>
-                                        <div>
-                                            <div wire:ignore>
-                                                <select class="form-select form-select-sm select2-procedure" wire:model.blur='itemsManoObra.{{$index}}.idPersonal' id="sel{{$index}}">
-                                                    <option></option>
-                                                    @foreach ($empleados as $emp)
-                                                        <option value="{{ $emp['id'] }}">{{ $emp['text'] }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
+                                        <div wire:ignore>
+                                            <select class="form-select form-select-sm select2-procedure" wire:model.blur='itemsManoObra.{{$index}}.idPersonal' id="sel{{$index}}">
+                                                <option></option>
+                                                @foreach ($empleados as $emp)
+                                                    <option value="{{ $emp['id'] }}">{{ $emp['text'] }}</option>
+                                                @endforeach
+                                            </select>
                                         </div>
                                     </td>
                                     <td>
@@ -316,6 +314,7 @@
                 <table class="table table-sm table-bordered">
                     <thead>
                         <tr>
+                            <th style="width: 30px"></th>
                             <th>DESCRIPCION DEL TRABAJO REALIZADO</th>
                             <th style="width: 30px"></th>
                         </tr>
@@ -324,6 +323,7 @@
                         @if (count($itemsTrabajo) > 0)
                             @foreach ($itemsTrabajo as $index => $item)
                                 <tr>
+                                    <td>{{ $index + 1 }}</td>
                                     <td>
                                         <input type="text" class="form-control form-control-sm" wire:model='itemsTrabajo.{{$index}}.descripcion'
                                             placeholder="Descripcion del trabajo realizado">
@@ -349,7 +349,84 @@
             </div>
         </div>
         <div class="tab-pane" id="repuestos-materiales" role="tabpanel" aria-labelledby="tab-repuestos-materiales" wire:ignore.self>
-            @livewire('otm.form-repuestos-materiales')
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th style="width: 500px">DESCRIPCION DEL BIEN</th>
+                            <th>MARCA</th>
+                            <th>U.M.</th>
+                            <th>CANT</th>
+                            <th>C/U. S/</th>
+                            <th>COSTO PARCIAL</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (count($itemsProducto) > 0)
+                            @foreach ($itemsProducto as $index => $item)
+                                <tr>
+                                    <td>{{ ($index + 1) }}</td>
+                                    <td>
+                                        <div wire:ignore>
+                                            <select class="form-select form-select-sm select2-procedure" wire:model.blur='itemsProducto.{{$index}}.idProducto' id="selProd{{$index}}">
+                                                <option></option>
+                                            </select>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" min="0" class="form-control form-control-sm"
+                                            wire:model='itemsProducto.{{$index}}.marca'
+                                            disabled
+                                            >
+                                    </td>
+                                    <td>
+                                        <select class="form-select form-select-sm" wire:model.blur='itemsProducto.{{$index}}.idUndMed'>
+                                            <option>- seleccione -</option>
+                                            @foreach ($unidadMedida as $idx => $und)
+                                                <option value="{{ $idx }}">{{ $und }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0" class="form-control form-control-sm" 
+                                            wire:change='updateRowProd({{ $index }})' 
+                                            wire:model='itemsProducto.{{$index}}.cantidad'
+                                            >
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0" class="form-control form-control-sm" 
+                                            wire:model='itemsProducto.{{$index}}.precio'
+                                            disabled
+                                            >
+                                    </td>
+                                    <td>
+                                        <input type="number" min="0" class="form-control form-control-sm" 
+                                            wire:model='itemsProducto.{{$index}}.total'
+                                            disabled
+                                            >
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-icon btn-flat-danger btn-sm" wire:click='deleteItemProducto({{ $index }})'>
+                                            <x-icon icon="trash"/>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="8">No se encontraron datos para mostrar</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+                <button  class="btn btn-relief-dark btn-sm mb-1" wire:click='addItemProducto'>
+                    <x-icon icon="plus" />
+                    agregar
+                </button>
+            </div>
         </div>
     </div>
 </x-modal>
@@ -421,6 +498,25 @@
             },
         }));
     })
+    document.addEventListener('livewire:init', () => {
+        Livewire.on('initSelect2itemsManoObra', (event) => {
+            setTimeout(() => {
+                for (let i = 0; i < event[0]; i++) {
+                    initSelect2(i);
+                }
+            }, 10);
+       });
+
+       Livewire.on('initSelect2itemsProducto', (event) => {
+            setTimeout(() => {
+                for (let i = 0; i < event[0]; i++) {
+                    initSelect2Prod(i);
+                }
+            }, 10);
+       });
+    })
+
+    
     function initSelect2(index){
         $('#sel' + index).select2({
             placeholder: 'Buscar personal',
@@ -437,15 +533,42 @@
             @this.selectedEmpleado(data.id, index);
         })
     }
-    document.addEventListener('livewire:init', () => {
-        Livewire.on('initSelect2itemsManoObra', (event) => {
-            setTimeout(() => {
-                for (let i = 0; i < event[0]; i++) {
-                    initSelect2(i);
-                }
-            }, 10);
-       });
-    })
+
+    function initSelect2Prod(index){
+        $('#selProd' + index).select2({
+            placeholder: 'Buscar producto',
+            allowClear: false,
+            //containerCssClass: 'rounded-0',
+            language: "es",
+            dropdownParent: $('#mdl-otm .modal-body'),
+            ajax: {
+                url: "{{ route('producto.buscar') }}",
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term,
+                        p: params.page,
+                        s: @this.otm.idServAtiende
+                    };
+                },
+                processResults: function (data, params) {
+                    params.page = params.page || 1;
+                    return {
+                        results: data.items,
+                        pagination: {
+                            more: (params.page * 30) < data.total_count
+                        }
+                    };
+                },
+                cache: true
+            },
+        }).on("select2:select", function (e) {
+            const data = e.params.data
+            //@this.selectedEmpleado(data.id, index);
+            console.log(data);
+        })
+    }
 </script>
 @endpush
 

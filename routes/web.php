@@ -107,6 +107,10 @@ Route::group(['middleware'=> 'auth'],function() {
         Route::get('buscar', [App\Http\Controllers\EmpleadoController::class, 'buscarEmpleado'])->name('empleado.buscar');
     });
 
+    Route::prefix('producto')->group(function () {
+        Route::get('buscar', [App\Http\Controllers\ProductoController::class, 'buscarProducto'])->name('producto.buscar');
+    });
+
     Route::prefix('equipo')->group(function () {
         Route::get('buscar', [App\Http\Controllers\EquipoController::class, 'buscarEquipo'])->name('equipo.buscar');
     });

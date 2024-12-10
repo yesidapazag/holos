@@ -34,6 +34,9 @@ class FormOtm extends Component
 
     public $itemsTrabajo;
 
+    public $itemsProducto;
+    public $unidadMedida;
+
     public OtmTicket $ticket;
     public OtmRegistro $otm;
 
@@ -70,6 +73,7 @@ class FormOtm extends Component
         $this->tiposPrioridad           = select_values('otm_prioridad', 'descripcion', [], ['descripcion', 'asc']);
         $this->tiposEstadoMantenimiento = select_values('otm_tipo_mantenimiento', 'descripcion', [], ['descripcion', 'asc']);
         $this->tiposModalidadAtencion   = select_values('otm_modalidad_atencion', 'descripcion', [], ['descripcion', 'asc']);
+        $this->unidadMedida             = select_values('unidad_medida', 'descripcion', [], ['descripcion', 'asc']);
         $this->empleados                = $this->getEmpleadosOtm();
 
 
@@ -97,9 +101,11 @@ class FormOtm extends Component
         $this->otm = new OtmRegistro();
         $this->itemsManoObra = [];
         $this->itemsTrabajo = [];
+        $this->itemsProducto = [];
 
         $this->addItemManoObra();
         $this->addItemTrabajo();
+        $this->addItemProducto();
     }
     function initData($id, $tkt) : void {
         if(empty($id)){
@@ -189,6 +195,13 @@ class FormOtm extends Component
             'itemsManoObra.*.costoHora'     => 'required|numeric|gt:0',
             'itemsManoObra.*.total'         => 'required|numeric|gt:0',
             'itemsTrabajo.*.descripcion'    => 'required',
+            'itemsProducto.*.idProducto'    => 'required',
+            'itemsProducto.*.idTipoProducto' => 'required',
+            'itemsProducto.*.idUndMed'      => 'required',
+            'itemsProducto.*.marca'         => 'required',
+            'itemsProducto.*.cantidad'      => 'required',
+            'itemsProducto.*.precio'        => 'required',
+            'itemsProducto.*.total'         => 'required',
         ];
         return $rules;
     }
@@ -278,6 +291,31 @@ class FormOtm extends Component
     function deleteItemTrabajo($index) : void {
         unset($this->itemsTrabajo[$index]);
         $this->itemsTrabajo = array_values($this->itemsTrabajo);
+    }
+
+    /*********************************** PRODUCTOS ******************************************** */
+    function addItemProducto() : void {
+        $item = [
+            'id'            => null,
+            'idOtm'         => null,
+            'idProducto'    => null,
+            'idTipoProducto' => '',
+            'idUndMed'      => '',
+            'marca'         => '',
+            'cantidad'      => 0,
+            'precio'        => 0,
+            'total'         => 0
+        ];
+        array_push($this->itemsProducto, $item);
+        $this->dispatch('initSelect2itemsProducto', count($this->itemsProducto));
+    }
+    function deleteItemProducto($index) : void {
+        unset($this->itemsProducto[$index]);
+        $this->itemsProducto = array_values($this->itemsProducto);
+        $this->dispatch('initSelect2itemsProducto', count($this->itemsProducto));
+    }
+    function updateRowProd() : void {
+        
     }
 
 
