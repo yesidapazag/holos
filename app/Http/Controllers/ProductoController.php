@@ -14,7 +14,7 @@ class ProductoController extends Controller
     }
     
     function buscarProducto(Request $request) {
-        $buscar = $request->get('search');
+        $buscar = $request->get('q');
         $servicio = $request->get('s');
 
         $productos = $this->productoService->buscarProducto($servicio, $buscar);

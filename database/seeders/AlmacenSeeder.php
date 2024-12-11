@@ -43,7 +43,8 @@ class AlmacenSeeder extends Seeder
                 'idUnidadMedida' => $prod->idUnidadMedida,
                 'idTipoProducto' => $prod->idTipoProducto,
                 'marca' => $prod->marca,
-                'cantidad' => rand(10,1000)
+                'precio' => $prod->precio,
+                'cantidad' => rand(10,1000),
             ]);
         }
     }

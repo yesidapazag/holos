@@ -19,6 +19,7 @@ return new class extends Migration
             $table->integer('idUnidadMedida');
             $table->unsignedBigInteger('idTipoProducto');
             $table->string('marca');
+            $table->decimal('precio',10,2);
             $table->integer('cantidad');
             $table->timestamps();
 

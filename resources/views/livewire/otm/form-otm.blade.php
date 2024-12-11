@@ -563,10 +563,22 @@
                 },
                 cache: true
             },
+            templateResult: function(data){
+                if (!data.id) { return data.text; }
+
+                var $state = $(
+                        '<span><b>'+
+                        data.text + '</b></br>'+
+                        '<b>Marca</b>: ' + data.marca + '</br>'+
+                        '<b>Und Med</b>:  ' + data.unidadMedida + '</br>'+
+                        '<b>Tipo</b>:  ' + data.tipo + '</br>'+
+                        '</span>'
+                    );
+                return $state;
+            }
         }).on("select2:select", function (e) {
             const data = e.params.data
-            //@this.selectedEmpleado(data.id, index);
-            console.log(data);
+            @this.selectedProducto(data, index);
         })
     }
 </script>

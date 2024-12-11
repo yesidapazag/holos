@@ -53,6 +53,9 @@ class FormOtm extends Component
                 if(count($this->itemsTrabajo) < 1){
                     $validator->errors()->add('itemsTrabajo', 'Debe agregar descripción de trabajo realizado.');
                 }
+                if(count($this->itemsProducto) < 1){
+                    $validator->errors()->add('itemsProducto', 'Debe agregar items en repuestos y materiales');
+                }
             });
         });
     }
@@ -196,12 +199,12 @@ class FormOtm extends Component
             'itemsManoObra.*.total'         => 'required|numeric|gt:0',
             'itemsTrabajo.*.descripcion'    => 'required',
             'itemsProducto.*.idProducto'    => 'required',
-            'itemsProducto.*.idTipoProducto' => 'required',
+            'itemsProducto.*.idTipoProducto' => '',
             'itemsProducto.*.idUndMed'      => 'required',
             'itemsProducto.*.marca'         => 'required',
-            'itemsProducto.*.cantidad'      => 'required',
-            'itemsProducto.*.precio'        => 'required',
-            'itemsProducto.*.total'         => 'required',
+            'itemsProducto.*.cantidad'      => 'required|numeric|gt:0',
+            'itemsProducto.*.precio'        => 'required|numeric|gt:0',
+            'itemsProducto.*.total'         => 'required|numeric|gt:0',
         ];
         return $rules;
     }
@@ -224,6 +227,15 @@ class FormOtm extends Component
         }
         foreach ($this->itemsTrabajo as $index => $value) {
             $attributes['itemsTrabajo.'.$index.'.descripcion'] = '['.($index + 1).'] descripcion trabajo realizado';
+        }
+
+        foreach ($this->itemsProducto as $index => $value) {
+            $attributes['itemsProducto.'.$index.'.idProducto'] = '['.($index + 1).'] producto/material/repuesto';
+            $attributes['itemsProducto.'.$index.'.idUndMed'] = '['.($index + 1).'] unidad de medida';
+            $attributes['itemsProducto.'.$index.'.marca'] = '['.($index + 1).'] marca';
+            $attributes['itemsProducto.'.$index.'.cantidad'] = '['.($index + 1).'] cantidad';
+            $attributes['itemsProducto.'.$index.'.precio'] = '['.($index + 1).'] costo unitario';
+            $attributes['itemsProducto.'.$index.'.total'] = '['.($index + 1).'] costo parcial';
         }
 
         return $attributes;
@@ -316,6 +328,11 @@ class FormOtm extends Component
     }
     function updateRowProd() : void {
         
+    }
+    function selectedProducto($data, $index) : void {
+        $this->itemsProducto[$index]['marca'] = $data['marca'];
+        $this->itemsProducto[$index]['idUndMed'] = $data['idUnidadMedida'];
+        $this->itemsProducto[$index]['precio'] = $data['precio'];
     }
 
 
