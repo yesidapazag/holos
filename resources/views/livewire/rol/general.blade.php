@@ -138,6 +138,9 @@
                                                                 if($detalle->dia == $i) {
                                                                     $turno = $detalle->turno;
                                                                     $color = 'background-color:#'.$detalle->color;
+                                                                    if($detalle->esActualizado == 1){
+                                                                        $color .= '; font-weight: bold; text-decoration: underline;';
+                                                                    }
                                                                     $totalHoras += $detalle->rTurno->horas;
 
                                                                     $turnos->transform(function ($item) use ($turno) {

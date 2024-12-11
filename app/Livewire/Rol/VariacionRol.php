@@ -263,6 +263,15 @@ class VariacionRol extends Component
                 $this->variacion->servicioId = $this->user->servicioId;
             }
             if($this->variacion->estadoId == 1){
+
+                $user = User::find(auth()->user()->id);
+                if($user->hasRole('Jefe departamento')){
+                    $this->variacion->fechaRevisaJefe = now();
+                    $this->variacion->jefeRevisaId = $this->user->id;
+                    $this->variacion->estadoId = 2; //aprobado por jefe
+                    $message = "Registrado con exito y aprobado como jefe de departamento";
+                }
+                
                 $this->variacion->save();
                 $this->guardarDetalles($this->variacion);
     
