@@ -59,11 +59,12 @@ class Producto extends Component
     }
     function rules() : array {
         $rules = [
-            'producto.codigo' => ['required','max:20','unique:producto,codigo'.(!empty($this->producto->id) ? ','.$this->producto->id : '')],
-            'producto.descripcion' => 'required',
-            'producto.idUnidadMedida' => 'required',
-            'producto.idTipoProducto' => 'required',
-            'producto.precio' => 'required',
+            'producto.codigo'           => ['required','max:20','unique:producto,codigo'.(!empty($this->producto->id) ? ','.$this->producto->id : '')],
+            'producto.descripcion'      => 'required',
+            'producto.marca'            => 'required',
+            'producto.idUnidadMedida'   => 'required',
+            'producto.idTipoProducto'   => 'required',
+            'producto.precio'           => 'required',
         ];
 
         return $rules;

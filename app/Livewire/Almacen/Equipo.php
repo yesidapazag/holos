@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Administracion;
+namespace App\Livewire\Almacen;
 
 use App\Models\DepartamentoHospital;
 use App\Models\Empleado;
@@ -44,15 +44,13 @@ class Equipo extends Component
 
         $this->resetData();
 
-        
-
         $this->filServicios = [];
 
         if($esJefeDepartamento && !$esAdmin){
             $this->filDepartamentoId = $this->user->departamentoId;    
             $this->filServicios = select_values('servicio', 'descripcion', ['departamentoId', $this->user->departamentoId], ['descripcion', 'asc']);
         }else if($esAdmin){
-            $this->filDepartamentos = select_values('departamento_hospital', 'descripcion', ['realizaOtm', 1], ['descripcion', 'asc']);
+            $this->filDepartamentos = select_values('departamento_hospital', 'descripcion', [], ['descripcion', 'asc']);
         }else{
             $this->filDepartamentos = [];
         }
@@ -61,7 +59,7 @@ class Equipo extends Component
     function initServicioForm($esAdmin, $esJefeDepartamento) : array {
         $servicios = [];
         if($esAdmin){
-            $departamentosOtmIds = DepartamentoHospital::where('realizaOtm', 1)->pluck('id')->toArray();
+            $departamentosOtmIds = DepartamentoHospital::pluck('id')->toArray();
             $servs = Servicio::whereIn('departamentoId', $departamentosOtmIds)->orderBy('descripcion')->get();
             foreach ($servs as $item) {
                 $servicios[$item->id] = $item->descripcion;
@@ -215,6 +213,6 @@ class Equipo extends Component
                             ->orderBy('id', 'desc')
                             ->paginate(10);
 
-        return view('livewire.administracion.equipo', compact('equipos','esAdmin','esJefeDepartamento'));
+        return view('livewire.almacen.equipo', compact('equipos','esAdmin','esJefeDepartamento'));
     }
 }

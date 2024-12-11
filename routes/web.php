@@ -1,6 +1,5 @@
 <?php
 
-use App\Livewire\Administracion\Equipo;
 use App\Livewire\Administracion\Rol;
 use App\Livewire\Administracion\Usuario;
 use App\Livewire\Configuracion\Cargo;
@@ -82,7 +81,6 @@ Route::group(['middleware'=> 'auth'],function() {
         Route::get('usuario', Usuario::class)->name('administracion.usuario');
         Route::get('rol', Rol::class)->name('administracion.rol');
         Route::get('almacen', App\Livewire\Administracion\Almacen::class)->name('administracion.almacen');
-        Route::get('equipo', Equipo::class)->name('administracion.equipo');
     });
 
     Route::prefix('permiso')->group(function () {
@@ -122,8 +120,9 @@ Route::group(['middleware'=> 'auth'],function() {
     });
 
     Route::prefix('almacen')->group(function () {
-        
+        Route::get('equipo', App\Livewire\Almacen\Equipo::class)->name('almacen.equipo');
         Route::get('productos', App\Livewire\Almacen\Producto::class)->name('almacen.productos');
+        
     });
     
 });

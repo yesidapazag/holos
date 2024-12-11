@@ -35,6 +35,7 @@
                                 <tr>
                                     <th>Codigo</th>
                                     <th>Descripción</th>
+                                    <th>Marca</th>
                                     <th>Tipo</th>
                                     <th>U.M.</th>
                                     <th>Precio</th>
@@ -47,6 +48,7 @@
                                         <tr>
                                             <td>{{ $item->codigo }}</td>
                                             <td>{{ $item->descripcion }}</td>
+                                            <td>{{ $item->marca }}</td>
                                             <td>{{ $item->tipo?->descripcion }}</td>
                                             <td>{{ $item->unidadMedida?->descripcion }}</td>
                                             <td>{{ $item->precio }}</td>
@@ -92,6 +94,7 @@
     <x-modal :modalTitulo="$modalTitle" guardar="store">
         <x-form-input type="text" label="Código" model="producto.codigo" wire:model="producto.codigo" />
         <x-form-input type="text" label="Nombre" model="producto.descripcion" wire:model="producto.descripcion" />
+        <x-form-input type="text" label="Marca" model="producto.marca" wire:model="producto.marca" />
         <x-form-select label="Tipo" :datas="$tipo" model="producto.idTipoProducto" wire:model="producto.idTipoProducto" />
         <x-form-select label="Unidad Medida" :datas="$unidadMedida" model="producto.idUnidadMedida" wire:model="producto.idUnidadMedida" />
         <x-form-input type="number" step='0.5' label="Precio" model="producto.precio" wire:model="producto.precio" />
