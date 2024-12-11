@@ -180,6 +180,13 @@
                     model="variacion.mes" 
                     wire:model.live='variacion.mes'
                     wire:change='changeFecha'/>
+
+                <x-form-select 
+                    lcol='3'
+                    :datas="$tipos" 
+                    label='Tipo' 
+                    model="variacion.tipoId" 
+                    wire:model.live='variacion.tipoId'/>
                     
                 <x-form-text-area 
                     lcol='3'
@@ -293,7 +300,12 @@
                 </tr>
                 <tr>
                     <th>Justificante</th>
-                    <td>{{ $detalleVariacion->justificante }}</td>
+                    <td>
+                        @if (!is_null($detalleVariacion->tipo))
+                            <b>({{ $detalleVariacion->tipo?->descripcion }})</b><br>
+                        @endif
+                        {{ $detalleVariacion->justificante }}
+                    </td>
                 </tr>
             </table>
         </div>

@@ -38,6 +38,9 @@ class RolVariacion extends Model
     function detalle() : HasMany {
         return $this->hasMany(RolVariacionDetalle::class, 'variacionId');
     }
+    function tipo() : BelongsTo {
+        return $this->belongsTo(RolVariacionTipo::class, 'tipoId');
+    }
     /* function strFechaRegistro() : string {
         if(isset($this->attributes['created_at']) && !is_null($this->attributes['created_at'])){
             return date('d-m-Y H:i', strtotime($this->attributes['created_at']));

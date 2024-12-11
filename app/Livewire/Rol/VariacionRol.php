@@ -24,7 +24,7 @@ class VariacionRol extends Component
 
     public $variacion, $detalle;
 
-    public $anios, $meses, $turnos;
+    public $anios, $meses, $turnos, $tipos;
 
     public $search, $filMes, $filAnio;
 
@@ -40,6 +40,7 @@ class VariacionRol extends Component
         $this->tituloPagina = "Solicitud de variacion de rol de trabajo";
         $this->modalDetalleId = 'mdl-detalle';
         $this->turnos = select_values('turno', 'abrev', [], ['abrev', 'asc']);
+        $this->tipos = select_values('rol_variacion_tipo', 'descripcion', [], ['descripcion', 'asc']);
         
         $this->anios = getAnios();
         $this->meses = getMeses();
@@ -204,13 +205,14 @@ class VariacionRol extends Component
 
     function rules() : array {
         return [
-            'variacion.anio'    => 'required',
-            'variacion.mes'     => 'required',
-            'variacion.justificante' => 'required',
-            'detalle'           => 'required',
-            'detalle.*.fechaVariacion' => 'required',
-            'detalle.*.turnoActualId' => 'required',
-            'detalle.*.turnoCambioId' => 'required'
+            'variacion.anio'            => 'required',
+            'variacion.mes'             => 'required',
+            'variacion.justificante'    => 'required',
+            'variacion.tipoId'          => 'required',
+            'detalle'                   => 'required',
+            'detalle.*.fechaVariacion'  => 'required',
+            'detalle.*.turnoActualId'   => 'required',
+            'detalle.*.turnoCambioId'   => 'required'
         ];
     }
     function messages() : array {
@@ -219,7 +221,9 @@ class VariacionRol extends Component
         ];
     }
     function validationAttributes() : array {
-        $validation = [];
+        $validation = [
+            'variacion.tipoId' => 'tipo'
+        ];
 
         foreach ($this->detalle as $i => $deta) {
             $validation['detalle.'.$i.'.turnoActualId'] = '('.($i+1).') turno actual';
