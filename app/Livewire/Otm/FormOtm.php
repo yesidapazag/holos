@@ -309,6 +309,8 @@ class FormOtm extends Component
     function addItemProducto() : void {
         $item = [
             'id'            => null,
+            'codigo'        => '',
+            'nombre'        => '',
             'idOtm'         => null,
             'idProducto'    => null,
             'idTipoProducto' => '',
@@ -319,20 +321,24 @@ class FormOtm extends Component
             'total'         => 0
         ];
         array_push($this->itemsProducto, $item);
-        $this->dispatch('initSelect2itemsProducto', count($this->itemsProducto));
+
+        $this->dispatch('initSelect2itemsProducto', $this->itemsProducto);
     }
     function deleteItemProducto($index) : void {
         unset($this->itemsProducto[$index]);
         $this->itemsProducto = array_values($this->itemsProducto);
-        $this->dispatch('initSelect2itemsProducto', count($this->itemsProducto));
+        $this->dispatch('initSelect2itemsProducto', $this->itemsProducto);
     }
     function updateRowProd() : void {
         
     }
     function selectedProducto($data, $index) : void {
-        $this->itemsProducto[$index]['marca'] = $data['marca'];
-        $this->itemsProducto[$index]['idUndMed'] = $data['idUnidadMedida'];
-        $this->itemsProducto[$index]['precio'] = $data['precio'];
+        
+        $this->itemsProducto[$index]['idProducto']  = $data['id'];
+        $this->itemsProducto[$index]['idTipoProducto']  = $data['idTipo'];
+        $this->itemsProducto[$index]['marca']       = $data['marca'];
+        $this->itemsProducto[$index]['idUndMed']    = $data['idUnidadMedida'];
+        $this->itemsProducto[$index]['precio']      = $data['precio'];
     }
 
 

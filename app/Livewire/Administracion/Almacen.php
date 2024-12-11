@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Livewire\Almacen;
+namespace App\Livewire\Administracion;
 
-use App\Models\Almacen;
+use App\Models\Almacen as AlmacenMdl;
 use App\Models\Empleado;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-class Listado extends Component
+class Almacen extends Component
 {
     use WithPagination;
 
@@ -17,12 +17,15 @@ class Listado extends Component
     public $user, $crud;
     public $search;
 
+    public $servicios;
+
     public $almacen;
 
     function mount(Request $request) : void {
         $this->crud = $request->attributes->get('permisos');
         $this->user = Empleado::find(Auth()->user()->id);
         $this->pageTitle = 'Almacenes';
+        $this->servicios = select_values('servicio', 'descripcion', [], ['descripcion', 'asc']);
         $this->search = '';
 
         $this->resetData();
@@ -32,7 +35,7 @@ class Listado extends Component
     }
 
     function resetData() : void {
-        $this->almacen = new Almacen();
+        $this->almacen = new AlmacenMdl();
     }
     function initData($id) : void {
         if (empty($id)) {
@@ -40,12 +43,14 @@ class Listado extends Component
             $this->resetData();
         } else {
             $this->modalTitle = "Editar Almacen";
-            $this->almacen = Almacen::find($id);
+            $this->almacen = AlmacenMdl::find($id);
+            $this->almacen->esActivo = $this->almacen->esActivo == 1 ? true: false;
         }   
     }
 
     function showModal($id = "") : void {
         $this->initData($id);
+        
         $this->resetValidation();
         $this->dispatch('openModal');
     }
@@ -54,8 +59,9 @@ class Listado extends Component
     }
     function rules() : array {
         $rules = [
-            'almacen.descripcion' => ['required','max:20','unique:almacen,descripcion'.(!empty($this->almacen->id) ? ','.$this->almacen->id : '')],
-            'almacen.esActivo'     => 'required',
+            'almacen.descripcion'   => ['required','max:100','unique:almacen,descripcion'.(!empty($this->almacen->id) ? ','.$this->almacen->id : '')],
+            'almacen.idServicio'    => '',
+            'almacen.esActivo'      => 'required',
         ];
 
         return $rules;
@@ -74,6 +80,8 @@ class Listado extends Component
                 $message = "Registrado con exito";
             }
 
+            $this->almacen->idServicio = $this->almacen->idServicio != '' ? $this->almacen->idServicio : null;
+            $this->almacen->esActivo = $this->almacen->esActivo ? 1 : 0;
             $this->almacen->save();
 
             $resp["type"] = 'success';
@@ -93,7 +101,7 @@ class Listado extends Component
         DB::beginTransaction();
 
         try {
-            $almacen = Almacen::find($id);
+            $almacen = AlmacenMdl::find($id);
 
             if(is_null($almacen)){
                 $resp["type"] = 'error';
@@ -114,11 +122,11 @@ class Listado extends Component
     }
     public function render()
     {
-        $almacenes = Almacen::when(!empty($this->search), function($q){
+        $almacenes = AlmacenMdl::when(!empty($this->search), function($q){
                                     $q->where('descripcion', 'like', '%'.$this->search.'%');
                                 })
                                 ->orderBy('id','desc')
                                 ->paginate(10);
-        return view('livewire.almacen.listado', compact('almacenes'));
+        return view('livewire.administracion.almacen', compact('almacenes'));
     }
 }

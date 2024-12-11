@@ -26,6 +26,8 @@
                             <thead>
                                 <tr>
                                     <th>Descripción</th>
+                                    <th>Servicio</th>
+                                    <th>Estado</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -34,11 +36,20 @@
                                     @foreach ($almacenes as $item)
                                         <tr @class(['text-danger' => (!$item->esActivo)])>
                                             <td>{{ $item->descripcion }}</td>
+                                            <td>{{ $item->servicio?->descripcion }}</td>
+                                            <td>
+                                                @if ($item->esActivo == 1)
+                                                    <span class="badge rounded-pill badge-light-success me-1">Activo</span>    
+                                                @else
+                                                    <span class="badge rounded-pill badge-light-dark me-1">Inactivo</span>
+                                                @endif
+                                                
+                                            </td>
                                             <td>
                                                 <div class="btn-group">
                                                     @if ($crud['editar'])
                                                         <button type="button" 
-                                                            class="btn btn-icon btn-flat-success btn-sm waves-effect" 
+                                                            class="btn btn-icon btn-flat-primary btn-sm waves-effect" 
                                                             title="Editar"
                                                             wire:click='showModal({{ $item->id }})'
                                                         >
@@ -74,7 +85,10 @@
         </div>
     </div>
     <x-modal :modalTitulo="$modalTitle" guardar="store">
+
         <x-form-input type="text" label="Nombre" model="almacen.descripcion" wire:model="almacen.descripcion" />
+        <x-form-select label="Servicio" :datas="$servicios" model="almacen.idServicio" wire:model="almacen.idServicio" />
+
         <div class="form-check form-check-inline">
             <input class="form-check-input" type="checkbox" id="inlineCheckbox1" wire:model="almacen.esActivo">
             <label class="form-check-label" for="inlineCheckbox1">Almacen activo</label>

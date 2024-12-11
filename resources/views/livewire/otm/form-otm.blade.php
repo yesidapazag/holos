@@ -509,9 +509,8 @@
 
        Livewire.on('initSelect2itemsProducto', (event) => {
             setTimeout(() => {
-                for (let i = 0; i < event[0]; i++) {
-                    initSelect2Prod(i);
-                }
+                initSelect2Prod(event[0]);
+                console.log(event[0]);
             }, 10);
        });
     })
@@ -534,52 +533,54 @@
         })
     }
 
-    function initSelect2Prod(index){
-        $('#selProd' + index).select2({
-            placeholder: 'Buscar producto',
-            allowClear: false,
-            //containerCssClass: 'rounded-0',
-            language: "es",
-            dropdownParent: $('#mdl-otm .modal-body'),
-            ajax: {
-                url: "{{ route('producto.buscar') }}",
-                dataType: 'json',
-                delay: 250,
-                data: function (params) {
-                    return {
-                        q: params.term,
-                        p: params.page,
-                        s: @this.otm.idServAtiende
-                    };
+    function initSelect2Prod(datas){
+        for(let i = 0; i < datas.length; i++){
+            $('#selProd' + i).select2({
+                placeholder: 'Buscar producto',
+                allowClear: false,
+                //containerCssClass: 'rounded-0',
+                language: "es",
+                dropdownParent: $('#mdl-otm .modal-body'),
+                ajax: {
+                    url: "{{ route('producto.buscar') }}",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return {
+                            q: params.term,
+                            p: params.page,
+                            s: @this.otm.idServAtiende
+                        };
+                    },
+                    processResults: function (data, params) {
+                        params.page = params.page || 1;
+                        return {
+                            results: data.items,
+                            pagination: {
+                                more: (params.page * 30) < data.total_count
+                            }
+                        };
+                    },
+                    cache: true
                 },
-                processResults: function (data, params) {
-                    params.page = params.page || 1;
-                    return {
-                        results: data.items,
-                        pagination: {
-                            more: (params.page * 30) < data.total_count
-                        }
-                    };
-                },
-                cache: true
-            },
-            templateResult: function(data){
-                if (!data.id) { return data.text; }
+                templateResult: function(data){
+                    if (!data.id) { return data.text; }
 
-                var $state = $(
-                        '<span><b>'+
-                        data.text + '</b></br>'+
-                        '<b>Marca</b>: ' + data.marca + '</br>'+
-                        '<b>Und Med</b>:  ' + data.unidadMedida + '</br>'+
-                        '<b>Tipo</b>:  ' + data.tipo + '</br>'+
-                        '</span>'
-                    );
-                return $state;
-            }
-        }).on("select2:select", function (e) {
-            const data = e.params.data
-            @this.selectedProducto(data, index);
-        })
+                    var $state = $(
+                            '<span><b>'+
+                            data.text + '</b></br>'+
+                            '<b>Marca</b>: ' + data.marca + '</br>'+
+                            '<b>Und Med</b>:  ' + data.unidadMedida + '</br>'+
+                            '<b>Tipo</b>:  ' + data.tipo + '</br>'+
+                            '</span>'
+                        );
+                    return $state;
+                }
+            }).on("select2:select", function (e) {
+                const data = e.params.data
+                @this.selectedProducto(data, i);
+            });
+        }
     }
 </script>
 @endpush

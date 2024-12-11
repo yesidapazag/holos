@@ -54,7 +54,7 @@
                                                 <div class="btn-group">
                                                     @if ($crud['editar'])
                                                         <button type="button" 
-                                                            class="btn btn-icon btn-flat-success btn-sm waves-effect" 
+                                                            class="btn btn-icon btn-flat-primary btn-sm waves-effect" 
                                                             title="Editar"
                                                             wire:click='showModal({{ $item->id }})'
                                                         >
