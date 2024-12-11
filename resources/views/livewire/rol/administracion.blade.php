@@ -17,21 +17,21 @@
                             <input type="text" class="form-control form-control-sm" id="basicInput" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
                         </div> --}}
                         <div class="col-md-3">
-                            <select class="form-select" id="selectAnio" wire:model.live="filAnio">
+                            <select class="form-select" id="selectAnio" wire:model.live="filAnio" wire:change='resetPagination'>
                                 @foreach ($anios as $key => $name)
                                 <option value="{{ $key }}">{{ $name }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <select class="form-select" id="selectMes" wire:model.live="filMes">
+                            <select class="form-select" id="selectMes" wire:model.live="filMes" wire:change='resetPagination'>
                                 @foreach ($meses as $key => $name)
                                 <option value="{{ $key }}">{{ $name }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <select class="form-select" id="selectDep" wire:model.live="filDepartamento">
+                            <select class="form-select" id="selectDep" wire:model.live="filDepartamento" wire:change='resetPagination'>
                                 <option value="">- Departamento -</option>
                                 @foreach ($departamentos as $key => $departamento)
                                 <option value="{{ $key }}">{{ $departamento }}</option>

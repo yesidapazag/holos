@@ -50,6 +50,9 @@ class Administracion extends Component
         if(!$init)
             $this->rol->servidioId = "";
     }
+    function resetPagination() : void {
+        $this->resetPage();
+    }
     function reseteaData() : void {
         $this->rol = new Rol();
         $this->servicios = [];
