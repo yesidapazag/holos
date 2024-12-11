@@ -12,32 +12,27 @@
             <div class="card">
                 <div class="card-header">
                     <div class="row">
-                        {{-- <div class="col-md-3">
-                            <label class="form-label" for="basicInput">Buscar usuario</label>
-                            <input type="text" class="form-control form-control-sm" id="basicInput" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
-                        </div> --}}
-                        {{-- <div class="col-md-3">
-                            <select class="form-select" id="selectAnio" wire:model.live="filAnio">
+                        <div class="col-md-3">
+                            <input type="text" class="form-control form-control-sm" id="basicInput" 
+                                placeholder="Buscar nombres" wire:model.live.debounce.500ms="search"
+                            >
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select form-select-sm" id="selectAnio" wire:model.live="filAnio">
+                                <option value="">- año -</option>
                                 @foreach ($anios as $key => $name)
                                 <option value="{{ $key }}">{{ $name }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <select class="form-select" id="selectMes" wire:model.live="filMes">
+                            <select class="form-select form-select-sm" id="selectMes" wire:model.live="filMes">
+                                <option value="">- mes -</option>
                                 @foreach ($meses as $key => $name)
                                 <option value="{{ $key }}">{{ $name }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3">
-                            <select class="form-select" id="selectDep" wire:model.live="filDepartamento">
-                                <option value="">- Departamento -</option>
-                                @foreach ($departamentos as $key => $departamento)
-                                <option value="{{ $key }}">{{ $departamento }}</option>
-                                @endforeach
-                            </select>
-                        </div> --}}
                     </div>
                 </div>
                 <div class="card-body">

@@ -26,6 +26,8 @@ class VariacionRol extends Component
 
     public $anios, $meses, $turnos;
 
+    public $search, $filMes, $filAnio;
+
     //detalle
     public $detaId, $detaFecha, $turnoActualId, $turnoCambioId;
     /* public $turnosProgramados; */
@@ -41,6 +43,9 @@ class VariacionRol extends Component
         
         $this->anios = getAnios();
         $this->meses = getMeses();
+        $this->filMes   = (int) date('m');
+        $this->filAnio  = (int) date('Y');
+        $this->search   = "";
 
         $this->reseteaDatos();
         $this->detalleVariacion = new RolVariacion();
@@ -364,6 +369,12 @@ class VariacionRol extends Component
         }
         $this->dispatch('alert', $resp);
     }
+   
+    public function updated($attribute, $value){
+        if(in_array($attribute, ['search', 'filAnio', 'filMes'])){
+            $this->resetPage();
+        }
+    }
 
 
     public function render()
@@ -386,6 +397,17 @@ class VariacionRol extends Component
                                     })
                                     ->when(!$user->hasPermissionTo(3) && !$user->hasPermissionTo(2) && !$user->hasPermissionTo(1), function($q) use ($empleado){
                                         $q->where('empleadoId', $empleado->id);
+                                    })
+                                    ->when(!empty($this->search), function($q){
+                                        $q->whereHas('empleado', function($qq){
+                                            $qq->search($this->search);
+                                        });
+                                    })
+                                    ->when(!empty($this->filAnio), function($q){
+                                        $q->where('anio', $this->filAnio);
+                                    })
+                                    ->when(!empty($this->filMes), function($q){
+                                        $q->where('mes', $this->filMes);
                                     })
                                     ->orderBy('id', 'desc') 
                                     ->paginate(10);
