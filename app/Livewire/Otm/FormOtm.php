@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Otm_modalidad_atenciones;
 use App\Models\OtmManoObra;
 use App\Models\OtmModalidadAtencion;
+use App\Models\OtmProducto;
 use App\Models\OtmRegistro;
 use App\Models\OtmTrabajoRealizado;
 use App\Models\Parametros;
@@ -136,12 +137,21 @@ class FormOtm extends Component
             $this->otm->costoTotal      = 0;
 
         }else{
-            $this->modalTitle = "Editar de OTM";
+            $this->modalTitle = "Editar OTM";
             $this->otm = OtmRegistro::with('manoObra')->find($id);
             $this->ticket = $this->otm->ticket;
 
             $this->itemsManoObra = $this->otm->manoObra->toArray();
+            $this->itemsTrabajo = $this->otm->trabajoRealizado->toArray();
+            $this->itemsProducto = $this->otm->productos->map(function($item){
+                $item->codigo = $item->producto->codigo;
+                $item->nombre = $item->producto->descripcion;
+                return $item;
+            })->toArray();
+
             $this->dispatch('initSelect2itemsManoObra', count($this->itemsManoObra));
+            $this->dispatch('initSelect2itemsProducto', $this->itemsProducto);
+
             $this->updateTotal();
         }
     }
@@ -282,14 +292,18 @@ class FormOtm extends Component
         $total = $costoHora * $horasTrabajadasDecimal;
 
         $this->itemsManoObra[$index]['horas'] = $horas;
-        $this->itemsManoObra[$index]['total'] = price($total);
-        $this->itemsManoObra[$index]['costoHora'] = price($costoHora);
+        $this->itemsManoObra[$index]['total'] = round($total,2);
+        $this->itemsManoObra[$index]['costoHora'] = round($costoHora,2);
         $this->updateTotal();
     }
     function updateTotal() : void {
         $itemsManoObra = collect($this->itemsManoObra);
-
+        $itemsProducto = collect($this->itemsProducto);
+        
         $this->otm->costoManoObra = $itemsManoObra->sum('total');
+        $this->otm->costoMateriales = $itemsProducto->sum('total');
+
+        $this->otm->costoTotal = round($this->otm->costoManoObra + $this->otm->costoMateriales, 2);
     }
     /*********************************** TRABAJO REALIZADO ******************************************** */
     function addItemTrabajo() : void {
@@ -329,16 +343,30 @@ class FormOtm extends Component
         $this->itemsProducto = array_values($this->itemsProducto);
         $this->dispatch('initSelect2itemsProducto', $this->itemsProducto);
     }
-    function updateRowProd() : void {
+    function updateRowProd($index) : void {
         
+        $item = $this->itemsProducto[$index];
+
+        $precio = $item['precio'];
+        $cantidad = $item['cantidad'];
+
+        $this->itemsProducto[$index]['total'] = round(($precio * $cantidad), 2);
+        $this->updateTotal();
     }
     function selectedProducto($data, $index) : void {
+
+        $item = $this->itemsProducto[$index];
         
         $this->itemsProducto[$index]['idProducto']  = $data['id'];
         $this->itemsProducto[$index]['idTipoProducto']  = $data['idTipo'];
         $this->itemsProducto[$index]['marca']       = $data['marca'];
         $this->itemsProducto[$index]['idUndMed']    = $data['idUnidadMedida'];
         $this->itemsProducto[$index]['precio']      = $data['precio'];
+        $this->itemsProducto[$index]['cantidad']    = $item['cantidad'] == 0 ? 1 : $item['cantidad'];
+
+        $this->itemsProducto[$index]['nombre']      = $data['nombre'];
+        $this->itemsProducto[$index]['codigo']      = $data['codigo'];
+        $this->updateRowProd($index);
     }
 
 
@@ -385,11 +413,36 @@ class FormOtm extends Component
             ]);
         }
     }
+    function storeProductos($idOtm) : void {
+        
+        $ids = array_filter(array_column($this->itemsProducto, 'id'), function($item){
+            return !is_null($item);
+        });
+
+        OtmProducto::where('idOtm', $idOtm)
+                        ->whereNotIn('id', $ids)
+                        ->delete();
+
+        foreach ($this->itemsProducto as $item) {
+            OtmProducto::updateOrCreate([
+                'id' => $item['id']
+            ],[
+                'idOtm'             => $idOtm,
+                'idProducto'        => $item['idProducto'],
+                'idTipoProducto'    => $item['idTipoProducto'],
+                'idUndMed'          => $item['idUndMed'],
+                'marca'             => $item['marca'],
+                'cantidad'          => $item['cantidad'],
+                'precio'            => $item['precio'],
+                'total'             => $item['total']
+            ]);
+        }
+    }
     function store() : void {
         
         $this->validate();
 
-        /* DB::beginTransaction();
+        DB::beginTransaction();
 
             try {
                 if(!is_null($this->otm->id) && $this->otm->id != ""){
@@ -407,6 +460,7 @@ class FormOtm extends Component
             $this->otm->save();
             $this->storeManoObra($this->otm->id);
             $this->storeTrabajo($this->otm->id);
+            $this->storeProductos($this->otm->id);
 
 
             $resp["type"] = 'success';
@@ -421,7 +475,7 @@ class FormOtm extends Component
             $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
         }
         
-        $this->dispatch('alert', $resp); */
+        $this->dispatch('alert', $resp);
         
     } 
 

@@ -74,7 +74,14 @@ class OtmRegistro extends Model
     public function fecha() : string {
         return date('d/m/Y', strtotime($this->attributes['fecha']));
     }
+
     function manoObra() : HasMany {
         return $this->hasMany(OtmManoObra::class, 'idOtm', 'id');
+    }
+    function trabajoRealizado() : HasMany {
+        return $this->hasMany(OtmTrabajoRealizado::class, 'idOtm', 'id');
+    }
+    function productos() : HasMany {
+        return $this->hasMany(OtmProducto::class, 'idOtm', 'id');
     }
 }

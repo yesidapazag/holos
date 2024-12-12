@@ -382,7 +382,10 @@
                                             >
                                     </td>
                                     <td>
-                                        <select class="form-select form-select-sm" wire:model.blur='itemsProducto.{{$index}}.idUndMed'>
+                                        <select class="form-select form-select-sm" 
+                                            wire:model.blur='itemsProducto.{{$index}}.idUndMed'
+                                            @disabled(empty($itemsProducto[$index]['idProducto']))
+                                        >
                                             <option>- seleccione -</option>
                                             @foreach ($unidadMedida as $idx => $und)
                                                 <option value="{{ $idx }}">{{ $und }}</option>
@@ -393,17 +396,18 @@
                                         <input type="number" min="0" class="form-control form-control-sm" 
                                             wire:change='updateRowProd({{ $index }})' 
                                             wire:model='itemsProducto.{{$index}}.cantidad'
+                                            @disabled(empty($itemsProducto[$index]['idProducto']))
                                             >
                                     </td>
                                     <td>
-                                        <input type="number" min="0" class="form-control form-control-sm" 
-                                            wire:model='itemsProducto.{{$index}}.precio'
+                                        <input type="text" min="0" class="form-control form-control-sm" 
+                                            value='{{ price($itemsProducto[$index]['precio']) }}'
                                             disabled
                                             >
                                     </td>
                                     <td>
-                                        <input type="number" min="0" class="form-control form-control-sm" 
-                                            wire:model='itemsProducto.{{$index}}.total'
+                                        <input type="text" min="0" class="form-control form-control-sm" 
+                                            value='{{ price($itemsProducto[$index]['total']) }}'
                                             disabled
                                             >
                                     </td>
@@ -510,7 +514,6 @@
        Livewire.on('initSelect2itemsProducto', (event) => {
             setTimeout(() => {
                 initSelect2Prod(event[0]);
-                console.log(event[0]);
             }, 10);
        });
     })
@@ -535,7 +538,8 @@
 
     function initSelect2Prod(datas){
         for(let i = 0; i < datas.length; i++){
-            $('#selProd' + i).select2({
+            let selectItem = $('#selProd' + i);
+            selectItem.select2({
                 placeholder: 'Buscar producto',
                 allowClear: false,
                 //containerCssClass: 'rounded-0',
@@ -575,11 +579,17 @@
                             '</span>'
                         );
                     return $state;
-                }
+                },
             }).on("select2:select", function (e) {
-                const data = e.params.data
+                const data = e.params.data;
                 @this.selectedProducto(data, i);
             });
+
+            
+            if(datas[i].idProducto != null){
+                var newOption = new Option('('+datas[i].codigo+') '+datas[i].nombre, datas[i].idProducto, true, true);
+                selectItem.append(newOption).trigger('change');
+            }
         }
     }
 </script>

@@ -22,7 +22,7 @@ class ProductoService{
                                 $resp['text']           = '('.$item->producto->codigo.') '.$item->producto->descripcion;
                                 $resp['marca']          = $item->marca;
                                 $resp['codigo']         = $item->producto->codigo;
-                                $resp['nombre']         = $item->producto->nombre;
+                                $resp['nombre']         = $item->producto->descripcion;
                                 $resp['idUnidadMedida'] = $item->unidadMedida->id;
                                 $resp['unidadMedida']   = $item->unidadMedida->descripcion;
                                 $resp['idTipo']         = $item->tipoProducto->id;
