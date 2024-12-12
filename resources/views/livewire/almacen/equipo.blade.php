@@ -16,16 +16,10 @@
                             <label class="form-label" for="basicInput">Buscar Equipo</label>
                             <input type="text" class="form-control form-control-sm" id="basicInput" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
                         </div>
-                        @if($esAdmin)
-                            <div class="col-md-3">
-                                <label class="form-label">Departamento</label>
-                                <x-select :datas="$filDepartamentos" wire:model.live="filDepartamentoId"/>
-                            </div>
-                        @endif
                         @if($esAdmin || $esJefeDepartamento)
                         <div class="col-md-3">
                             <label class="form-label">Servicio</label>
-                            <x-select :datas="$filServicios" wire:model.live="filServicioId"/>
+                            <x-select :datas="$servicios" wire:model.live="filServicioId"/>
                         </div>
                         @endif
                     </div>
@@ -99,7 +93,10 @@
         <x-form-input type="text" label="Serie" model="equipo.serie" wire:model="equipo.serie" />
         <x-form-input type="text" label="Cod. Patrimonial" model="equipo.codPatrimonial" wire:model="equipo.codPatrimonial" />
 
-        <x-form-select label="Servicio" :datas="$servicios" model="equipo.idServicio" wire:model="equipo.idServicio" />
+        @if ($esAdmin)
+            <x-form-select label="Servicio" :datas="$servicios" model="equipo.idServicio" wire:model="equipo.idServicio" />
+        @endif
+
         <x-form-select label="Tipo Equipo" :datas="$tiposEquipo" model="equipo.idTipoEquipo" wire:model="equipo.idTipoEquipo" />
         <x-form-select label="Ambiente" :datas="$ambientes" model="equipo.idAmbiente" wire:model="equipo.idAmbiente" />
         <x-form-select label="Sector" :datas="$sectores" model="equipo.idSector" wire:model="equipo.idSector" />

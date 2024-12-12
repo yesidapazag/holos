@@ -139,6 +139,8 @@ class FormOtm extends Component
         }else{
             $this->modalTitle = "Editar OTM";
             $this->otm = OtmRegistro::with('manoObra')->find($id);
+            $this->dispatch('selectedEquipo', $this->otm->equipo);
+
             $this->ticket = $this->otm->ticket;
 
             $this->itemsManoObra = $this->otm->manoObra->toArray();
@@ -469,6 +471,7 @@ class FormOtm extends Component
             DB::commit();
             
             $this->hideModal();
+            $this->dispatch('update-list')->to('otm.listado');
         } catch (\Exception $e) {
             DB::rollback();
             $resp["type"] = 'error';
@@ -477,11 +480,7 @@ class FormOtm extends Component
         
         $this->dispatch('alert', $resp);
         
-    } 
-
-
-
-    
+    }     
 
     public function render()
     {

@@ -21,10 +21,10 @@ class Equipo extends Component
 
     public $modaltitle;
     public $pageTitle;
-    public $search, $filDepartamentos, $filServicios, $filDepartamentoId, $filServicioId;
+    public $search, $filServicioId;
     public $tiposEquipo, $ambientes, $sectores, $pisos, $servicios;
     public $crud;
-    public $user;
+    public $user, $esAdmin = false;
     public EquipoMld $equipo;
 
     function mount(Request $request) : void {
@@ -33,28 +33,19 @@ class Equipo extends Component
         $this->pageTitle = "Listado de Equipos";
 
         $user = User::find(Auth()->user()->id);
-        $esAdmin = $user->hasRole('Administrador');
-        $esJefeDepartamento = $user->hasRole('Jefe departamento');
+        $this->esAdmin = $esAdmin = $user->hasRole('Administrador');
 
         $this->tiposEquipo = select_values('tipo_equipos', 'descripcion', [], ['descripcion', 'asc']);
         $this->ambientes = select_values('ambientes', 'descripcion', [], ['descripcion', 'asc']);
         $this->sectores = select_values('sector', 'descripcion', [], ['descripcion', 'asc']);
         $this->pisos = select_values('piso', 'descripcion', [], ['descripcion', 'asc']);
-        $this->servicios = $this->initServicioForm($esAdmin, $esJefeDepartamento);
-
+        
         $this->resetData();
 
-        $this->filServicios = [];
-
-        if($esJefeDepartamento && !$esAdmin){
-            $this->filDepartamentoId = $this->user->departamentoId;    
-            $this->filServicios = select_values('servicio', 'descripcion', ['departamentoId', $this->user->departamentoId], ['descripcion', 'asc']);
-        }else if($esAdmin){
-            $this->filDepartamentos = select_values('departamento_hospital', 'descripcion', [], ['descripcion', 'asc']);
-        }else{
-            $this->filDepartamentos = [];
+        $this->servicios = [];
+        if($esAdmin){
+            $this->servicios = select_values('servicio', 'descripcion', ['realizaOtm', 1], ['descripcion', 'asc']);
         }
-        
     }
     function initServicioForm($esAdmin, $esJefeDepartamento) : array {
         $servicios = [];
@@ -75,6 +66,8 @@ class Equipo extends Component
 
     function resetData() : void {
         $this->equipo = new EquipoMld();
+        if(!$this->esAdmin)
+            $this->equipo->idServicio = $this->user->servicioId;
     }
     function initData($id) : void {
         if (empty($id)) {
@@ -82,6 +75,7 @@ class Equipo extends Component
             $this->resetData();
         } else {
             $this->modaltitle = "Editar Equipo";
+            $this->equipo = EquipoMld::find($id);
         }
         
     }
@@ -94,13 +88,6 @@ class Equipo extends Component
     function hideModal(){
         $this->dispatch('closeModal');
     }
-
-    function updatedFilDepartamentoId($value) : void {
-        $this->filServicioId = "";
-        $this->filServicios = select_values('servicio', 'descripcion', ['departamentoId', $value], ['descripcion', 'asc']);
-    }
-
-
     function rules() : array {
         $rules = [
             'equipo.denominacion'   => 'required',
@@ -138,10 +125,15 @@ class Equipo extends Component
                 $message = "Actualizado con exito";
             }else{
                 $message = "Registrado con exito";
+                if(empty($this->equipo->idServicio))
+                    $this->equipo->idServicio = $this->user->servicioId;
+                
             }
             $this->equipo->idAmbiente = $this->equipo->idAmbiente == "" ? null : $this->equipo->idAmbiente;
             $this->equipo->idSector = $this->equipo->idSector == "" ? null : $this->equipo->idSector;
             $this->equipo->idPiso = $this->equipo->idPiso == "" ? null : $this->equipo->idPiso;
+
+
 
             $this->equipo->save();
 
@@ -193,18 +185,9 @@ class Equipo extends Component
 
         $equipos = EquipoMld::when(!$esAdmin && !$esJefeDepartamento, function($q){
                                 $q->where('idServicio', $this->user->servicioId);
-                            })->when(!$esAdmin && $esJefeDepartamento, function($q){
-                                $q->wherehas('servicio', function($qq){
-                                    $qq->where('departamentoid', $this->user->departamentoId);
-                                });
                             })
                             ->when(!empty($this->search), function($q) {
                                 $q->search($this->search);
-                            })
-                            ->when(!empty($this->filDepartamentoId), function($q){
-                                $q->wherehas('servicio', function($qq){
-                                    $qq->where('departamentoid', $this->filDepartamentoId);
-                                });
                             })
                             ->when(!empty($this->filServicioId), function($q){
                                 $q->where('idServicio', $this->filServicioId);

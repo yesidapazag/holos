@@ -370,7 +370,10 @@
                                     <td>{{ ($index + 1) }}</td>
                                     <td>
                                         <div wire:ignore>
-                                            <select class="form-select form-select-sm select2-procedure" wire:model.blur='itemsProducto.{{$index}}.idProducto' id="selProd{{$index}}">
+                                            <select class="form-select form-select-sm select2-procedure" 
+                                                wire:model.blur='itemsProducto.{{$index}}.idProducto' 
+                                                id="selProd{{$index}}"
+                                            >
                                                 <option></option>
                                             </select>
                                         </div>
@@ -440,11 +443,8 @@
     document.addEventListener('alpine:initializing', () => {
         
         Alpine.data('select2', () => ({
-            
             init(){
-                
             },
-            //isInvalid: @entangle('errors.otm.idEquipo'),
             initializeSelect2(element){
                 const alpineContext = this;
                 $(element).select2({
@@ -516,6 +516,15 @@
                 initSelect2Prod(event[0]);
             }, 10);
        });
+
+       Livewire.on('selectedEquipo', (event) => {
+            setTimeout(() => {
+                let data = event[0];
+                var newOption = new Option(data.codPatrimonial+' | '+data.denominacion, data.id, true, true);
+                $('#sEquipo').append(newOption).trigger('change');
+            }, 10);
+       });
+
     })
 
     
