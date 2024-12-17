@@ -307,7 +307,10 @@ class VariacionRol extends Component
         DB::beginTransaction();
         try{
 
+
             $variacion = RolVariacion::find($id);
+            $variacion->estadoId = $estado;
+
             /* if(auth()->user()->id == $permiso->empleadoId && $estado != 6){
                 $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio permiso']);
             }else{ */
@@ -320,10 +323,26 @@ class VariacionRol extends Component
                 $resp['message'] = 'Actualizado con exito';
                 $resp['type'] = 'success';
             }else if($estado == 3 || $estado == 6){ //si revisa rrhh
+                $actualizaConDiccion = true;
+
                 $variacion->fechaRevisaResponsable = now();
                 $variacion->responsableRevisaId = $this->user->id;
                 $resp['message'] = 'Actualizado con exito';
                 $resp['type'] = 'success';
+
+                if($actualizaConDiccion){
+
+                    //buscando el primer usuario que tenga como rol "Direccion"
+                    $director = User::role('Direccion')->first();
+
+                    //se asigna un estado de aprovado por dirección
+                    $variacion->estadoId = 4;
+                    $variacion->direccionRevisaId = is_null($director) ? null : $director->empleado->id;
+                    $variacion->fechaRevisaDireccion = now();
+                    $turnsMessages = $this->updateTurns($variacion);
+
+                    $resp['message'] = 'Actualizado con exito incluido dirección. '.$turnsMessages;
+                }
             }else if($estado == 4 || $estado == 7){ //si revisa direccion
                 $variacion->direccionRevisaId = $this->user->id;
                 $variacion->fechaRevisaDireccion = now();
@@ -332,36 +351,13 @@ class VariacionRol extends Component
 
                 /* si el estado es 4, osea se aprueba se actualiza automaticamente el rol */
                 if($estado == 4){
-                    $resp['message'] = 'Aprobado con exito, y actualizado en rol de forma automatica';
-                    foreach ($variacion->detalle as $item) {
-                        $dateObject = Carbon::parse($item->fechaVariacion);
-    
-                        $dia = $dateObject->day;
-                        $mes = $dateObject->month;
-                        $anio = $dateObject->year;
-                        $empleadoId = $variacion->empleadoId;
-    
-                        $programacion = RolDetalle::where('dia', $dia)
-                                            ->whereHas('personal', function($q) use ($anio, $mes, $empleadoId){
-                                                $q->where('empleadoId', $empleadoId)
-                                                    ->whereHas('rol', function($qq) use ($anio, $mes){
-                                                        $qq->where(['anio' => $anio, 'mes' => $mes]);
-                                                    });
-                                            })
-                                            ->first();
-                        if(!is_null($programacion)){
-                            $programacion->turno = Turno::find($item->turnoCambioId)->abrev;
-                            $programacion->esActualizado = 1;
-                            $programacion->save();
-                        }else{
-                            $resp['message'] = 'Aprobado con exito, pero no se actualizo el turno en el rol. Actualizar manualmente';
-                        }
-                    }
+                    $messageTurnos = $this->updateTurns($variacion);
+                    $resp['message'] = "Actualizado con exito. ".$messageTurnos;
                 }else{
                     $resp['message'] = 'Rechazado con exito';
                 }
             }
-            $variacion->estadoId = $estado;
+            
             $variacion->save();
             //RolVariacion::where('id', $id)->update(array_merge($datos, ['estadoId' => $estado]));
             /* } */
@@ -372,6 +368,35 @@ class VariacionRol extends Component
             $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
         }
         $this->dispatch('alert', $resp);
+    }
+    function updateTurns($variacion) : string {
+        $message = 'Actualizado en rol de forma automatica';
+        foreach ($variacion->detalle as $item) {
+            $dateObject = Carbon::parse($item->fechaVariacion);
+
+            $dia = $dateObject->day;
+            $mes = $dateObject->month;
+            $anio = $dateObject->year;
+            $empleadoId = $variacion->empleadoId;
+
+            $programacion = RolDetalle::where('dia', $dia)
+                                ->whereHas('personal', function($q) use ($anio, $mes, $empleadoId){
+                                    $q->where('empleadoId', $empleadoId)
+                                        ->whereHas('rol', function($qq) use ($anio, $mes){
+                                            $qq->where(['anio' => $anio, 'mes' => $mes]);
+                                        });
+                                })
+                                ->first();
+            if(!is_null($programacion)){
+                $programacion->turno = Turno::find($item->turnoCambioId)->abrev;
+                $programacion->esActualizado = 1;
+                $programacion->save();
+            }else{
+                $message = 'No se actualizo el turno en el rol. Actualizar manualmente';
+            }
+        }
+
+        return $message;
     }
    
     public function updated($attribute, $value){
