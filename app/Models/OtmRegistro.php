@@ -64,6 +64,15 @@ class OtmRegistro extends Model
     public function registra() : BelongsTo {
         return $this->belongsTo(Empleado::class, 'idRegistra');
     }
+    public function solicita() : BelongsTo {
+        return $this->belongsTo(Empleado::class, 'idSolicita');
+    }
+    public function recepciona() : BelongsTo {
+        return $this->belongsTo(Empleado::class, 'idRecepciona');
+    }
+    public function jefeArea() : BelongsTo {
+        return $this->belongsTo(Empleado::class, 'idJefeArea');
+    }
     public function ticket() : BelongsTo {
         return $this->belongsTo(OtmTicket::class, 'idTicket');
     }

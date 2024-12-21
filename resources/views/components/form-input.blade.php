@@ -5,7 +5,7 @@
 @if (!empty($lcol))
     <div class="form-group {{ !empty($lcol) ? 'row' : '' }}">
 @endif
-    <label class="form-label {{ !empty($lcol) ? 'col-sm-'.$lcol.' col-form-label' : '' }}">{{ $label }}</label>
+    <label class="col-form-label {{ !empty($lcol) ? 'col-sm-'.$lcol.' col-form-label' : '' }}">{{ $label }}</label>
     @if (!empty($lcol))
         <div class="col-sm-{{ $icol }}">
     @endif

@@ -18,6 +18,12 @@
                             <label class="form-label" for="basicInput">Buscar tickets</label>
                             <input type="text" class="form-control form-control-sm" id="basicInput" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
                         </div>
+                        <div class="col-sm-2">
+                            <label class="form-label" for="filDate">Rango de fechas</label>
+                            <div x-data="partAlpine($wire)">
+                                <input type="text" id="filDate" class="form-control form-control-sm" name="daterange">
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
@@ -237,5 +243,82 @@
             });
         }
 
+        document.addEventListener('alpine:initializing', () => {
+        
+            Alpine.data('partAlpine', (wire) => ({
+                isLoading       : false,
+                startDate       : '',
+                endDate         : '',
+                medicId         : '',
+                medicName       : '',
+                consultingRooms : [],
+                init(){
+                    this.initDaterangePicker()
+                },
+                initDaterangePicker(){
+                    const alpineContext = this;
+
+                    let start = moment().subtract(6, 'days');
+                    let end = moment();
+
+                    function cb(start, end) {
+                        alpineContext.startDate = start.format('YYYY-MM-DD')
+                        alpineContext.endDate = end.format('YYYY-MM-DD')
+                        wire.dispatch('update-range', [alpineContext.startDate, alpineContext.endDate]);
+                    }
+                    $("input[name='daterange']").daterangepicker({
+                        startDate: start,
+                        endDate: end,
+                        locale: {
+                            "format": "DD/MM/YYYY",
+                            "separator": " - ",
+                            "applyLabel": "Aplicar",
+                            "cancelLabel": "Cancelar",
+                            "fromLabel": "Desde",
+                            "toLabel": "Hasta",
+                            "customRangeLabel": "Personalizado",
+                            "daysOfWeek": [
+                                "Do",
+                                "Lu",
+                                "Ma",
+                                "Mi",
+                                "Ju",
+                                "Vi",
+                                "Sa"
+                            ],
+                            "monthNames": [
+                                "Enero",
+                                "Febrero",
+                                "Marzo",
+                                "Abril",
+                                "Mayo",
+                                "Junio",
+                                "Julio",
+                                "Agusto",
+                                "Septiembre",
+                                "Octubre",
+                                "Noviembre",
+                                "Diciembre"
+                            ],
+                            "firstDay": 1
+                        },
+                        autoApply: true,
+                        opens: 'right',
+                        ranges: {
+                            'Hoy': [moment(), moment()],
+                            'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                            'Últimos 7 Días': [moment().subtract(6, 'days'), moment()],
+                            'Últimos 30 Días': [moment().subtract(29, 'days'), moment()],
+                            'Este Mes': [moment().startOf('month'), moment().endOf('month')],
+                            'Último Mes': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                            /* 'Este Año': [moment().startOf('year'), moment().endOf('year')], */
+                        },
+                        "alwaysShowCalendars": true
+                    }, cb);
+
+                    cb(start, end);
+                },
+            }))
+        })
     </script>
 @endpush

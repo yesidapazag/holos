@@ -5,6 +5,7 @@ namespace App\Livewire\Tickets;
 use App\Models\Actividad;
 use App\Models\DepartamentoHospital;
 use App\Models\Empleado;
+use App\Models\OtmRegistro;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Http\Request;
@@ -12,15 +13,17 @@ use App\Models\User;
 use App\Models\OtmTicket as Ticket;
 use App\Models\OtmTicket;
 use App\Models\Servicio;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\On;
 
 class Listar extends Component
 {
     use WithPagination;
 
     public $tituloPagina, $tituloModal;
-    public $search;
+    public $search, $from, $to;
     public $crud, $user;
 
     public $servicios;
@@ -38,12 +41,9 @@ class Listar extends Component
         $this->user = Empleado::find(auth()->user()->id);
         $this->serviciosOtm = Servicio::where('realizaOtm', 1)->pluck('id')->toArray();
 
-        /*
-        $where = in_array($this->user->departamentoId, $departamentosOtm) 
-                ? ['departamentoId', $this->user->departamentoId] 
-                : ['id', $this->user->servicioId];
-        $this->servicios = select_values("servicio", "descripcion", $where, ["descripcion", "ASC"]);
-        */
+        $this->from = Carbon::now()->subDays(6)->format('Y-m-d');
+        $this->to = Carbon::now()->format('Y-m-d');
+
         $this->resetData();
     }
 
@@ -155,13 +155,23 @@ class Listar extends Component
                 $datos['idRecepciona'] = $this->user->id;
                 $datos['fechaValida'] = now();
 
-                //verifica si tiene actividad relacionada
-                $actividad = Actividad::where('idTicket', $ticket->id)->first();
-                if(!is_null($actividad)){
-                    $actividad->idRecepciona = $this->user->id;
-                    $actividad->fechaRecepciona = now();
-                    $actividad->save();
+
+                //verifica si tiene una otm relacionada
+                $otm = OtmRegistro::where('idTicket', $ticket->id)->first();
+                if(!is_null($otm)){
+                    $otm->idRecepciona = $this->user->id;
+                    $otm->fechaRecepciona = now();
+                    $otm->save();
+                }else{
+                    //verifica si tiene actividad relacionada
+                    $actividad = Actividad::where('idTicket', $ticket->id)->first();
+                    if(!is_null($actividad)){
+                        $actividad->idRecepciona = $this->user->id;
+                        $actividad->fechaRecepciona = now();
+                        $actividad->save();
+                    }
                 }
+
             }else if($estado == 5){
                 $datos['idEstadoTicket'] = $estado;
                 $datos['fechaValida'] = now();
@@ -182,7 +192,13 @@ class Listar extends Component
             $this->dispatch('alert', ['type' => 'error', 'message' => 'No es posible actualizar']);
         }
     }
-
+    #[On('update-range')]
+    public function updateDateRange($start, $end)
+    {
+        $this->from = $start;
+        $this->to = $end;
+        $this->resetPage();
+    }
     public function render()
     {
         $usr = User::find(auth()->user()->id);
@@ -192,10 +208,10 @@ class Listar extends Component
                                 !$usr->hasRole('Administrador'), function($q){
                                 $q->where('idServicio', $this->user->servicioId);
                             })
+                            ->where(DB::raw('DATE(fechaCreacion)'), '>=', $this->from)
+                            ->where(DB::raw('DATE(fechaCreacion)'), '<=', $this->to)
                             ->orderBy('id', 'desc')
-                            
                             ->paginate(10);
-        //dd($tickets);
 
         return view('livewire.tickets.listar', compact('tickets'));
     }

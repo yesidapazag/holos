@@ -54,6 +54,8 @@
                                     <th>EQUIPO</th>
                                     <th>RESPONSABLE</th>
                                     <th>Estado OTM</th>
+                                    <th>Nro TICKET</th>
+                                    <th>Estado TICKET</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -67,13 +69,36 @@
                                         <td>{{ $item->equipo->denominacion }}</td>
                                         <td>{{ $item->registra->nombreCompleto() }}</td>
                                         <td>
-                                            @if (auth()->user()->empleado->id == $item->idRegistra)
-                                                <button class="btn btn-relief-primary btn-sm" 
-                                                    wire:click="$dispatchTo('otm.form-otm', 'show-modal', { id: {{ $item->id }} })"
-                                                >
-                                                    <x-icon icon="edit"/>
-                                                </button>
+                                            @if ($item->esFinalizado == 1)
+                                                <span class="badge rounded-pill badge-light-primary me-1">Finalizado</span>
+                                            @else
+                                                <span class="badge rounded-pill badge-light-secondary me-1">Pendiente</span>
                                             @endif
+                                        </td>
+                                        <td>{{ $item->ticket->strNumero() }}</td>
+                                        <td>
+                                            @if (!is_null($item->idRecepciona))
+                                                <span class="badge rounded-pill badge-light-primary me-1">Recepcionado</span>
+                                            @else
+                                                <span class="badge rounded-pill badge-light-secondary me-1">Pendiente</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                @if (auth()->user()->empleado->id == $item->idRegistra)
+                                                    <button class="btn btn-relief-primary btn-sm" 
+                                                        wire:click="$dispatchTo('otm.form-otm', 'show-modal', { id: {{ $item->id }} })"
+                                                    >
+                                                        <x-icon icon="edit"/>
+                                                    </button>
+                                                @endif
+                                                <a  href="{{ route('otmactividad.otmpdf', ['idOtm' => $item->id]) }}" 
+                                                    class="btn btn-relief-info btn-sm"
+                                                    target="_blank"
+                                                >
+                                                    <x-icon icon="file-pdf"/>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                     @endforeach
@@ -111,7 +136,7 @@
             },
             initDaterangePicker(){
                 const alpineContext = this;
-                let start = moment();
+                let start = moment().subtract(6, 'days');
                 let end = moment();
                 function cb(start, end) {
                     alpineContext.startDate = start.format('YYYY-MM-DD')

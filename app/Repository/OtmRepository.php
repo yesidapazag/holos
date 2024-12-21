@@ -31,6 +31,7 @@ class OtmRepository{
                                         });
                                 });
                             })
+                            ->with('ticket')
                             ->whereBetween('fecha',[$from, $to])
                             ->orderBy('id', 'desc')
                             ->paginate(10);

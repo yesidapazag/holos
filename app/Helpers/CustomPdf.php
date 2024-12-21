@@ -9,6 +9,7 @@ class CustomPdf extends Fpdf
     protected $cfonts;
     protected $showFooter = 1;
     var $angle=0;
+    var $borders;
     
     function showFooter($action) : void {
         $this->showFooter = $action;
@@ -57,13 +58,17 @@ class CustomPdf extends Fpdf
     function SetFonts($f) : void {
         $this->cfonts = $f;
     }
+    function SetBorders($b)
+    {
+        $this->borders=$b;
+    }
 
-    function Row($data, $border = true): void {
+    function Row($data,$height = 4, $border = 0, $fillColor = 0): void {
         // Calculate the height of the row
         $nb = 0;
         for($i=0;$i<count($data);$i++)
             $nb = max($nb,$this->NbLines($this->widths[$i],$data[$i]));
-        $h = 4*$nb;
+        $h = $height*$nb;
         
         // Issue a page break first if needed
         $this->CheckPageBreak($h);
@@ -80,10 +85,14 @@ class CustomPdf extends Fpdf
             $x = $this->GetX();
             $y = $this->GetY();
             // Draw the border
-            if($border)
+            if(isset($this->borders[$i])){
+                if($this->borders[$i] == 1)
+                    $this->Rect($x,$y,$w,$h);
+            }else{
                 $this->Rect($x,$y,$w,$h);
+            }
             // Print the text
-            $this->MultiCell($w,4, encoding($data[$i]),0,$a);
+            $this->MultiCell($w, $height, encoding($data[$i]),$border,$a, $fillColor);
             // Put the position to the right of the cell
             $this->SetXY($x+$w,$y);
         }

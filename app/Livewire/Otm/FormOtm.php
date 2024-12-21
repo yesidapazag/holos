@@ -17,6 +17,7 @@ use App\Models\OtmTrabajoRealizado;
 use App\Models\Parametros;
 use App\Models\Servicio;
 use App\Service\EmpleadoService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
@@ -130,6 +131,7 @@ class FormOtm extends Component
             $this->otm->numero              = $this->getNext($this->user->servicioId);
             $this->otm->descripcionProblema = $this->ticket->detalleProblema;
             $this->otm->idTicket            = $this->ticket->id;
+            $this->otm->esFinalizado        = true;
             
             $this->otm->costoManoObra   = 0;
             $this->otm->costoMateriales = 0;
@@ -139,6 +141,12 @@ class FormOtm extends Component
         }else{
             $this->modalTitle = "Editar OTM";
             $this->otm = OtmRegistro::with('manoObra')->find($id);
+            
+            $this->otm->fechaInicio = Carbon::createFromFormat('Y-m-d H:i:s', $this->otm->fechaInicio)->format('Y-m-d\TH:i');
+            $this->otm->fechaFin = Carbon::createFromFormat('Y-m-d H:i:s', $this->otm->fechaFin)->format('Y-m-d\TH:i');
+            
+            $this->otm->esFinalizado = $this->otm->esFinalizado == 1 ? true : false;
+
             $this->dispatch('selectedEquipo', $this->otm->equipo);
 
             $this->ticket = $this->otm->ticket;
@@ -160,17 +168,16 @@ class FormOtm extends Component
     function getNext(int $servicioId) : int {
         $otm = OtmRegistro::where('idServAtiende', $servicioId)->orderBy('numero', 'desc')->first();
 
-        if(is_null($otm))
-            return 1;
-
-        return $otm->numero + 1;
+        return is_null($otm) ? 1 : $otm->numero + 1;
     }
 
 
     #[On('show-modal')]
     function showModal(int $id = null, int $tkt = null) : void {
         $this->initData($id, $tkt);
-        $this->datosIniciales();
+        if(empty($id))
+            $this->datosIniciales();
+        
         $this->resetValidation();
         $this->dispatch('openModal', $this->modalId);
     }
@@ -197,15 +204,17 @@ class FormOtm extends Component
             'otm.idEstadoInicial'       => 'required',
             'otm.idEstadoFinal'         => 'required',
             'otm.fechaInicio'           => 'date|required',
-            'otm.fechaFin'              => 'date|required',
+            'otm.fechaFin'              => 'date|required|after:otm.fechaInicio',
             'otm.garantia'              => '',
             'otm.recomendaciones'       => '',
-            'otm.costoManoObra'         => '',
-            'otm.costoMateriales'       => '',
-            'otm.costoOtros'            => '',
-            'otm.costoTotal'            => '',
+            'otm.costoManoObra'         => 'required|numeric|gt:0',
+            'otm.costoMateriales'       => 'required|numeric|gt:0',
+            'otm.costoOtros'            => 'required|numeric',
+            'otm.costoTotal'            => 'required|numeric|gt:0',
             'otm.detalleOtrosCostos'    => '',
             'otm.idTicket'              => '',
+            'otm.esFinalizado'          => '',
+            'otm.observaciones'         => '',
             'itemsManoObra.*.idPersonal'    => 'required',
             'itemsManoObra.*.costoHora'     => 'required|numeric|gt:0',
             'itemsManoObra.*.total'         => 'required|numeric|gt:0',
@@ -304,8 +313,12 @@ class FormOtm extends Component
         
         $this->otm->costoManoObra = $itemsManoObra->sum('total');
         $this->otm->costoMateriales = $itemsProducto->sum('total');
+        $this->otm->costoOtros = is_numeric($this->otm->costoOtros) ? $this->otm->costoOtros : 0;
 
-        $this->otm->costoTotal = round($this->otm->costoManoObra + $this->otm->costoMateriales, 2);
+
+        $this->otm->costoTotal = round($this->otm->costoManoObra + 
+                                        $this->otm->costoMateriales + 
+                                        $this->otm->costoOtros, 2);
     }
     /*********************************** TRABAJO REALIZADO ******************************************** */
     function addItemTrabajo() : void {
@@ -454,10 +467,19 @@ class FormOtm extends Component
                 $this->otm->idRegistra = $this->user->id;
             }
 
-            $this->otm->garantia   = !is_null($this->otm->garantia) ? $this->otm->garantia : '';
-            $this->otm->recomendaciones   = !is_null($this->otm->recomendaciones) ? $this->otm->recomendaciones : '';
-            $this->otm->detalleOtrosCostos   = !is_null($this->otm->detalleOtrosCostos) ? $this->otm->detalleOtrosCostos : '';
-            $this->otm->esFinalizado    = true;
+            $this->otm->garantia            = !is_null($this->otm->garantia) ? $this->otm->garantia : '';
+            $this->otm->recomendaciones     = !is_null($this->otm->recomendaciones) ? $this->otm->recomendaciones : '';
+            $this->otm->detalleOtrosCostos  = !is_null($this->otm->detalleOtrosCostos) ? $this->otm->detalleOtrosCostos : '';
+            $this->otm->esFinalizado        = $this->otm->esFinalizado == true ? 1 : 0;
+            $this->otm->fechaInicio     = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaInicio)->format('Y-m-d H:i:s');
+            $this->otm->fechaFin        = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaFin)->format('Y-m-d H:i:s');
+
+            if($this->otm->esFinalizado == 1){
+                $ticket = $this->otm->ticket;
+                $ticket->idEstadoTicket = 4;
+                $ticket->fechaFinalizado = now();
+                $ticket->save();
+            }
             
             $this->otm->save();
             $this->storeManoObra($this->otm->id);

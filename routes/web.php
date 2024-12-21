@@ -117,6 +117,7 @@ Route::group(['middleware'=> 'auth'],function() {
     Route::prefix('otm-actividad')->group(function () {
         Route::get('actividades', App\Livewire\Actividad\Listado::class)->name('otmactividad.actividades');
         Route::get('otm', OtmListado::class)->name('otmactividad.otm');
+        Route::get('otm-pdf/{idOtm}', [App\Http\Controllers\OtmController::class, 'pdf'])->name('otmactividad.otmpdf');
     });
 
     Route::prefix('almacen')->group(function () {

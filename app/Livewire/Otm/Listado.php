@@ -41,7 +41,7 @@ class Listado extends Component
         $this->pageTitle = "Listado de Otm's";
         $this->search = "";
         $this->filServicioId = "";
-        $this->from = Carbon::now()->format('Y-m-d');
+        $this->from = Carbon::now()->subDays(6)->format('Y-m-d');
         $this->to = Carbon::now()->format('Y-m-d');
 
         $user = $this->userService->getCurrentUser();
@@ -74,6 +74,7 @@ class Listado extends Component
         $tickets = $this->ticketService->getTicketOtmByEmployee($this->empleado->id);
 
         $otms = $this->otmService->getOtmPagination($this->empleado->id, $this->filServicioId, $this->search, $this->from, $this->to);
+        
         return view('livewire.otm.listado', compact('otms','tickets'));
     }
 }

@@ -16,10 +16,14 @@
                 @else
                     <button class="btn btn-relief-primary waves-effect" type="button" wire:click="{{ $guardar }}" wire:loading.attr="disabled">
                         <span wire:loading wire:target="{{ $guardar }}" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <x-icon icon="floppy-disk"/> 
                         <span class="ml-25 align-middle">Guardar</span>
                     </button>
                 @endisset
-                <button type="button" class="btn btn-relief-secondary waves-effect" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-relief-dark waves-effect" data-bs-dismiss="modal">
+                    <x-icon icon="share"/> 
+                    Cerrar
+                </button>
             </div>
         </div>
     </div>
