@@ -474,7 +474,7 @@ class FormOtm extends Component
             $this->otm->fechaInicio     = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaInicio)->format('Y-m-d H:i:s');
             $this->otm->fechaFin        = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaFin)->format('Y-m-d H:i:s');
 
-            if($this->otm->esFinalizado == 1){
+            if($this->otm->esFinalizado == 1 && is_null($this->otm->idRecepciona)){
                 $ticket = $this->otm->ticket;
                 $ticket->idEstadoTicket = 4;
                 $ticket->fechaFinalizado = now();

@@ -39,5 +39,8 @@ class OtmTicket extends Model
     public function otm() : HasOne {
         return $this->hasOne(OtmRegistro::class, 'idTicket');
     }
+    public function actividad() : HasOne {
+        return $this->hasOne(Actividad::class, 'idTicket');
+    }
     
 }

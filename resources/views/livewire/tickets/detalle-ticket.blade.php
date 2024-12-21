@@ -49,6 +49,31 @@
                         </td>
                     </tr>
                 @endif
+                @if (!is_null($ticket->otm))
+                    <tr>
+                        <th>Trabajo Realizado</th>
+                        <td>
+                            @foreach ($ticket->otm->trabajoRealizado as $i => $item)
+                                {{  $i + 1 }}.- {{ $item->descripcion }}<br/>
+                            @endforeach
+                            <a  href="{{ route('otmactividad.otmpdf', ['idOtm' => $ticket->otm->id]) }}" 
+                                class="btn btn-relief-link btn-sm"
+                                target="_blank"
+                            >
+                                <x-icon icon="file-pdf"/>
+                                ver Otm
+                            </a>
+                        </td>
+                    </tr>
+                @endif
+                @if (!is_null($ticket->actividad))
+                    <tr>
+                        <th>Actividad Realizada</th>
+                        <td>
+                            {{ $ticket->actividad->detalleActividad }}<br/>
+                        </td>
+                    </tr>
+                @endif
             </table>
                 
         </div>
