@@ -18,6 +18,9 @@ class Actividad extends Model
     function ticket() : BelongsTo {
         return $this->belongsTo(OtmTicket::class, 'idTicket');
     }
+    function servicio() : BelongsTo {
+        return $this->belongsTo(Servicio::class, 'idServicio');
+    }
     function inicio() : string {
         return date('d/m/Y H:i', strtotime($this->attributes['inicio']));
     }

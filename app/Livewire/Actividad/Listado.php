@@ -5,9 +5,13 @@ namespace App\Livewire\Actividad;
 use App\Models\Actividad as ActividadMdl;
 use App\Models\Empleado;
 use App\Models\OtmTicket;
+use App\Service\EmpleadoService;
+use App\Service\TicketService;
+use App\Service\UserService;
 use Carbon\Carbon;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,17 +20,45 @@ class Listado extends Component
     use WithPagination;
     
     public $pageTitle, $modalTitle;
-    public $crud, $user;
+    public $crud, $empleado;
+    public $search, $filServicioId, $servicios = [], $from, $to, $esAdmin;
+
+    private EmpleadoService $empleadoService;
+    private TicketService $ticketService;
+    private UserService $userService;
     
     public OtmTicket $ticket;
 
     public ActividadMdl $actividad;
 
 
+    function boot(EmpleadoService $empleado, TicketService $ticket, UserService $user) :  void{
+        $this->empleadoService = $empleado;
+        $this->ticketService = $ticket;
+        $this->userService = $user;
+    }
+    
     function mount(HttpRequest $request) : void {
         $this->crud = $request->attributes->get('permisos');
+        
         $this->pageTitle = "Listado de actividades";
-        $this->user = Empleado::find(auth()->user()->id);
+        $this->empleado = $this->empleadoService->findByCurrentUserId();
+
+        $this->search = "";
+        $this->filServicioId = "";
+        $this->from = Carbon::now()->subDays(6)->format('Y-m-d');
+        $this->to = Carbon::now()->format('Y-m-d');
+
+        $user = $this->userService->getCurrentUser();
+
+        $this->esAdmin = $user->hasRole('Administrador');
+
+        if($this->esAdmin){
+            $this->servicios = select_values('servicio', 'descripcion', ['realizaOtm', 1], ['descripcion', 'asc']);
+        }else{
+            $this->filServicioId = $this->empleado->servicioId;
+        }
+
         $this->resetData();
     }
     function resetData() : void {
@@ -90,9 +122,9 @@ class Listado extends Component
                     $message = "Actualizado con exito";
                 }else{
                     $message = "Registrado con exito";
-                    $this->actividad->idRegistra    = $this->user->id;
-                    $this->actividad->idServicio    = $this->user->servicioId;
-                    $this->actividad->idDepartamento = $this->user->departamentoId;
+                    $this->actividad->idRegistra    = $this->empleado->id;
+                    $this->actividad->idServicio    = $this->empleado->servicioId;
+                    $this->actividad->idDepartamento = $this->empleado->departamentoId;
         
                     if(!is_null($this->actividad->idTicket)){
                         $this->ticket->idEstadoTicket = 4; //finalizado
@@ -154,17 +186,52 @@ class Listado extends Component
 
         $this->dispatch('alert', $resp);
     }
-    
+
+    #[On('update-range')]
+    public function updateDateRange($start, $end)
+    {
+        $this->from = $start;
+        $this->to = $end;
+        $this->resetPage();
+    }
+    public function updated($attribute, $value){
+        if(in_array($attribute, ['search','filServicioId'])){
+            $this->resetPage();
+        }
+    }
     public function render()
     {
-        $actividades = ActividadMdl::with('ticket')
-                                    ->where('idRegistra', $this->user->id)
+        $user = $this->userService->getCurrentUser();
+
+        $esAdmin = $user->hasRole('Administrador');
+        $esJefeServicio = $user->hasRole('Jefe Servicio');
+
+        $actividades = ActividadMdl::with('ticket','servicio')
+                                    ->when(!$esJefeServicio && !$esAdmin, function($q){
+                                        $q->where('idRegistra', $this->empleado->id);
+                                    })
+                                    ->when(!empty($this->search), function($q){
+                                        $q->where(function($qq){
+                                            $qq->whereHas('servicio', function($s){
+                                                $s->where('descripcion','like','%'.$this->search.'%');
+                                            })
+                                            ->orWhereHas('personal', function($p){
+                                                $p->search($this->search);
+                                            });
+
+                                        });
+                                    })
+                                    ->when(!empty($this->filServicioId), function($q){
+                                        $q->where('idServicio', $this->filServicioId);
+                                    })
+                                    ->where(DB::raw('DATE(inicio)'), '>=', $this->from)
+                                    ->where(DB::raw('DATE(inicio)'), '<=', $this->to)
                                     ->orderBy('id','desc')
                                     ->paginate(10);
         
 
         //selecciona los tickets que sean del usuario actual, que esten en estado seleccionado y tipo ACT        
-        $tickets = OtmTicket::where(['idPersonalAtiende' => $this->user->id,
+        $tickets = OtmTicket::where(['idPersonalAtiende' => $this->empleado->id,
                                             'idEstadoTicket' => 3,
                                             'tipoAtencion' => 'ACT'])->get();
 

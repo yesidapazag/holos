@@ -14,6 +14,9 @@ class UserService{
     {
         $this->userRepository = $repository;
     }
+    function findById(int $id) : User {
+        return $this->userRepository->findById($id);
+    }
     function getCurrentUser() : User {
         $userId = Auth()->user()->id;
         return $this->userRepository->findById($userId);
