@@ -15,7 +15,7 @@ class OtmController extends Controller
 {
     function pdf($idOtm) : void {
 
-        $otm = OtmRegistro::with('servicioAtiende', 'servicioSolicita', 'equipo','registra','solicita.cargo',
+        $otm = OtmRegistro::with('servicioAtiende', 'servicioSolicita', 'equipo','registra','solicita.cargo', 'servicioSolicita',
                                 'recepciona.cargo', 'trabajoRealizado','manoObra.empleado','productos.producto.tipo','productos.producto.unidadMedida')
                             ->find($idOtm);
         
@@ -49,7 +49,7 @@ class OtmController extends Controller
         $pdf->Cell(0, $h, $parametros[0]['valor'], 0, 1, 'C');
 
         $pdf->SetFont('Arial', '', $s3);
-        $pdf->Cell(190,4, encoding(preg_replace('/^\d+\s*/', '', $otm->servicioAtiende->descripcion)),0,1,'C');
+        $pdf->Cell(190,4, encoding(delEspacioNumeroInicial($otm->servicioAtiende->descripcion)),0,1,'C');
 
         $pdf->SetFont('Arial', 'B', $s1);
 
@@ -82,7 +82,7 @@ class OtmController extends Controller
         //
         $pdf->Ln();
         $pdf->SetFont('Arial', '', $s3);
-        $pdf->Cell(90,$h,encoding($otm->solicita->nombreCompleto()),1,0,'C');
+        $pdf->Cell(90,$h,encoding(delEspacioNumeroInicial($otm->servicioSolicita->descripcion)),1,0,'C');
         $pdf->Cell(100,$h,encoding(substr($otm->ubicFisica, 0, 70)),1,0,'C');
         //
         //

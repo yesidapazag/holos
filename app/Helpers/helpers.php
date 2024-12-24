@@ -146,4 +146,10 @@ if(!function_exists('price')){
         return number_format($price, $decimals);
     }
 }
+if(!function_exists('delEspacioNumeroInicial')){
+    function delEspacioNumeroInicial(string $text) : string {
+        return preg_replace('/^\d+\s*/', '', $text);
+    }
+}
+
     

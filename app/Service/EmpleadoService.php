@@ -14,7 +14,7 @@ class EmpleadoService{
         $this->empleadoRepository = $repository;
     }
 
-    function buscarEmpleado(string $buscar) : Collection {
+    function buscarEmpleado(string $buscar) {
         $empleados = $this->empleadoRepository->buscarEmpleado($buscar);
         $empleados = $empleados->map(function($item){
                                 $resp['id']             = $item->id;
