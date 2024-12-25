@@ -40,6 +40,7 @@
             </a>
         </li>
     </ul>
+    
     <div class="tab-content pt-1">
         <div class="tab-pane active" id="general" role="tabpanel" aria-labelledby="tab-general" wire:ignore.self>
             <div class="row">
