@@ -282,8 +282,8 @@
                                             wire:change='updateRowMo({{ $index }})'
                                             @disabled(empty($itemsManoObra[$index]['idPersonal']))
                                         >
-                                            <option selected value="0">0</option>
-                                            <option selected value="5">5</option>
+                                            <option value="0">0</option>
+                                            <option value="5">5</option>
                                             <option value="10">10</option>
                                             <option value="15">15</option>
                                             <option value="20">20</option>
@@ -542,7 +542,7 @@
                                 '<b>Modelo</b>:  ' + data.modelo + '</br>'+
                                 '<b>Serie</b>:  ' + data.serie + '</br>'+
                                 '<b>Codigo patrimonial</b>:  ' + data.codPatrimonial + '</br>'+
-                                '<b>Ambiente</b>:  ' + data.ambiente + '</br>'+
+                                '<b>Ubicación</b>:  ' + data.ubicacion + '</br>'+
                                 '<b>Tipo Equipo</b>:  ' + data.tipoEquipo + '</br>'+
                                 '</span>'
                             );
@@ -550,13 +550,14 @@
                     }
                 }).on("select2:select", function (e) {
                     const data = e.params.data
-                    @this.selectedEquipo(data.id, data.ambiente);
+                    @this.selectedEquipo(data.id, data.ubicacion);
                 })
             },
         }));
     })
     document.addEventListener('livewire:init', () => {
         Livewire.on('initSelect2itemsManoObra', (event) => {
+            console.log(event);
             setTimeout(() => {
                 for (let i = 0; i < event[0]; i++) {
                     initSelect2(i);

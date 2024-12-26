@@ -41,10 +41,14 @@ class EmpleadoService{
         return $empleados;
     }
     function getCurrentEmployee(){
-        $this->findByCurrentUserId();
+        return $this->findByCurrentUserId();
     }
     function findByCurrentUserId(){
         $userId = auth()->user()->id;
         return $this->empleadoRepository->findByUserId($userId);
+    }
+    function findByIdWith(int $id, array $with = []) {
+        $employee = $this->empleadoRepository->findByIdWith(id: $id, with: $with);
+        return $employee;
     }
 }

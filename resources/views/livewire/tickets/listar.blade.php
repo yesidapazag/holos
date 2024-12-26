@@ -100,7 +100,7 @@
                                                             </button>
                                                         
                                                         
-                                                        @elseif ($item->idEstadoTicket == 4)
+                                                        @elseif ($item->idEstadoTicket == 4 && $item->idSolicita == $user->id)
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-success waves-effect" 
                                                                     title="Recepcionar"

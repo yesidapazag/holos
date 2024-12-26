@@ -35,4 +35,9 @@ class EmpleadoRepository{
     function findByUserId(int $userId) : Empleado | null {
         return $this->model->where('userId', $userId)->first();
     }
+    function findByIdWith(int $id, array $with) : Empleado | null {
+        return $this->model->when(!empty($with), function($q) use ($with){
+            $q->with($with);
+        })->find($id);
+    }
 }

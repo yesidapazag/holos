@@ -7,13 +7,19 @@
                 </button>
                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton" style="">
                     @foreach ($tickets as $item)
-                        <a class="dropdown-item" type="button"
+                        {{-- <a class="dropdown-item" type="button"
                             href="#"
                             wire:click="$dispatchTo('otm.form-otm', 'show-modal', { tkt: {{ $item->id }} })"
                         >
                             {{ $item->strNumero() }}
                             {{ $item->equipo }}
-                        </a>    
+                        </a> --}}
+                        <a class="dropdown-item" type="button"
+                            href="{{ route('otmactividad.registro', ['idOtm' => '','tkt' => $item->id ]) }}"
+                        >
+                            {{ $item->strNumero() }}
+                            {{ $item->equipo }}
+                        </a>
                     @endforeach
                 </div>
             </div>

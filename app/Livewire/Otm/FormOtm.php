@@ -177,8 +177,8 @@ class FormOtm extends Component
     #[On('show-modal')]
     function showModal(int $id = null, int $tkt = null) : void {
         $this->initData($id, $tkt);
-        if(empty($id))
-            $this->datosIniciales();
+        /* if(empty($id))
+            $this->datosIniciales(); */
         
         $this->resetValidation();
         $this->dispatch('openModal', $this->modalId);
@@ -275,12 +275,15 @@ class FormOtm extends Component
             'idOtm'         => null,
             'idPersonal'    => null,
             'horas'         => 0,
-            'minutos'       => 5,
+            'minutos'       => 30,
             'costoHora'     => 0,
             'total'         => 0
         ];
         array_push($this->itemsManoObra, $item);
-        $this->dispatch('initSelect2itemsManoObra', count($this->itemsManoObra));
+        $this->dispatch('initSelect2itemsManoObra', count($this->itemsManoObra), 2);
+        /* if(count($this->itemsManoObra) == 1){
+            $this->selectedEmpleado(idPersonal: $this->user->id, index: 0);
+        } */
     }
     function deleteItemManoObra($index) : void {
         unset($this->itemsManoObra[$index]);
@@ -456,6 +459,7 @@ class FormOtm extends Component
         }
     }
     function store() : void {
+        //dd($this->otm, $this->itemsManoObra, $this->itemsTrabajo, $this->itemsProducto);
         
         $this->validate();
 
@@ -472,9 +476,10 @@ class FormOtm extends Component
             $this->otm->garantia            = !is_null($this->otm->garantia) ? $this->otm->garantia : '';
             $this->otm->recomendaciones     = !is_null($this->otm->recomendaciones) ? $this->otm->recomendaciones : '';
             $this->otm->detalleOtrosCostos  = !is_null($this->otm->detalleOtrosCostos) ? $this->otm->detalleOtrosCostos : '';
+            $this->otm->observaciones       = !is_null($this->otm->observaciones) ? $this->otm->observaciones : '';
             $this->otm->esFinalizado        = $this->otm->esFinalizado == true ? 1 : 0;
-            $this->otm->fechaInicio     = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaInicio)->format('Y-m-d H:i:s');
-            $this->otm->fechaFin        = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaFin)->format('Y-m-d H:i:s');
+            $this->otm->fechaInicio         = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaInicio)->format('Y-m-d H:i:s');
+            $this->otm->fechaFin            = Carbon::createFromFormat('Y-m-d\TH:i', $this->otm->fechaFin)->format('Y-m-d H:i:s');
 
             if($this->otm->esFinalizado == 1 && is_null($this->otm->idRecepciona)){
                 $ticket = $this->otm->ticket;

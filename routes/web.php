@@ -111,13 +111,14 @@ Route::group(['middleware'=> 'auth'],function() {
     });
 
     Route::prefix('equipo')->group(function () {
-        Route::get('buscar', [App\Http\Controllers\EquipoController::class, 'buscarEquipo'])->name('equipo.buscar');
+        Route::get('buscar', [App\Http\Controllers\EquipoController::class, 'buscarEquipoServicio'])->name('equipo.buscar');
     });
 
     Route::prefix('otm-actividad')->group(function () {
         Route::get('actividades', App\Livewire\Actividad\Listado::class)->name('otmactividad.actividades');
         Route::get('otm', OtmListado::class)->name('otmactividad.otm');
         Route::get('otm-pdf/{idOtm}', [App\Http\Controllers\OtmController::class, 'pdf'])->name('otmactividad.otmpdf');
+        Route::get('otm-registro/{idOtm?}', App\Livewire\Otm\Registro::class)->name('otmactividad.registro');
     });
 
     Route::prefix('almacen')->group(function () {
