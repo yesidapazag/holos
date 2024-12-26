@@ -40,6 +40,9 @@ class EmpleadoService{
                         })->toArray();
         return $empleados;
     }
+    function getCurrentEmployee(){
+        $this->findByCurrentUserId();
+    }
     function findByCurrentUserId(){
         $userId = auth()->user()->id;
         return $this->empleadoRepository->findByUserId($userId);

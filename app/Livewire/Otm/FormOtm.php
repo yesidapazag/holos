@@ -44,6 +44,8 @@ class FormOtm extends Component
 
     private EmpleadoService $empleadoService;
 
+    public $usaIdProducto = false;
+
     function boot(EmpleadoService $empleado) : void {
         $this->empleadoService = $empleado;
 

@@ -31,9 +31,10 @@
                                 <tr>
                                     <th>Servicio</th>
                                     <th>Equipo</th>
-                                    <th>Marca</th>
+                                    {{-- <th>Marca</th>
                                     <th>Modelo</th>
-                                    <th>Serie</th>
+                                    <th>Serie</th> --}}
+                                    <th>Ubicación</th>
                                     <th>Codigo Patrimonial</th>
                                     <th></th>
                                 </tr>
@@ -44,9 +45,10 @@
                                         <tr>
                                             <td>{{ $item->servicio?->descripcion }}</td>
                                             <td>{{ $item->denominacion }}</td>
-                                            <td>{{ $item->marca }}</td>
+                                            {{-- <td>{{ $item->marca }}</td>
                                             <td>{{ $item->modelo }}</td>
-                                            <td>{{ $item->serie }}</td>
+                                            <td>{{ $item->serie }}</td> --}}
+                                            <td>{{ $item->ubicFisica }}</td>
                                             <td>{{ $item->codPatrimonial }}</td>
                                             <td>
                                                 <div class="btn-group">
@@ -101,6 +103,15 @@
         <x-form-select label="Ambiente" :datas="$ambientes" model="equipo.idAmbiente" wire:model="equipo.idAmbiente" />
         <x-form-select label="Sector" :datas="$sectores" model="equipo.idSector" wire:model="equipo.idSector" />
         <x-form-select label="Piso" :datas="$pisos" model="equipo.idPiso" wire:model="equipo.idPiso" />
+
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" wire:model.live="equipo.esActivo">
+            <label class="form-check-label" for="inlineCheckbox1">Equipo Activo</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="inlineCheckbox2" wire:model.live="equipo.esProyecto">
+            <label class="form-check-label" for="inlineCheckbox2">Equipo de Proyecto</label>
+        </div>
     </x-modal>
 </x-content-body>
 

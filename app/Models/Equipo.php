@@ -20,6 +20,7 @@ class Equipo extends Model
                 ->orWhere('marca','like','%'.$value.'%')
                 ->orWhere('modelo','like','%'.$value.'%')
                 ->orWhere('serie','like','%'.$value.'%')
+                ->orWhere('ubicFisica','like','%'.$value.'%')
                 ->orWhere('codPatrimonial','like','%'.$value.'%');
         });
     }

@@ -2,18 +2,13 @@
 
 namespace App\Livewire\Almacen;
 
-use App\Models\DepartamentoHospital;
-use App\Models\Empleado;
 use App\Models\Equipo as EquipoMld;
-use App\Models\Servicio;
 use App\Models\User;
+use App\Service\UserService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
-
-use function Laravel\Prompts\select;
 
 class Equipo extends Component
 {
@@ -24,16 +19,24 @@ class Equipo extends Component
     public $search, $filServicioId;
     public $tiposEquipo, $ambientes, $sectores, $pisos, $servicios;
     public $crud;
-    public $user, $esAdmin = false;
+    public $employee, $esAdmin = false;
     public EquipoMld $equipo;
+
+    private UserService $userService;
+
+    function boot(UserService $user) : void {
+        $this->userService = $user;
+    }
 
     function mount(Request $request) : void {
         $this->crud = $request->attributes->get('permisos');
-        $this->user = Empleado::find(Auth()->user()->id);
+        
         $this->pageTitle = "Listado de Equipos";
 
-        $user = User::find(Auth()->user()->id);
+        $user = $this->userService->getCurrentUser();
         $this->esAdmin = $esAdmin = $user->hasRole('Administrador');
+
+        $this->employee = $user->empleado;
 
         $this->tiposEquipo = select_values('tipo_equipos', 'descripcion', [], ['descripcion', 'asc']);
         $this->ambientes = select_values('ambientes', 'descripcion', [], ['descripcion', 'asc']);
@@ -47,27 +50,14 @@ class Equipo extends Component
             $this->servicios = select_values('servicio', 'descripcion', ['realizaOtm', 1], ['descripcion', 'asc']);
         }
     }
-    function initServicioForm($esAdmin, $esJefeDepartamento) : array {
-        $servicios = [];
-        if($esAdmin){
-            $departamentosOtmIds = DepartamentoHospital::pluck('id')->toArray();
-            $servs = Servicio::whereIn('departamentoId', $departamentosOtmIds)->orderBy('descripcion')->get();
-            foreach ($servs as $item) {
-                $servicios[$item->id] = $item->descripcion;
-            }
-        }else if($esJefeDepartamento){
-            $servicios = select_values('servicio', 'descripcion', ['departamentoId', $this->user->departamentoId], ['descripcion', 'asc']);
-        }else{
-            $servicios = select_values('servicio', 'descripcion', ['id', $this->user->servicioId], ['descripcion', 'asc']);
-        }
-
-        return $servicios;
-    }
-
+    
     function resetData() : void {
         $this->equipo = new EquipoMld();
         if(!$this->esAdmin)
-            $this->equipo->idServicio = $this->user->servicioId;
+            $this->equipo->idServicio = $this->employee->servicioId;
+
+        $this->equipo->esActivo = true;
+        $this->equipo->esProyecto = true;
     }
     function initData($id) : void {
         if (empty($id)) {
@@ -78,6 +68,11 @@ class Equipo extends Component
             $this->equipo = EquipoMld::find($id);
         }
         
+    }
+
+    function updated($attribute, $value) : void {
+        if(in_array($attribute, ['search', 'filServicioId']))
+            $this->resetPage();
     }
 
     function showModal($id = "") : void {
@@ -94,12 +89,14 @@ class Equipo extends Component
             'equipo.marca'          => 'required',
             'equipo.modelo'         => 'required',
             'equipo.serie'          => 'required',
-            'equipo.codPatrimonial' => 'required',
+            'equipo.codPatrimonial' => 'required|unique:equipo,codPatrimonial,'.$this->equipo->id,
             'equipo.idServicio'     => 'required',
-            'equipo.idTipoEquipo'   => 'required',
+            'equipo.idTipoEquipo'   => '',
             'equipo.idAmbiente'     => '',
             'equipo.idSector'       => '',
             'equipo.idPiso'         => '',
+            'equipo.esActivo'       => '',
+            'equipo.esProyecto'     => '',
         ];
 
         return $rules;
@@ -126,14 +123,15 @@ class Equipo extends Component
             }else{
                 $message = "Registrado con exito";
                 if(empty($this->equipo->idServicio))
-                    $this->equipo->idServicio = $this->user->servicioId;
+                    $this->equipo->idServicio = $this->employee->servicioId;
                 
             }
-            $this->equipo->idAmbiente = $this->equipo->idAmbiente == "" ? null : $this->equipo->idAmbiente;
-            $this->equipo->idSector = $this->equipo->idSector == "" ? null : $this->equipo->idSector;
-            $this->equipo->idPiso = $this->equipo->idPiso == "" ? null : $this->equipo->idPiso;
-
-
+            $this->equipo->idAmbiente   = $this->equipo->idAmbiente == "" ? null : $this->equipo->idAmbiente;
+            $this->equipo->idSector     = $this->equipo->idSector == "" ? null : $this->equipo->idSector;
+            $this->equipo->idPiso       = $this->equipo->idPiso == "" ? null : $this->equipo->idPiso;
+            $this->equipo->idTipoEquipo = $this->equipo->idTipoEquipo == "" ? null : $this->equipo->idTipoEquipo;
+            $this->equipo->esActivo     = $this->equipo->esActivo ? 1 : 0;
+            $this->equipo->esProyecto   = $this->equipo->esProyecto ? 1 : 0;
 
             $this->equipo->save();
 
@@ -184,7 +182,7 @@ class Equipo extends Component
         $esJefeDepartamento = $user->hasRole('Jefe departamento');
 
         $equipos = EquipoMld::when(!$esAdmin && !$esJefeDepartamento, function($q){
-                                $q->where('idServicio', $this->user->servicioId);
+                                $q->where('idServicio', $this->employee->servicioId);
                             })
                             ->when(!empty($this->search), function($q) {
                                 $q->search($this->search);
