@@ -330,7 +330,8 @@ class VariacionRol extends Component
                 $resp['message'] = 'Actualizado con exito';
                 $resp['type'] = 'success';
 
-                if($actualizaConDiccion){
+                //si actualiza como rrhh y esta activa la opcion de aprobar automatico como direccion
+                if($actualizaConDiccion && $estado == 3){
 
                     //buscando el primer usuario que tenga como rol "Direccion"
                     $director = User::role('Direccion')->first();
