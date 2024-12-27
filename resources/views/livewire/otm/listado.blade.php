@@ -50,6 +50,20 @@
                     </div>
                 </div>
                 <div class="card-body">
+                    @if (session()->has('message'))
+                        <script>
+                            // Mostrar un alert usando JavaScript
+                            /* {{ session('status') }} */
+                            setTimeout(() => {
+                                Swal.fire({
+                                    title: 'Registrado con exito',
+                                    text: "{{ session('message') }}",
+                                    icon: 'success'
+                                });
+                            }, 10);
+                            
+                        </script>
+                    @endif
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered">
                             <thead>
@@ -92,11 +106,15 @@
                                         <td>
                                             <div class="btn-group">
                                                 @if (auth()->user()->empleado->id == $item->idRegistra)
-                                                    <button class="btn btn-relief-primary btn-sm" 
+                                                    {{-- <button class="btn btn-relief-primary btn-sm" 
                                                         wire:click="$dispatchTo('otm.form-otm', 'show-modal', { id: {{ $item->id }} })"
+                                                    > --}}
+                                                    <a class="btn btn-relief-primary btn-sm"
+                                                        href="{{ route('otmactividad.registro', ['idOtm' => $item->id ]) }}"
                                                     >
                                                         <x-icon icon="edit"/>
-                                                    </button>
+                                                    </a>
+                                                    {{-- </button> --}}
                                                 @endif
                                                 <a  href="{{ route('otmactividad.otmpdf', ['idOtm' => $item->id]) }}" 
                                                     class="btn btn-relief-info btn-sm"

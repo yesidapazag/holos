@@ -140,7 +140,7 @@
                                                 </div>
                                                 <div class="col-sm-6">
                                                     <label class="col-form-label" for="fFechaRecepcion">Fecha Recepción</label>
-                                                    <input type='datetime-local' class="form-control form-control-sm" id="fFechaRecepcion" disabled>
+                                                    <input type='datetime-local' value="{{ $otm->fechaRecepciona }}" class="form-control form-control-sm" id="fFechaRecepcion" disabled>
                                                 </div>
                                             </div>
                                             <div class="row mb-1">
@@ -493,6 +493,14 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-sm-12 text-end">
+                            <button class="btn btn-relief-primary" wire:click='store'>
+                                <x-icon icon='save'/>
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -543,15 +551,14 @@
                         if (!data.id) { return data.text; }
 
                         var $state = $(
-                                '<span>'+
-                                data.denominacion + '</br>'+
-                                '<b>Marca</b>:  ' + data.marca + '</br>'+
-                                '<b>Modelo</b>:  ' + data.modelo + '</br>'+
-                                '<b>Serie</b>:  ' + data.serie + '</br>'+
-                                '<b>Codigo patrimonial</b>:  ' + data.codPatrimonial + '</br>'+
-                                '<b>Ubicación</b>:  ' + data.ubicacion + '</br>'+
-                                '<b>Tipo Equipo</b>:  ' + data.tipoEquipo + '</br>'+
-                                '</span>'
+                                `<span>${data.denominacion}</br>`+
+                                `<b>Marca</b>: ${data.marca}</br>`+
+                                `<b>Modelo</b>: ${data.modelo}</br>`+
+                                `<b>Serie</b>: ${data.serie}</br>`+
+                                `<b>Codigo patrimonial</b>: ${data.codPatrimonial}</br>`+
+                                `<b>Ubicación</b>: ${data.ubicacion}</br>`+
+                                /* '<b>Tipo Equipo</b>:  ' + data.tipoEquipo + '</br>'+ */
+                                `</span>`
                             );
                         return $state;
                     }
@@ -641,8 +648,7 @@
                     if (!data.id) { return data.text; }
 
                     var $state = $(
-                            '<span><b>'+
-                            data.text + '</b></br>'+
+                            `<span><b> ${data.text} </b></br>` +
                             '<b>Marca</b>: ' + data.marca + '</br>'+
                             '<b>Und Med</b>:  ' + data.unidadMedida + '</br>'+
                             '<b>Tipo</b>:  ' + data.tipo + '</br>'+

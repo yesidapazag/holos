@@ -403,6 +403,7 @@ class Registro extends Component
     function store() : void {
         //dd($this->otm, $this->itemsManoObra, $this->itemsTrabajo, $this->itemsProducto);
         
+        
         $this->validate();
 
         DB::beginTransaction();
@@ -412,7 +413,7 @@ class Registro extends Component
                 $message = "Actualizado con exito";
             }else{
                 $message = "Registrado con exito";
-                $this->otm->idRegistra = $this->user->id;
+                $this->otm->idRegistra = $this->empleado->id;
             }
 
             $this->otm->garantia            = !is_null($this->otm->garantia) ? $this->otm->garantia : '';
@@ -440,17 +441,19 @@ class Registro extends Component
             $resp["message"] = $message;
 
             DB::commit();
-            
-            $this->hideModal();
-            $this->dispatch('update-list')->to('otm.listado');
+
         } catch (\Exception $e) {
             DB::rollback();
             $resp["type"] = 'error';
             $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
         }
-        
-        $this->dispatch('alert', $resp);
-        
+
+        if($resp['type'] == 'success'){
+            session()->flash('message', $resp['message']);
+            $this->redirectRoute('otmactividad.otm');
+        }else{
+            $this->dispatch('alert', $resp);
+        }
     } 
     public function render()
     {

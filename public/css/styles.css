@@ -76,3 +76,9 @@
 .table-leyenda .red{
     background-color: #00B0F0;
 }
+.main-menu.menu-dark .navigation > li ul .active {
+    box-shadow: inherit !important;
+}
+.main-menu.menu-dark .navigation > li.active > a {
+    box-shadow: inherit !important;
+}
