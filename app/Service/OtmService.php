@@ -2,9 +2,11 @@
 
 namespace App\Service;
 
+use App\Models\OtmRegistro;
 use App\Models\User;
 use App\Repository\OtmRepository;
 use App\Repository\UserRepository;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -28,5 +30,37 @@ class OtmService{
         $esJefeServicio = $user->hasRole('Jefe Servicio');
         
         return $this->otmRepository->getOtmPagination($esJefeServicio, $esAdmin, $employeeId, $filServicioId, $search, $from, $to);
+    }
+    function getOtmForRegistro($id) : OtmRegistro {
+        $otm = $this->otmRepository->findById($id);
+        $otm->fechaInicio = Carbon::createFromFormat('Y-m-d H:i:s', $otm->fechaInicio)->format('Y-m-d\TH:i');
+        $otm->fechaFin = Carbon::createFromFormat('Y-m-d H:i:s', $otm->fechaFin)->format('Y-m-d\TH:i');
+        $otm->esFinalizado = $otm->esFinalizado == 1 ? true : false;
+
+        return $otm;
+    }
+    function getNext(int $servicioId) : int {
+        $otm = OtmRegistro::where('idServAtiende', $servicioId)->orderBy('numero', 'desc')->first();
+
+        return is_null($otm) ? 1 : $otm->numero + 1;
+    }
+    function getEmptyOtmFromTicket($ticket, $servicio) : OtmRegistro {
+        $otm = $this->otmRepository->createModelInstance();
+        
+        $otm->fecha                 = date('Y-m-d');
+        $otm->idSolicita            = $ticket->idSolicita;
+        $otm->idServSolicita        = $ticket->idServicio;
+        $otm->fechaSolicita         = date('Y-m-d H:i', strtotime($ticket->fechaCreacion));
+        $otm->idServAtiende         = $servicio;
+        $otm->numero                = $this->getNext($servicio);
+        $otm->descripcionProblema   = $ticket->detalleProblema;
+        $otm->idTicket              = $ticket->id;
+        $otm->esFinalizado          = true;
+        $otm->costoManoObra         = 0;
+        $otm->costoMateriales       = 0;
+        $otm->costoOtros            = 0;
+        $otm->costoTotal            = 0;
+
+        return $otm;
     }
 }

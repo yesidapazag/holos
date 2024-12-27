@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Models\OtmRegistro;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class OtmRepository{
@@ -35,5 +36,12 @@ class OtmRepository{
                             ->whereBetween('fecha',[$from, $to])
                             ->orderBy('id', 'desc')
                             ->paginate(10);
+    }
+
+    function findById($id) : OtmRegistro | null {
+        return $this->model->with('manoObra','trabajoRealizado','productos')->find($id);
+    }
+    function createModelInstance() : OtmRegistro{
+        return new OtmRegistro();
     }
 }

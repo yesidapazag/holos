@@ -9,6 +9,7 @@ use App\Models\OtmTicket;
 use App\Models\OtmTrabajoRealizado;
 use App\Models\Parametros;
 use App\Service\EmpleadoService;
+use App\Service\OtmService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -23,9 +24,11 @@ class Registro extends Component
         $tiposModalidadAtencion, $unidadMedida, $empleados;
 
     private EmpleadoService $empleadoService;
+    private OtmService $otmService;
 
-    public function boot(EmpleadoService $empleadoService) : void {
+    public function boot(EmpleadoService $empleadoService, OtmService $otmService) : void {
         $this->empleadoService = $empleadoService;
+        $this->otmService = $otmService;
 
         $this->withValidator(function ($validator) {
             $validator->after(function ($validator) {
@@ -86,30 +89,11 @@ class Registro extends Component
                 $this->ticket = OtmTicket::find($tkt);
             }
             
-            $this->otm->fecha               = date('Y-m-d');
-            $this->otm->idSolicita          = $this->ticket->idSolicita;
-            $this->otm->idServSolicita      = $this->ticket->idServicio;
-            $this->otm->fechaSolicita       = date('Y-m-d H:i', strtotime($this->ticket->fechaCreacion));
-            
-            $this->otm->idServAtiende       = $this->empleado->servicioId;
-            $this->otm->numero              = $this->getNext($this->empleado->servicioId);
-            $this->otm->descripcionProblema = $this->ticket->detalleProblema;
-            $this->otm->idTicket            = $this->ticket->id;
-            $this->otm->esFinalizado        = true;
-            
-            $this->otm->costoManoObra   = 0;
-            $this->otm->costoMateriales = 0;
-            $this->otm->costoOtros      = 0;
-            $this->otm->costoTotal      = 0;
+            $this->otm = $this->otmService->getEmptyOtmFromTicket($this->ticket, $this->empleado->servicioId);
 
         }else{
             $this->title = "Editar OTM";
-            $this->otm = OtmRegistro::with('manoObra')->find($id);
-            
-            $this->otm->fechaInicio = Carbon::createFromFormat('Y-m-d H:i:s', $this->otm->fechaInicio)->format('Y-m-d\TH:i');
-            $this->otm->fechaFin = Carbon::createFromFormat('Y-m-d H:i:s', $this->otm->fechaFin)->format('Y-m-d\TH:i');
-            
-            $this->otm->esFinalizado = $this->otm->esFinalizado == 1 ? true : false;
+            $this->otm = $this->otmService->getOtmForRegistro($id);
 
             $this->dispatch('selectedEquipo', $this->otm->equipo);
 
