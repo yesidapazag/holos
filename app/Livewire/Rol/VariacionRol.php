@@ -24,14 +24,16 @@ class VariacionRol extends Component
 
     public $variacion, $detalle;
 
-    public $anios, $meses, $turnos, $tipos;
+    public $anios, $meses, $turnos, $tipos, $minDate, $maxDate;
 
     public $search, $filMes, $filAnio;
 
     //detalle
     public $detaId, $detaFecha, $turnoActualId, $turnoCambioId;
-    /* public $turnosProgramados; */
+    public $turnosProgramados;
     public $modalDetalleId, $detalleVariacion;
+
+    public $turnosMT = 0;
 
     public function mount(Request $request)
     {
@@ -58,12 +60,21 @@ class VariacionRol extends Component
         $this->variacion->mes = intval(date('m'));
 
         $this->detalle = [];
-        /* $this->turnosProgramados = collect(); */
+        $this->turnosProgramados = collect();
+        $this->reseteDetalleItem();
+        $this->changeYearMonth();
+    }
+    function changeYearMonth() {
+        $this->turnosProgramados = $this->turnosProgramados();
+        $this->turnosMT = $this->turnosProgramados->where('turno', 'MT')->count();
+        $this->detalle = [];
+
+        $this->minDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->startOfMonth()->toDateString();
+        $this->maxDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->endOfMonth()->toDateString();
+
+        $this->detaFecha = '';
         $this->reseteDetalleItem();
     }
-    /* function changeFecha() {
-        $this->turnosProgramados();
-    } */
     function changeDate(){
         $dateObject = Carbon::parse($this->detaFecha);
 
@@ -95,9 +106,10 @@ class VariacionRol extends Component
             $this->dispatch('alert', ['message' => 'No tiene turnos programados en la fecha seleccionada', 'type' => 'error']);
         }
     }
-    /* function turnosProgramados(){
+    function turnosProgramados(){
         $anio = $this->variacion->anio;
         $mes = $this->variacion->mes;
+        
         $turnos = RolDetalle::whereHas('personal', function($q) use ($anio, $mes){
                                     $q->where('empleadoId', $this->user->id)
                                         ->whereHas('rol', function($qq) use ($anio, $mes){
@@ -105,8 +117,10 @@ class VariacionRol extends Component
                                         });
                                 })
                                 ->get();
-        $this->turnosProgramados = $turnos;
-    } */
+        
+        return $turnos;
+        
+    }
     function reseteDetalleItem() : void {
         $this->detaId = $this->detaFecha = $this->turnoActualId = $this->turnoCambioId = "";
     }
@@ -114,7 +128,7 @@ class VariacionRol extends Component
         if(empty($id)){
             $this->tituloModal = "Registrar Solicitud";
             $this->reseteaDatos();
-            /* $this->turnosProgramados(); */
+            $this->turnosProgramados = $this->turnosProgramados();
         }else{
             $variacion = RolVariacion::find($id);
             $this->variacion = $variacion;
@@ -142,6 +156,22 @@ class VariacionRol extends Component
         if(empty($this->turnoCambioId)){
             $mensaje[] = "Debe seleccionar un turno de cambio";
         }
+        if($this->turnos[$this->turnoCambioId] == 'MT'){
+            if(($this->turnosMT + 1) > 10){
+                $mensaje[] = "No puede agregar mas de 10 turnos MT";
+            }
+        }
+        if($this->turnos[$this->turnoCambioId] == $this->turnos[$this->turnoActualId]){
+            $mensaje[] = "Los turnos deben ser diferentes";
+        }
+
+        $validaFechaExistente = array_filter($this->detalle, function($item){
+            return $item['fechaVariacion'] == $this->detaFecha;
+        });
+
+        if($validaFechaExistente){
+            $mensaje[] = "La fecha de variación ya fue seleccionada";
+        }
         return $mensaje;
     }
     function agregaDetalleItem() : void {
@@ -150,13 +180,18 @@ class VariacionRol extends Component
 
         if(empty($mensaje)){
             $item = [
-                'fechaVariacion' => $this->detaFecha,
-                'turnoActualId' => $this->turnoActualId,
-                'turnoActual' => $this->turnos[$this->turnoActualId],
-                'turnoCambioId' => $this->turnoCambioId,
-                'turnoCambio' => $this->turnos[$this->turnoCambioId]
+                'fechaVariacion'    => $this->detaFecha,
+                'turnoActualId'     => $this->turnoActualId,
+                'turnoActual'       => $this->turnos[$this->turnoActualId],
+                'turnoCambioId'     => $this->turnoCambioId,
+                'turnoCambio'       => $this->turnos[$this->turnoCambioId]
             ];
-    
+
+            if($item['turnoCambio'] == 'MT')
+                $this->turnosMT++;
+            if($item['turnoActual'] == 'MT')
+                $this->turnosMT--;
+            
             array_push($this->detalle, $item);
             $this->reseteDetalleItem();
 
@@ -168,6 +203,11 @@ class VariacionRol extends Component
         }
     }
     function eliminaItemDetalle($index) : void {
+        if($this->detalle[$index]['turnoCambio'] == 'MT')
+            $this->turnosMT--;
+        if($this->detalle[$index]['turnoActual'] == 'MT')
+            $this->turnosMT++;
+
         unset($this->detalle[$index]);
         $this->detalle = array_values($this->detalle);
     }
@@ -256,48 +296,52 @@ class VariacionRol extends Component
     function guardar() : void {
         
         $this->validate();
-        
-        DB::beginTransaction();
+        if($this->turnosMT <= 10){
+            DB::beginTransaction();
 
-        try {
-
-            if(!is_null($this->variacion->id) && $this->variacion->id != ""){
-                $message = "Actualizado con exito";
-            }else{
-                $message = "Registrado con exito";
-
-                $this->variacion->estadoId = 1;
-                $this->variacion->empleadoId = $this->user->id;
-                $this->variacion->departamentoId = $this->user->departamentoId;
-                $this->variacion->servicioId = $this->user->servicioId;
-            }
-            if($this->variacion->estadoId == 1){
-
-                $user = User::find(auth()->user()->id);
-                if($user->hasRole('Jefe departamento')){
-                    $this->variacion->fechaRevisaJefe = now();
-                    $this->variacion->jefeRevisaId = $this->user->id;
-                    $this->variacion->estadoId = 2; //aprobado por jefe
-                    $message = "Registrado con exito y aprobado como jefe de departamento";
-                }
-                
-                $this->variacion->save();
-                $this->guardarDetalles($this->variacion);
+            try {
     
-                $resp["message"] = $message;
-                $resp["type"] = 'success';
-            }else{
-                $resp["message"] = 'Solo se puede actualizar una solicitud que este en estado PENDIENTE';
+                if(!is_null($this->variacion->id) && $this->variacion->id != ""){
+                    $message = "Actualizado con exito";
+                }else{
+                    $message = "Registrado con exito";
+    
+                    $this->variacion->estadoId = 1;
+                    $this->variacion->empleadoId = $this->user->id;
+                    $this->variacion->departamentoId = $this->user->departamentoId;
+                    $this->variacion->servicioId = $this->user->servicioId;
+                }
+                if($this->variacion->estadoId == 1){
+    
+                    $user = User::find(auth()->user()->id);
+                    if($user->hasRole('Jefe departamento')){
+                        $this->variacion->fechaRevisaJefe = now();
+                        $this->variacion->jefeRevisaId = $this->user->id;
+                        $this->variacion->estadoId = 2; //aprobado por jefe
+                        $message = "Registrado con exito y aprobado como jefe de departamento";
+                    }
+                    
+                    $this->variacion->save();
+                    $this->guardarDetalles($this->variacion);
+        
+                    $resp["message"] = $message;
+                    $resp["type"] = 'success';
+                }else{
+                    $resp["message"] = 'Solo se puede actualizar una solicitud que este en estado PENDIENTE';
+                    $resp["type"] = 'error';
+                }
+    
+                DB::commit();
+                
+                $this->cierraModal();
+            } catch (\Exception $e) {
+                DB::rollback();
                 $resp["type"] = 'error';
+                $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
             }
-
-            DB::commit();
-            
-            $this->cierraModal();
-        } catch (\Exception $e) {
-            DB::rollback();
+        }else{
             $resp["type"] = 'error';
-            $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
+            $resp["message"] = 'El numero maximo de turnos MT son 10';
         }
 
         $this->dispatch('alert', $resp);

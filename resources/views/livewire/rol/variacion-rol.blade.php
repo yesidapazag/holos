@@ -171,7 +171,7 @@
                     label='Año' 
                     model="variacion.anio" 
                     wire:model.live='variacion.anio'
-                    wire:change='changeFecha'/>
+                    wire:change='changeYearMonth'/>
 
                 <x-form-select 
                     lcol='3'
@@ -179,7 +179,7 @@
                     label='Mes' 
                     model="variacion.mes" 
                     wire:model.live='variacion.mes'
-                    wire:change='changeFecha'/>
+                    wire:change='changeYearMonth'/>
 
                 <x-form-select 
                     lcol='3'
@@ -196,6 +196,18 @@
                     wire:model='variacion.justificante'/> 
             </div>
             <div class="col-sm-7">
+                @if ($turnosMT > 0)
+                    <div class="alert alert-warning" role="alert">
+                        <div class="alert-body">
+                            <small>La <b>cantidad maxima de turnos MT</b> por mes es de <b>10</b></small><br/>
+                            <small>Turnos MT actuales: {{ $turnosMT }}</small>
+                        </div>
+                    </div>
+                @endif
+                <pre>
+                    {{ $minDate.' / '.$maxDate }}
+                </pre>
+                
                 <table class="mb-1">
                     <tr>
                         <td><label class="form-label" for="sFecha">Fecha</label></td>
@@ -205,7 +217,12 @@
                     </tr>
                     <tr>
                         <td>
-                            <input type="date" class="form-control form-control-sm" id="sFecha" wire:model.blur='detaFecha' wire:change='changeDate'>
+                            <input type="date" class="form-control form-control-sm" id="sFecha" 
+                                wire:model.blur='detaFecha' 
+                                wire:change='changeDate' 
+                                min="{{ $minDate }}"
+                                max="{{ $maxDate }}"
+                            >
                         </td>
                         <td>
                             <x-select :datas="$turnos" id="sActual" wire:model.blur="turnoActualId" disabled/>
