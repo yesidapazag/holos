@@ -37,6 +37,12 @@ class OtmService{
         $otm->fechaFin = Carbon::createFromFormat('Y-m-d H:i:s', $otm->fechaFin)->format('Y-m-d\TH:i');
         $otm->esFinalizado = $otm->esFinalizado == 1 ? true : false;
 
+        $otm->productos = $otm->productos->map(function($item){
+            $item->codigo = $item->producto?->codigo;
+            $item->nombre = $item->producto?->descripcion;
+            return $item;
+        });
+
         return $otm;
     }
     function getNext(int $servicioId) : int {

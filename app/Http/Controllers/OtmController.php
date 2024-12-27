@@ -16,7 +16,7 @@ class OtmController extends Controller
     function pdf($idOtm) : void {
 
         $otm = OtmRegistro::with('servicioAtiende', 'servicioSolicita', 'equipo','registra','solicita.cargo', 'servicioSolicita',
-                                'recepciona.cargo', 'trabajoRealizado','manoObra.empleado','productos.producto.tipo','productos.producto.unidadMedida')
+                                'recepciona.cargo', 'trabajoRealizado','manoObra.empleado','productos','productos.tipo','productos.unidadMedida')
                             ->find($idOtm);
         
         $estadosEquipo = OtmEstadoEquipo::all();
@@ -356,13 +356,13 @@ class OtmController extends Controller
         $pdf->SetWidths($arrAncho);
         $pdf->SetAligns($arrAlig);
         foreach ($otm->productos as $key => $value){
-            $producto = $value->producto;
+            //$prod = $value->producto;
             $pdf->Row(
                 [
-                    $producto->descripcion, 
-                    $producto->tipo->descripcion, 
-                    $producto->marca, 
-                    $producto->unidadMedida->descripcion, 
+                    $value->productoNombre, 
+                    $value->tipo->descripcion, 
+                    $value->marca, 
+                    $value->unidadMedida->descripcion, 
                     (int) $value->cantidad, 
                     price($value->precio), 
                     price($value->total)

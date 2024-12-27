@@ -319,6 +319,11 @@
                                                 <td colspan="5">No se encontraron datos</td>
                                             </tr>
                                         @endif
+                                        <tr>
+                                            <th class="text-end" colspan="5">Total S/</th>
+                                            <th class="text-end">{{ price($otm->costoManoObra) }}</th>
+                                            <th></th>
+                                        </tr>
                                     </tbody>
                                 </table>
                                 <button  class="btn btn-relief-dark btn-sm mb-1" wire:click='addItemManoObra'>
@@ -373,11 +378,12 @@
                                         <tr>
                                             <th></th>
                                             <th style="width: 500px">DESCRIPCION DEL BIEN</th>
+                                            <th>TIPO</th>
                                             <th>MARCA</th>
                                             <th>U.M.</th>
-                                            <th>CANT</th>
-                                            <th>C/U. S/</th>
-                                            <th>COSTO PARCIAL</th>
+                                            <th style="width: 100px">CANT</th>
+                                            <th style="width: 100px">C/U. S/</th>
+                                            <th style="width: 150px">COSTO PARCIAL</th>
                                             <th></th>
                                         </tr>
                                     </thead>
@@ -386,7 +392,7 @@
                                             @foreach ($itemsProducto as $index => $item)
                                                 <tr>
                                                     <td>{{ ($index + 1) }}</td>
-                                                    <td>
+                                                    {{-- <td>
                                                         <div wire:ignore>
                                                             <select class="form-select form-select-sm select2-procedure" 
                                                                 wire:model.blur='itemsProducto.{{$index}}.idProducto' 
@@ -395,17 +401,32 @@
                                                                 <option></option>
                                                             </select>
                                                         </div>
+                                                    </td> --}}
+                                                    <td>
+                                                        <input type="text" min="0" class="form-control form-control-sm"
+                                                            wire:model='itemsProducto.{{$index}}.productoNombre'
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <select class="form-select form-select-sm" 
+                                                            wire:model.blur='itemsProducto.{{$index}}.idTipoProducto'
+                                                            {{-- @disabled(empty($itemsProducto[$index]['idProducto'])) --}}
+                                                        >
+                                                            <option>- seleccione -</option>
+                                                            @foreach ($tiposProducto as $idt => $tipo)
+                                                                <option value="{{ $idt }}">{{ $tipo }}</option>
+                                                            @endforeach
+                                                        </select>
                                                     </td>
                                                     <td>
                                                         <input type="text" min="0" class="form-control form-control-sm"
                                                             wire:model='itemsProducto.{{$index}}.marca'
-                                                            disabled
-                                                            >
+                                                        />
                                                     </td>
                                                     <td>
                                                         <select class="form-select form-select-sm" 
                                                             wire:model.blur='itemsProducto.{{$index}}.idUndMed'
-                                                            @disabled(empty($itemsProducto[$index]['idProducto']))
+                                                            {{-- @disabled(empty($itemsProducto[$index]['idProducto'])) --}}
                                                         >
                                                             <option>- seleccione -</option>
                                                             @foreach ($unidadMedida as $idx => $und)
@@ -417,20 +438,22 @@
                                                         <input type="number" min="0" class="form-control form-control-sm text-end" 
                                                             wire:change='updateRowProd({{ $index }})' 
                                                             wire:model='itemsProducto.{{$index}}.cantidad'
-                                                            @disabled(empty($itemsProducto[$index]['idProducto']))
-                                                            >
+                                                            {{-- @disabled(empty($itemsProducto[$index]['idProducto'])) --}}
+                                                        />
                                                     </td>
                                                     <td>
                                                         <input type="text" min="0" class="form-control form-control-sm text-end" 
-                                                            value='{{ price($itemsProducto[$index]['precio']) }}'
-                                                            disabled
+                                                            wire:change='updateRowProd({{ $index }})' 
+                                                            wire:model='itemsProducto.{{$index}}.precio'
+                                                            {{-- value='{{ price($itemsProducto[$index]['precio']) }}' --}}
+                                                            {{-- disabled --}}
                                                             >
                                                     </td>
                                                     <td>
                                                         <input type="text" min="0" class="form-control form-control-sm text-end" 
                                                             value='{{ price($itemsProducto[$index]['total']) }}'
                                                             disabled
-                                                            >
+                                                        />
                                                     </td>
                                                     <td>
                                                         <button class="btn btn-icon btn-flat-danger btn-sm" wire:click='deleteItemProducto({{ $index }})'>
@@ -445,6 +468,11 @@
                                                 <td colspan="8">No se encontraron datos para mostrar</td>
                                             </tr>
                                         @endif
+                                        <tr>
+                                            <th class="text-end" colspan="7">Total S/</th>
+                                            <th class="text-end">{{ price($otm->costoMateriales) }}</th>
+                                            <th></th>
+                                        </tr>
                                     </tbody>
                                 </table>
                                 <button  class="btn btn-relief-dark btn-sm mb-1" wire:click='addItemProducto'>
@@ -496,6 +524,7 @@
                     <div class="row">
                         <div class="col-sm-12 text-end">
                             <button class="btn btn-relief-primary" wire:click='store'>
+                                <span wire:loading wire:target="store" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                                 <x-icon icon='save'/>
                                 Guardar
                             </button>

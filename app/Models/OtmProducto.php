@@ -15,4 +15,10 @@ class OtmProducto extends Model
     function producto() : BelongsTo {
         return $this->belongsTo(Producto::class, 'idProducto');
     }
+    function tipo() : BelongsTo {
+        return $this->belongsTo(TipoProducto::class, 'idTipoProducto');
+    }
+    function unidadMedida() : BelongsTo {
+        return $this->belongsTo(UnidadMedida::class, 'idUndMed');
+    }
 }

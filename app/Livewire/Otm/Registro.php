@@ -20,7 +20,7 @@ class Registro extends Component
     public OtmTicket $ticket;
     public OtmRegistro $otm;
     public $empleado, $moIng, $moTec;
-    public array $itemsManoObra, $itemsTrabajo, $itemsProducto, $estadosEquipo, $tiposPrioridad, $tiposEstadoMantenimiento,
+    public array $itemsManoObra, $itemsTrabajo, $itemsProducto, $estadosEquipo, $tiposPrioridad, $tiposEstadoMantenimiento, $tiposProducto,
         $tiposModalidadAtencion, $unidadMedida, $empleados;
 
     private EmpleadoService $empleadoService;
@@ -56,6 +56,7 @@ class Registro extends Component
         $this->tiposEstadoMantenimiento = select_values('otm_tipo_mantenimiento', 'descripcion', [], ['descripcion', 'asc']);
         $this->tiposModalidadAtencion   = select_values('otm_modalidad_atencion', 'descripcion', [], ['descripcion', 'asc']);
         $this->unidadMedida             = select_values('unidad_medida', 'descripcion', [], ['descripcion', 'asc']);
+        $this->tiposProducto            = select_values('tipo_producto', 'descripcion', [], ['descripcion', 'asc']);
         $this->empleados                = $this->getEmpleadosOtm();
 
         
@@ -101,11 +102,7 @@ class Registro extends Component
 
             $this->itemsManoObra = $this->otm->manoObra->toArray();
             $this->itemsTrabajo = $this->otm->trabajoRealizado->toArray();
-            $this->itemsProducto = $this->otm->productos->map(function($item){
-                $item->codigo = $item->producto->codigo;
-                $item->nombre = $item->producto->descripcion;
-                return $item;
-            })->toArray();
+            $this->itemsProducto = $this->otm->productos->toArray();
 
             $this->dispatch('initSelect2itemsManoObra', count($this->itemsManoObra));
             $this->dispatch('initSelect2itemsProducto', $this->itemsProducto);
@@ -141,6 +138,7 @@ class Registro extends Component
         unset($this->itemsManoObra[$index]);
         $this->itemsManoObra = array_values($this->itemsManoObra);
         $this->dispatch('initSelect2itemsManoObra', count($this->itemsManoObra));
+        $this->updateTotal();
     }
     function selectedEmpleado($idPersonal, $index) : void {
         $empleado = $this->empleadoService->findByIdWith($idPersonal, ['cargo']);
@@ -199,7 +197,8 @@ class Registro extends Component
             'nombre'        => '',
             'idOtm'         => null,
             'idProducto'    => null,
-            'idTipoProducto' => '',
+            'productoNombre'=> '',
+            'idTipoProducto'=> '',
             'idUndMed'      => '',
             'marca'         => '',
             'cantidad'      => 0,
@@ -214,6 +213,7 @@ class Registro extends Component
         unset($this->itemsProducto[$index]);
         $this->itemsProducto = array_values($this->itemsProducto);
         $this->dispatch('initSelect2itemsProducto', $this->itemsProducto);
+        $this->updateTotal();
     }
     function updateRowProd($index) : void {
         
@@ -243,45 +243,45 @@ class Registro extends Component
 
     function rules() : array {
         $rules = [
-            'otm.numero'                => 'required',
-            'otm.fecha'                 => 'date',
-            'otm.idSolicita'            => 'required',
-            'otm.idServSolicita'        => 'required',
-            'otm.fechaSolicita'         => 'date|required',
-            //'otm.idRegistra'            => 'required',
-            'otm.idServAtiende'         => 'required',
-            'otm.ubicFisica'            => 'required',
-            'otm.idEquipo'              => 'required',
-            'otm.descripcionProblema'   => 'required',
-            'otm.diagTecnico'           => 'required',
-            'otm.idPrioridad'           => 'required',
-            'otm.idTipoMantenimiento'   => 'required',
-            'otm.idModalidadAtencion'   => 'required',
-            'otm.idEstadoInicial'       => 'required',
-            'otm.idEstadoFinal'         => 'required',
-            'otm.fechaInicio'           => 'date|required',
-            'otm.fechaFin'              => 'date|required|after:otm.fechaInicio',
-            'otm.garantia'              => '',
-            'otm.recomendaciones'       => '',
-            'otm.costoManoObra'         => 'required|numeric|gt:0',
-            'otm.costoMateriales'       => 'required|numeric|gt:0',
-            'otm.costoOtros'            => 'required|numeric',
-            'otm.costoTotal'            => 'required|numeric|gt:0',
-            'otm.detalleOtrosCostos'    => '',
-            'otm.idTicket'              => '',
-            'otm.esFinalizado'          => '',
-            'otm.observaciones'         => '',
+            'otm.numero'                    => 'required',
+            'otm.fecha'                     => 'date',
+            'otm.idSolicita'                => 'required',
+            'otm.idServSolicita'            => 'required',
+            'otm.fechaSolicita'             => 'date|required',
+            //'otm.idRegistra'              => 'required',
+            'otm.idServAtiende'             => 'required',
+            'otm.ubicFisica'                => 'required',
+            'otm.idEquipo'                  => 'required',
+            'otm.descripcionProblema'       => 'required',
+            'otm.diagTecnico'               => 'required',
+            'otm.idPrioridad'               => 'required',
+            'otm.idTipoMantenimiento'       => 'required',
+            'otm.idModalidadAtencion'       => 'required',
+            'otm.idEstadoInicial'           => 'required',
+            'otm.idEstadoFinal'             => 'required',
+            'otm.fechaInicio'               => 'date|required',
+            'otm.fechaFin'                  => 'date|required|after:otm.fechaInicio',
+            'otm.garantia'                  => '',
+            'otm.recomendaciones'           => '',
+            'otm.costoManoObra'             => 'required|numeric|gt:0',
+            'otm.costoMateriales'           => 'required|numeric|gt:0',
+            'otm.costoOtros'                => 'required|numeric',
+            'otm.costoTotal'                => 'required|numeric|gt:0',
+            'otm.detalleOtrosCostos'        => '',
+            'otm.idTicket'                  => '',
+            'otm.esFinalizado'              => '',
+            'otm.observaciones'             => '',
             'itemsManoObra.*.idPersonal'    => 'required',
             'itemsManoObra.*.costoHora'     => 'required|numeric|gt:0',
             'itemsManoObra.*.total'         => 'required|numeric|gt:0',
             'itemsTrabajo.*.descripcion'    => 'required',
-            'itemsProducto.*.idProducto'    => 'required',
-            'itemsProducto.*.idTipoProducto' => '',
+            'itemsProducto.*.idProducto'    => '',
+            'itemsProducto.*.idTipoProducto' => 'required',
             'itemsProducto.*.idUndMed'      => 'required',
             'itemsProducto.*.marca'         => 'required',
             'itemsProducto.*.cantidad'      => 'required|numeric|gt:0',
-            'itemsProducto.*.precio'        => 'required|numeric|gt:0',
-            'itemsProducto.*.total'         => 'required|numeric|gt:0',
+            'itemsProducto.*.precio'        => 'required|numeric',
+            'itemsProducto.*.total'         => 'required|numeric',
         ];
         return $rules;
     }
@@ -308,6 +308,7 @@ class Registro extends Component
 
         foreach ($this->itemsProducto as $index => $value) {
             $attributes['itemsProducto.'.$index.'.idProducto'] = '['.($index + 1).'] producto/material/repuesto';
+            $attributes['itemsProducto.'.$index.'.idTipoProducto'] = '['.($index + 1).'] tipo';
             $attributes['itemsProducto.'.$index.'.idUndMed'] = '['.($index + 1).'] unidad de medida';
             $attributes['itemsProducto.'.$index.'.marca'] = '['.($index + 1).'] marca';
             $attributes['itemsProducto.'.$index.'.cantidad'] = '['.($index + 1).'] cantidad';
@@ -374,8 +375,9 @@ class Registro extends Component
                 'id' => $item['id']
             ],[
                 'idOtm'             => $idOtm,
-                'idProducto'        => $item['idProducto'],
-                'idTipoProducto'    => $item['idTipoProducto'],
+                'idProducto'        => $item['idProducto'] ?: null,
+                'productoNombre'    => $item['productoNombre'],
+                'idTipoProducto'    => $item['idTipoProducto'] ?: null,
                 'idUndMed'          => $item['idUndMed'],
                 'marca'             => $item['marca'],
                 'cantidad'          => $item['cantidad'],

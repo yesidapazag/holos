@@ -39,7 +39,7 @@ class OtmRepository{
     }
 
     function findById($id) : OtmRegistro | null {
-        return $this->model->with('manoObra','trabajoRealizado','productos')->find($id);
+        return $this->model->with('manoObra','trabajoRealizado','productos.producto')->find($id);
     }
     function createModelInstance() : OtmRegistro{
         return new OtmRegistro();

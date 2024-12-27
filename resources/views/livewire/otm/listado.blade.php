@@ -60,7 +60,7 @@
                                     text: "{{ session('message') }}",
                                     icon: 'success'
                                 });
-                            }, 10);
+                            }, 100);
                             
                         </script>
                     @endif
