@@ -72,7 +72,6 @@ class VariacionRol extends Component
         $this->minDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->startOfMonth()->toDateString();
         $this->maxDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->endOfMonth()->toDateString();
 
-        $this->detaFecha = '';
         $this->reseteDetalleItem();
     }
     function changeDate(){
