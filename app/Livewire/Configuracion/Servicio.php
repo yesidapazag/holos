@@ -49,6 +49,11 @@ class Servicio extends Component
             'servicio.departamentoId' => 'departamento',
         ];
     }
+    function updated($attribute, $value) : void {
+        
+        if(in_array($attribute, ['search', 'idDepartamento']))
+            $this->resetPage();
+    }
     function muestraModal($id = "") : void {
         $this->inicializaDatos($id);
         $this->resetValidation();

@@ -75,6 +75,8 @@ Route::group(['middleware'=> 'auth'],function() {
         Route::get('profesion', Profesion::class)->name('configuracion.profesion');
         Route::get('cargo', Cargo::class)->name('configuracion.cargo');
         Route::get('subServicio', SubServicio::class)->name('configuracion.sub-servicio');
+        Route::get('ups', App\Livewire\Configuracion\Ups::class)->name('configuracion.ups');
+        Route::get('servicio', App\Livewire\Configuracion\Servicio::class)->name('configuracion.servicio');
     });
 
     Route::prefix('administracion')->group(function () {

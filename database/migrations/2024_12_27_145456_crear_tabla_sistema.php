@@ -14,7 +14,10 @@ return new class extends Migration
         Schema::create('sistema', function (Blueprint $table) {
             $table->id();
             $table->string('descripcion');
+            $table->unsignedBigInteger('idServicio');
             $table->timestamps();
+
+            $table->foreign('idServicio')->references('id')->on('servicio');
         });
 
         Schema::table('equipo', function (Blueprint $table) {

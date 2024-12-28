@@ -17,7 +17,7 @@ class Equipo extends Component
     public $modaltitle;
     public $pageTitle;
     public $search, $filServicioId;
-    public $tiposEquipo, $ambientes, $sectores, $pisos, $servicios;
+    public $tiposEquipo, $ambientes, $sectores, $pisos, $servicios, $ups;
     public $crud;
     public $employee, $esAdmin = false;
     public EquipoMld $equipo;
@@ -38,10 +38,11 @@ class Equipo extends Component
 
         $this->employee = $user->empleado;
 
-        $this->tiposEquipo = select_values('tipo_equipos', 'descripcion', [], ['descripcion', 'asc']);
-        $this->ambientes = select_values('ambientes', 'descripcion', [], ['descripcion', 'asc']);
-        $this->sectores = select_values('sector', 'descripcion', [], ['descripcion', 'asc']);
-        $this->pisos = select_values('piso', 'descripcion', [], ['descripcion', 'asc']);
+        $this->tiposEquipo  = select_values('tipo_equipos', 'descripcion', [], ['descripcion', 'asc']);
+        $this->ambientes    = select_values('ambientes', 'descripcion', [], ['descripcion', 'asc']);
+        $this->sectores     = select_values('sector', 'descripcion', [], ['descripcion', 'asc']);
+        $this->pisos        = select_values('piso', 'descripcion', [], ['descripcion', 'asc']);
+        $this->ups          = select_values('ups', 'descripcion', [], ['descripcion', 'asc']);
         
         $this->resetData();
 
@@ -66,6 +67,8 @@ class Equipo extends Component
         } else {
             $this->modaltitle = "Editar Equipo";
             $this->equipo = EquipoMld::find($id);
+            $this->equipo->esActivo = $this->equipo->esActivo == 1 ? true : false;
+            $this->equipo->esProyecto = $this->equipo->esProyecto == 1 ? true : false;
         }
         
     }
@@ -90,11 +93,13 @@ class Equipo extends Component
             'equipo.modelo'         => 'required',
             'equipo.serie'          => 'required',
             'equipo.codPatrimonial' => 'required|unique:equipo,codPatrimonial,'.$this->equipo->id,
+            'equipo.ubicFisica'     => 'required',
             'equipo.idServicio'     => 'required',
             'equipo.idTipoEquipo'   => '',
             'equipo.idAmbiente'     => '',
             'equipo.idSector'       => '',
             'equipo.idPiso'         => '',
+            'equipo.idUps'          => '',
             'equipo.esActivo'       => '',
             'equipo.esProyecto'     => '',
         ];
@@ -126,10 +131,11 @@ class Equipo extends Component
                     $this->equipo->idServicio = $this->employee->servicioId;
                 
             }
-            $this->equipo->idAmbiente   = $this->equipo->idAmbiente == "" ? null : $this->equipo->idAmbiente;
-            $this->equipo->idSector     = $this->equipo->idSector == "" ? null : $this->equipo->idSector;
-            $this->equipo->idPiso       = $this->equipo->idPiso == "" ? null : $this->equipo->idPiso;
-            $this->equipo->idTipoEquipo = $this->equipo->idTipoEquipo == "" ? null : $this->equipo->idTipoEquipo;
+            $this->equipo->idAmbiente   = $this->equipo->idAmbiente ?: null;
+            $this->equipo->idSector     = $this->equipo->idSector ?: null;
+            $this->equipo->idPiso       = $this->equipo->idPiso ?: null;
+            $this->equipo->idTipoEquipo = $this->equipo->idTipoEquipo ?: null;
+            $this->equipo->idUps        = $this->equipo->idUps ?: null;
             $this->equipo->esActivo     = $this->equipo->esActivo ? 1 : 0;
             $this->equipo->esProyecto   = $this->equipo->esProyecto ? 1 : 0;
 

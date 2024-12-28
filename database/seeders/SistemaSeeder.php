@@ -14,20 +14,20 @@ class SistemaSeeder extends Seeder
     public function run(): void
     {
         $datas = [
-            'ACCESORIOS',
-            'SISTEMA DE TELEFONIA',
-            'SISTEMA DE EQUIPAMIENTO OFIMATICO',
-            'BIOMEDICO - HEMOTERAPIA',
-            'BIOMEDICO - LABORATORIO',
-            'SISTEMA DE COMUNICACION POR RADIO VHF/HF',
-            'SISTEMA DE CONTROL DE ACCESOS Y SEGURIDAD',
-            'SISTEMA DE SONIDO AMBIENTAL Y PERIFONEO (EQUIPO DE FARMACIA)',
-            'SISTEMA DE CABLEADO ESTRUCTURADO',
-            'SISTEMA DE TELEVISION (CATV)',
-            'SISTEMA DE VIDEO VIGILANCIA (CCTV)'
+            ['descripcion' => 'ACCESORIOS', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE TELEFONIA', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE EQUIPAMIENTO OFIMATICO', 'idServicio' => 10],
+            ['descripcion' => 'BIOMEDICO - HEMOTERAPIA', 'idServicio' => 10],
+            ['descripcion' => 'BIOMEDICO - LABORATORIO', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE COMUNICACION POR RADIO VHF/HF', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE CONTROL DE ACCESOS Y SEGURIDAD', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE SONIDO AMBIENTAL Y PERIFONEO (EQUIPO DE FARMACIA)', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE CABLEADO ESTRUCTURADO', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE TELEVISION (CATV)', 'idServicio' => 10],
+            ['descripcion' => 'SISTEMA DE VIDEO VIGILANCIA (CCTV)', 'idServicio' => 10],
         ];
-        foreach ($datas as $value) {
-            Sistema::create(['descripcion' => $value]);
+        foreach ($datas as $item) {
+            Sistema::create($item);
         }
     }
 }

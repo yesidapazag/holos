@@ -31,10 +31,10 @@
                                 <tr>
                                     <th>Servicio</th>
                                     <th>Equipo</th>
-                                    {{-- <th>Marca</th>
-                                    <th>Modelo</th>
-                                    <th>Serie</th> --}}
-                                    <th>Ubicación</th>
+                                    <th>Marca</th>
+                                    {{-- <th>Modelo</th> --}}
+                                    <th>Serie</th>
+                                    {{-- <th>Ubicación</th> --}}
                                     <th>Codigo Patrimonial</th>
                                     <th></th>
                                 </tr>
@@ -45,10 +45,10 @@
                                         <tr>
                                             <td>{{ $item->servicio?->descripcion }}</td>
                                             <td>{{ $item->denominacion }}</td>
-                                            {{-- <td>{{ $item->marca }}</td>
-                                            <td>{{ $item->modelo }}</td>
-                                            <td>{{ $item->serie }}</td> --}}
-                                            <td>{{ $item->ubicFisica }}</td>
+                                            <td>{{ $item->marca }}</td>
+                                            {{-- <td>{{ $item->modelo }}</td> --}}
+                                            <td>{{ $item->serie }}</td>
+                                            {{-- <td>{{ $item->ubicFisica }}</td> --}}
                                             <td>{{ $item->codPatrimonial }}</td>
                                             <td>
                                                 <div class="btn-group">
@@ -94,16 +94,18 @@
         <x-form-input type="text" label="Modelo" model="equipo.modelo" wire:model="equipo.modelo" />
         <x-form-input type="text" label="Serie" model="equipo.serie" wire:model="equipo.serie" />
         <x-form-input type="text" label="Cod. Patrimonial" model="equipo.codPatrimonial" wire:model="equipo.codPatrimonial" />
+        <x-form-input type="text" label="Ubicación" model="equipo.ubicFisica" wire:model="equipo.ubicFisica" />
+        <x-form-select label="UPS" :datas="$ups" model="equipo.idUps" wire:model="equipo.idUps" />
 
         @if ($esAdmin)
             <x-form-select label="Servicio" :datas="$servicios" model="equipo.idServicio" wire:model="equipo.idServicio" />
         @endif
 
-        <x-form-select label="Tipo Equipo" :datas="$tiposEquipo" model="equipo.idTipoEquipo" wire:model="equipo.idTipoEquipo" />
+        {{-- <x-form-select label="Tipo Equipo" :datas="$tiposEquipo" model="equipo.idTipoEquipo" wire:model="equipo.idTipoEquipo" />
         <x-form-select label="Ambiente" :datas="$ambientes" model="equipo.idAmbiente" wire:model="equipo.idAmbiente" />
-        <x-form-select label="Sector" :datas="$sectores" model="equipo.idSector" wire:model="equipo.idSector" />
+        <x-form-select label="Sector" :datas="$sectores" model="equipo.idSector" wire:model="equipo.idSector" /> --}}
+        
         <x-form-select label="Piso" :datas="$pisos" model="equipo.idPiso" wire:model="equipo.idPiso" />
-
         <div class="form-check form-check-inline">
             <input class="form-check-input" type="checkbox" id="inlineCheckbox1" wire:model.live="equipo.esActivo">
             <label class="form-check-label" for="inlineCheckbox1">Equipo Activo</label>
