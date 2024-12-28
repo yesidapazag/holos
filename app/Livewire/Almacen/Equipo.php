@@ -57,6 +57,7 @@ class Equipo extends Component
         $this->equipo = new EquipoMld();
         if(!$this->esAdmin){
             $this->equipo->idServicio = $this->employee->servicioId;
+            $this->updatedEquipoIdServicio();
         }
 
         $this->equipo->esActivo = true;
