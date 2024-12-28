@@ -25,7 +25,7 @@ class UpsRepository{
         $ups = $this->model::when(!empty($search), function($q) use ($search){
                                         $q->where('descripcion', 'like', '%'.$search.'%');
                                     })
-                                    ->orderBy('descripcion')
+                                    ->orderBy('id', 'desc')
                                     ->paginate(10);
         return $ups;
     }

@@ -28,7 +28,7 @@ class SistemaRepository{
                                     ->when(!empty($idServicio), function($q) use ($idServicio){
                                         $q->where('idServicio', $idServicio);
                                     })
-                                    ->orderBy('descripcion')
+                                    ->orderBy('id', 'desc')
                                     ->paginate(10);
         return $sistemas;
     }

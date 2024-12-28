@@ -15,6 +15,8 @@ return new class extends Migration
             $table->string('ubicFisica')->nullable()->default(null)->after('codPatrimonial');
             $table->unsignedBigInteger('idUps')->nullable()->default(null)->after('ubicFisica');
             $table->integer('idTipoEquipo')->nullable()->change();
+
+            $table->foreign('idUps')->references('id')->on('ups');
         });
     }
 

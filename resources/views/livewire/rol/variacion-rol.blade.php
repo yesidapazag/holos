@@ -63,6 +63,13 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group">
+                                                    <button type="button" 
+                                                        class="btn btn-icon btn-flat-dark waves-effect btn-sm" 
+                                                        title="Detalle"
+                                                        wire:click="muestraModalDetalle({{ $item->id }})"
+                                                    >
+                                                        <i class="fa-solid fa-search"></i>
+                                                    </button>
                                                     {{-- si esta pendiente, se puede editar o eliminar por el que registro la solicitud --}}
                                                     @if (auth()->user()->empleado->id == $item->empleadoId && $item->estadoId == 1)
                                                             @if ($crud['editar'])
@@ -138,13 +145,6 @@
                                                             </button>
                                                         @endif
                                                     @endif
-                                                    <button type="button" 
-                                                        class="btn btn-icon btn-flat-dark waves-effect btn-sm" 
-                                                        title="Detalle"
-                                                        wire:click="muestraModalDetalle({{ $item->id }})"
-                                                    >
-                                                        <i class="fa-solid fa-search"></i>
-                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -204,10 +204,6 @@
                         </div>
                     </div>
                 @endif
-                <pre>
-                    {{ $minDate.' / '.$maxDate }}
-                </pre>
-                
                 <table class="mb-1">
                     <tr>
                         <td><label class="form-label" for="sFecha">Fecha</label></td>
