@@ -98,8 +98,9 @@
         <x-form-select label="UPS" :datas="$ups" model="equipo.idUps" wire:model="equipo.idUps" />
 
         @if ($esAdmin)
-            <x-form-select label="Servicio" :datas="$servicios" model="equipo.idServicio" wire:model="equipo.idServicio" />
+            <x-form-select label="Servicio" :datas="$servicios" model="equipo.idServicio" wire:model.live="equipo.idServicio" />
         @endif
+        <x-form-select label="Sistema (OTM)" :datas="$sistemas" model="equipo.idSistema" wire:model="equipo.idSistema" />
 
         {{-- <x-form-select label="Tipo Equipo" :datas="$tiposEquipo" model="equipo.idTipoEquipo" wire:model="equipo.idTipoEquipo" />
         <x-form-select label="Ambiente" :datas="$ambientes" model="equipo.idAmbiente" wire:model="equipo.idAmbiente" />

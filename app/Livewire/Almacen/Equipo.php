@@ -17,7 +17,7 @@ class Equipo extends Component
     public $modaltitle;
     public $pageTitle;
     public $search, $filServicioId;
-    public $tiposEquipo, $ambientes, $sectores, $pisos, $servicios, $ups;
+    public $tiposEquipo, $ambientes, $sectores, $pisos, $servicios, $ups, $sistemas;
     public $crud;
     public $employee, $esAdmin = false;
     public EquipoMld $equipo;
@@ -43,7 +43,8 @@ class Equipo extends Component
         $this->sectores     = select_values('sector', 'descripcion', [], ['descripcion', 'asc']);
         $this->pisos        = select_values('piso', 'descripcion', [], ['descripcion', 'asc']);
         $this->ups          = select_values('ups', 'descripcion', [], ['descripcion', 'asc']);
-        
+        $this->sistemas     = [];
+
         $this->resetData();
 
         $this->servicios = [];
@@ -54,8 +55,9 @@ class Equipo extends Component
     
     function resetData() : void {
         $this->equipo = new EquipoMld();
-        if(!$this->esAdmin)
+        if(!$this->esAdmin){
             $this->equipo->idServicio = $this->employee->servicioId;
+        }
 
         $this->equipo->esActivo = true;
         $this->equipo->esProyecto = true;
@@ -73,7 +75,12 @@ class Equipo extends Component
         
     }
 
+    function updatedEquipoIdServicio() : void {
+        $this->sistemas = select_values('sistema', 'descripcion', ['idServicio', $this->equipo->idServicio], ['descripcion', 'asc']);
+        $this->equipo->idSistema = "";
+    }
     function updated($attribute, $value) : void {
+        
         if(in_array($attribute, ['search', 'filServicioId']))
             $this->resetPage();
     }
@@ -95,6 +102,7 @@ class Equipo extends Component
             'equipo.codPatrimonial' => 'required|unique:equipo,codPatrimonial,'.$this->equipo->id,
             'equipo.ubicFisica'     => 'required',
             'equipo.idServicio'     => 'required',
+            'equipo.idSistema'      => '',
             'equipo.idTipoEquipo'   => '',
             'equipo.idAmbiente'     => '',
             'equipo.idSector'       => '',
@@ -136,6 +144,7 @@ class Equipo extends Component
             $this->equipo->idPiso       = $this->equipo->idPiso ?: null;
             $this->equipo->idTipoEquipo = $this->equipo->idTipoEquipo ?: null;
             $this->equipo->idUps        = $this->equipo->idUps ?: null;
+            $this->equipo->idSistema    = $this->equipo->idSistema ?: null;
             $this->equipo->esActivo     = $this->equipo->esActivo ? 1 : 0;
             $this->equipo->esProyecto   = $this->equipo->esProyecto ? 1 : 0;
 
