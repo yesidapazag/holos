@@ -14,6 +14,6 @@ class UserRepository{
         $this->model = $user;
     }
     function findById(int $userId) : User {
-        return $this->model::find($userId);
+        return $this->model::with('empleado')->find($userId);
     }
 }

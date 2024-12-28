@@ -13,12 +13,13 @@ use Illuminate\Http\Request;
 
 class OtmController extends Controller
 {
-    function pdf($idOtm) : void {
+    function pdf($idOtm) {
 
         $otm = OtmRegistro::with('servicioAtiende', 'servicioSolicita', 'equipo','registra','solicita.cargo', 'servicioSolicita',
                                 'recepciona.cargo', 'trabajoRealizado','manoObra.empleado','productos','productos.tipo','productos.unidadMedida')
                             ->find($idOtm);
-        
+        abort_unless($otm, 404, 'OTM no encontrado');
+                
         $estadosEquipo = OtmEstadoEquipo::all();
         $prioridad = OtmPrioridad::all();
         $tipoMantenimiento = OtmTipoMantenimiento::all();

@@ -65,7 +65,7 @@ class SistemaService{
         }
         return $resp;
     }
-    function getPaginateData(string $search, int $idServicio){
+    function getPaginateData($search, $idServicio){
         $sistemas = $this->sistemaRepository->getPaginate($search, $idServicio);
         return $sistemas;
     }
