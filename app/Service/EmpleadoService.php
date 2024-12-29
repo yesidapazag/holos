@@ -51,4 +51,7 @@ class EmpleadoService{
         $employee = $this->empleadoRepository->findByIdWith(id: $id, with: $with);
         return $employee;
     }
+    function findById($id) {
+        return $this->empleadoRepository->findById($id);
+    }
 }

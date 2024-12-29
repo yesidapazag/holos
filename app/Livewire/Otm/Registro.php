@@ -264,7 +264,7 @@ class Registro extends Component
             'otm.garantia'                  => '',
             'otm.recomendaciones'           => '',
             'otm.costoManoObra'             => 'required|numeric|gt:0',
-            'otm.costoMateriales'           => 'required|numeric|gt:0',
+            'otm.costoMateriales'           => 'required|numeric',
             'otm.costoOtros'                => 'required|numeric',
             'otm.costoTotal'                => 'required|numeric|gt:0',
             'otm.detalleOtrosCostos'        => '',

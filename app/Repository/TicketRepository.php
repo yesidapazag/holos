@@ -12,6 +12,15 @@ class TicketRepository{
     {
         $this->model = $ticket;
     }
+    function findById($id) : OtmTicket | null{
+        return $this->model::with('personalAtiende','servicioAtiende')->find($id);
+    }
+    function getInstance() : OtmTicket {
+        return new OtmTicket();
+    }
+    function getLastTicket() : OtmTicket {
+        return $this->model::orderBy('numero', 'desc')->first();
+    }
     function getTicketOtmByEmployee($employeeId) : Collection {
         return $this->model::where([
                                     'idPersonalAtiende' => $employeeId,

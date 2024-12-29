@@ -40,4 +40,7 @@ class EmpleadoRepository{
             $q->with($with);
         })->find($id);
     }
+    function findById($id) : Empleado | null {
+        return $this->model::find($id);
+    }
 }

@@ -66,8 +66,17 @@
                                                         <x-icon icon="list"/>
                                                     </button>
                                                     @if ($crud['editar'])
+                                                        @if (($item->idEstadoTicket == 2 || $item->idEstadoTicket == 3) && $user->empleado->id == $item->idPersonalAtiende)
+                                                            <button type="button" 
+                                                                    class="btn btn-icon btn-flat-danger waves-effect" 
+                                                                    title="Transferir"
+                                                                    wire:click="$dispatchTo('tickets.transferir', 'show-modal', { idTicket: {{ $item->id }} })"
+                                                            >
+                                                                <x-icon icon="right-left"/>
+                                                            </button>
+                                                        @endif
                                                         @if ($item->idEstadoTicket == 1)
-                                                            @if ($item->idSolicita == $user->id)
+                                                            @if ($item->idSolicita == $user->empleado->id)
                                                                 <button type="button" 
                                                                         class="btn btn-icon btn-flat-primary waves-effect" 
                                                                         title="Asignar"
@@ -86,7 +95,7 @@
                                                                 </button>
                                                             @endhasrole
                                                             
-                                                        @elseif ($item->idEstadoTicket == 2 && $item->idPersonalAtiende == $user->id)
+                                                        @elseif ($item->idEstadoTicket == 2 && $item->idPersonalAtiende == $user->empleado->id)
                                                             
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-primary waves-effect" 
@@ -104,7 +113,7 @@
                                                             </button>
                                                         
                                                         
-                                                        @elseif ($item->idEstadoTicket == 4 && $item->idServicio == $user->servicioId)
+                                                        @elseif ($item->idEstadoTicket == 4 && $item->idServicio == $user->empleado->servicioId)
                                                             <button type="button" 
                                                                     class="btn btn-icon btn-flat-success waves-effect" 
                                                                     title="Recepcionar"
@@ -115,7 +124,7 @@
                                                         @endif
                                                         
 
-                                                        @if (($item->idEstadoTicket == 3 && in_array($user->servicioId, $serviciosOtm)) || 
+                                                        @if (($item->idEstadoTicket == 3 && in_array($user->empleado->servicioId, $serviciosOtm)) || 
                                                                 auth()->user()->hasRole('Administrador'))
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-dark readonly"
@@ -125,7 +134,7 @@
                                                         @endif
                                                     @endif
                                                     @if ($crud['eliminar'] && 
-                                                        $item->idSolicita == $user->id && 
+                                                        $item->idSolicita == $user->empleado->id && 
                                                         in_array($item->idEstadoTicket, [1,2,3]))
 
                                                         <button type="button" 
@@ -157,6 +166,7 @@
     </div>
 
     @livewire('tickets.detalle-ticket')
+    @livewire('tickets.transferir')
 
     <x-modal :modalTitulo="$mdlTitle" :modalId="$mdlId" guardar="store">
         {{-- <x-form-select 

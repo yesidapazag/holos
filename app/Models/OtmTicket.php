@@ -30,6 +30,9 @@ class OtmTicket extends Model
     public function personalAtiende(){
         return $this->belongsTo(Empleado::class,'idPersonalAtiende');
     }
+    public function servicioAtiende(){
+        return $this->belongsTo(Servicio::class,'idServicioAtiende');
+    }
     public function estado(){
         return $this->belongsTo(Otm_ticket_estados::class,'idEstadoTicket');
     }
