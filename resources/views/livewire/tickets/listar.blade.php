@@ -18,6 +18,10 @@
                             <label class="form-label" for="basicInput">Buscar tickets</label>
                             <input type="text" class="form-control form-control-sm" id="basicInput" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
                         </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="selEstado">Estado</label>
+                            <x-select :datas="$estadosTicket" wire:model.live="idEstadoTicket" id="selEstado"/>
+                        </div>
                         <div class="col-sm-2">
                             <label class="form-label" for="filDate">Rango de fechas</label>
                             <div x-data="partAlpine($wire)">

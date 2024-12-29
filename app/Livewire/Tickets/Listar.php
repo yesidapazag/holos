@@ -23,7 +23,7 @@ class Listar extends Component
     use WithPagination;
 
     public $tituloPagina, $tituloModal;
-    public $search, $from, $to;
+    public $search, $from, $to, $estadosTicket, $idEstadoTicket;
     public $crud, $user;
 
     public $servicios;
@@ -35,11 +35,12 @@ class Listar extends Component
 
     public function mount(Request $request) : void {
         $this->mdlId = "mdl-ticket";
-        $this->search = "";
+        $this->search = $idEstadoTicket = "";
         $this->tituloPagina = "Listado de Tickets";
         $this->crud = $request->attributes->get('permisos');
         $this->user = Empleado::find(auth()->user()->id);
         $this->serviciosOtm = Servicio::where('realizaOtm', 1)->pluck('id')->toArray();
+        $this->estadosTicket = select_values('otm_ticket_estados', 'descripcion', ['flag', 1], ["descripcion", "asc"]);
 
         $this->from = Carbon::now()->subDays(6)->format('Y-m-d');
         $this->to = Carbon::now()->format('Y-m-d');
@@ -199,6 +200,9 @@ class Listar extends Component
         $this->to = $end;
         $this->resetPage();
     }
+    function updatedSearch($value) : void {
+        $this->resetPage();
+    }
     public function render()
     {
         $usr = User::find(auth()->user()->id);
@@ -207,6 +211,18 @@ class Listar extends Component
                             ->when(!in_array($this->user->servicioId, $this->serviciosOtm) && 
                                 !$usr->hasRole('Administrador'), function($q){
                                 $q->where('idServicio', $this->user->servicioId);
+                            })
+                            ->when(!empty($this->search), function($q){
+                                $q->where(function($qq){
+                                    $qq->where('numero', 'like', '%'.intval($this->search).'%')
+                                    ->orWhere('equipo', 'like', '%'.$this->search.'%')
+                                    ->orWhere('detalleProblema', 'like', '%'.$this->search.'%');
+                                })->orWhereHas('servicio', function($s){
+                                    $s->where('descripcion', 'like', '%'.$this->search.'%');
+                                });
+                            })
+                            ->when(!empty($this->idEstadoTicket), function($q){
+                                $q->where('idEstadoTicket', $this->idEstadoTicket);
                             })
                             ->where(DB::raw('DATE(fechaCreacion)'), '>=', $this->from)
                             ->where(DB::raw('DATE(fechaCreacion)'), '<=', $this->to)
