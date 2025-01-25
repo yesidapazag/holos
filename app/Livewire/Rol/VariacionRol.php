@@ -3,6 +3,7 @@
 namespace App\Livewire\Rol;
 
 use App\Models\Empleado;
+use App\Models\Parametros;
 use App\Models\Rol;
 use App\Models\RolDetalle;
 use App\Models\RolVariacion;
@@ -15,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
+use PhpParser\Builder\Param;
 
 class VariacionRol extends Component
 {
@@ -34,11 +36,14 @@ class VariacionRol extends Component
     public $modalDetalleId, $detalleVariacion;
 
     public $turnosMT = 0;
+    public $registros = 0;
+    public $limiteRegistrosPorMes;
 
     public function mount(Request $request)
     {
         $this->user = Empleado::where('userId', auth()->user()->id)->first();
         $this->crud = $request->attributes->get('permisos');
+        $this->limiteRegistrosPorMes = intval(Parametros::find(7)->valor);
         $this->tituloPagina = "Solicitud de variacion de rol de trabajo";
         $this->modalDetalleId = 'mdl-detalle';
         $this->turnos = select_values('turno', 'abrev', [], ['abrev', 'asc']);
@@ -67,6 +72,11 @@ class VariacionRol extends Component
     function changeYearMonth() {
         $this->turnosProgramados = $this->turnosProgramados();
         $this->turnosMT = $this->turnosProgramados->where('turno', 'MT')->count();
+        $this->registros = RolVariacion::where([
+                'anio' => $this->variacion->anio, 
+                'mes' => $this->variacion->mes,
+                'empleadoId' => $this->user->id
+                ])->count();
         $this->detalle = [];
 
         $this->minDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->startOfMonth()->toDateString();

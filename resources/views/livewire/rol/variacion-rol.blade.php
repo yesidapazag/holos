@@ -164,6 +164,21 @@
     </div>
     <x-modal :modalTitulo="$tituloModal" tipo="modal-lg">
         <div class="row">
+            <div class="alert alert-info" role="alert">
+                <div class="alert-body">
+                    <ul class="mb-0">
+                        <li>
+                            <small>La <b>cantidad maxima de papeletas</b> por mes es de <b>{{ $limiteRegistrosPorMes }}</b>, Registros actuales: {{ $registros }}</small><br/>
+                        </li>
+                        @if ($turnosMT > 0)
+                            <li>
+                                <small>La <b>cantidad maxima de turnos MT</b> por mes es de <b>10</b>, Turnos MT actuales: {{ $turnosMT }}</small><br/>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+            </div>
+                
             <div class="col-sm-5">
                 <x-form-select 
                     lcol='3'
@@ -196,14 +211,7 @@
                     wire:model='variacion.justificante'/> 
             </div>
             <div class="col-sm-7">
-                @if ($turnosMT > 0)
-                    <div class="alert alert-warning" role="alert">
-                        <div class="alert-body">
-                            <small>La <b>cantidad maxima de turnos MT</b> por mes es de <b>10</b></small><br/>
-                            <small>Turnos MT actuales: {{ $turnosMT }}</small>
-                        </div>
-                    </div>
-                @endif
+                
                 <table class="mb-1">
                     <tr>
                         <td><label class="form-label" for="sFecha">Fecha</label></td>
@@ -277,8 +285,21 @@
                 </div>
             </div>
         </div>
+        @slot('modalFooter')
+            @if (
+                    (empty($variacion->id) && $registros < $limiteRegistrosPorMes) || 
+                    (!empty($variacion->id) && ($registros-1) < $limiteRegistrosPorMes)
+                )
+                <button class="btn btn-relief-primary waves-effect" type="button" wire:click="guardar" wire:loading.attr="disabled">
+                    <span wire:loading wire:target="guardar" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <x-icon icon="floppy-disk"/> 
+                    <span class="ml-25 align-middle">Guardar</span>
+                </button>
+            @endif
+        @endslot
     </x-modal>
     <x-modal modalTitulo="Detalles de solicitud" :modalId="$modalDetalleId">
+
         <div class="table-responsive">
             <table class="table table-responsive table-sm">
                 <tr>
