@@ -28,11 +28,10 @@ class ProductoRepository{
                             }])->get();
         return $productos;
     }
-    function searchProduct($servicio, $search) : Collection {
+    function searchProduct($search) : Collection {
         return $this->model::when(!empty($search), function($q) use ($search){
                                 $q->search($search);
                             })
-                            ->where('idServicio', $servicio)
                             ->with('unidadMedida','tipo')
                             ->get();
     }

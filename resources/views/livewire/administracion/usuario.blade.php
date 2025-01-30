@@ -202,18 +202,22 @@
             </div>
             <div class="col-sm-4">
                 <x-divider text="Roles" />
-                
-                @foreach ($roles as $key => $role)
-                    <div class="form-check mb-1">
-                        <input 
-                            wire:model.live="selectedRoles" 
-                            value="{{ $key }}" 
-                            class="form-check-input" 
-                            type="checkbox" 
-                            id="role{{ $key }}">
-                        <label class="form-check-label" for="role{{ $key }}" > {{ $role }} </label>
+                <div class="row">
+                    @foreach ($roles as $key => $role)
+                    <div class="col-sm-6">
+                        <div class="form-check" style="margin-bottom: 0.2rem">
+                            <input 
+                                wire:model.live="selectedRoles" 
+                                value="{{ $key }}" 
+                                class="form-check-input" 
+                                type="checkbox" 
+                                id="role{{ $key }}">
+                            <label class="form-check-label" for="role{{ $key }}" > {{ $role }} </label>
+                        </div>
                     </div>
-                @endforeach
+                    @endforeach
+                </div>
+                
 
             </div>
         </div>

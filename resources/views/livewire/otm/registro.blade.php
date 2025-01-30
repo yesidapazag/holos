@@ -651,6 +651,7 @@
                 //containerCssClass: 'rounded-0',
                 language: "es",
                 //dropdownParent: $('#mdl-otm .modal-body'),
+                minimumInputLength: 3,
                 ajax: {
                     url: "{{ route('producto.buscar') }}",
                     dataType: 'json',

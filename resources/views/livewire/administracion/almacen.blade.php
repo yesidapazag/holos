@@ -26,7 +26,7 @@
                             <thead>
                                 <tr>
                                     <th>Descripción</th>
-                                    <th>Servicio</th>
+                                    {{-- <th>Servicio</th> --}}
                                     <th>Estado</th>
                                     <th></th>
                                 </tr>
@@ -36,7 +36,7 @@
                                     @foreach ($almacenes as $item)
                                         <tr @class(['text-danger' => (!$item->esActivo)])>
                                             <td>{{ $item->descripcion }}</td>
-                                            <td>{{ $item->servicio?->descripcion }}</td>
+                                            {{-- <td>{{ $item->servicio?->descripcion }}</td> --}}
                                             <td>
                                                 @if ($item->esActivo == 1)
                                                     <span class="badge rounded-pill badge-light-success me-1">Activo</span>    
@@ -87,11 +87,15 @@
     <x-modal :modalTitulo="$modalTitle" guardar="store">
 
         <x-form-input type="text" label="Nombre" model="almacen.descripcion" wire:model="almacen.descripcion" />
-        <x-form-select label="Servicio" :datas="$servicios" model="almacen.idServicio" wire:model="almacen.idServicio" />
+        {{-- <x-form-select label="Servicio" :datas="$servicios" model="almacen.idServicio" wire:model="almacen.idServicio" /> --}}
 
         <div class="form-check form-check-inline">
-            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" wire:model="almacen.esActivo">
+            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" wire:model.live="almacen.esActivo">
             <label class="form-check-label" for="inlineCheckbox1">Almacen activo</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="inlineCheckbox2" wire:model.live="almacen.saldos">
+            <label class="form-check-label" for="inlineCheckbox2">Controla Stock</label>
         </div>
     </x-modal>
 </x-content-body>

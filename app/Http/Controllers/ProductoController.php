@@ -24,4 +24,14 @@ class ProductoController extends Controller
             'items' => $productos
         ]);
     }
+    function searchProducto(Request $request) {
+        $buscar = $request->get('q');
+
+        $productos = $this->productoService->searchProducto($buscar);
+
+        return response()->json([
+            'total_count' => count($productos),
+            'items' => $productos
+        ]);
+    }
 }

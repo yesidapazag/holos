@@ -49,4 +49,23 @@ class ProductoService{
         })->toArray(); */
         return $productos;
     }
+    function searchProducto($buscar) : array {
+        $productos = $this->productoRepository->searchProduct($buscar);
+
+        $productos = $productos->map(function($item){
+            $resp['id']             = $item->id;
+            $resp['text']           = '('.$item->codigo.') '.$item->descripcion;
+            $resp['marca']          = $item->marca;
+            $resp['codigo']         = $item->codigo;
+            $resp['nombre']         = $item->descripcion;
+            $resp['idUnidadMedida'] = $item->unidadMedida->id;
+            $resp['unidadMedida']   = $item->unidadMedida->descripcion;
+            $resp['idTipoProducto'] = $item->tipo->id;
+            $resp['tipo']           = $item->tipo->descripcion;
+            $resp['precio']         = $item->precio;
+
+            return $resp;
+        })->toArray();
+        return $productos;
+    }
 }

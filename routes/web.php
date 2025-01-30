@@ -111,6 +111,7 @@ Route::group(['middleware'=> 'auth'],function() {
 
     Route::prefix('producto')->group(function () {
         Route::get('buscar', [App\Http\Controllers\ProductoController::class, 'buscarProducto'])->name('producto.buscar');
+        Route::get('search', [App\Http\Controllers\ProductoController::class, 'searchProducto'])->name('producto.search');
     });
 
     Route::prefix('equipo')->group(function () {
@@ -127,7 +128,8 @@ Route::group(['middleware'=> 'auth'],function() {
     Route::prefix('almacen')->group(function () {
         Route::get('equipo', App\Livewire\Almacen\Equipo::class)->name('almacen.equipo');
         Route::get('productos', App\Livewire\Almacen\Producto::class)->name('almacen.productos');
-        
+        Route::get('entradas', App\Livewire\Almacen\Entradas::class)->name('almacen.entradas');
+        Route::get('salidas', App\Livewire\Almacen\Salidas::class)->name('almacen.salidas');
     });
     
 });
