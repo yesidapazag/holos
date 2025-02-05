@@ -26,8 +26,10 @@ class ProductoController extends Controller
     }
     function searchProducto(Request $request) {
         $buscar = $request->get('q');
+        $tipo = $request->get('t');
+        $idAlmacen = $request->get('a');
 
-        $productos = $this->productoService->searchProducto($buscar);
+        $productos = $this->productoService->searchProducto($buscar, $tipo, $idAlmacen);
 
         return response()->json([
             'total_count' => count($productos),

@@ -82,3 +82,10 @@
 .main-menu.menu-dark .navigation > li.active > a {
     box-shadow: inherit !important;
 }
+.select2-container--classic .select2-selection--single, .select2-container--default .select2-selection--single {
+    min-height: 2.114rem;
+    padding: 0px;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 16px;
+}

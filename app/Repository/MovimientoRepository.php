@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Repository;
 
 use App\Models\Movimiento;
@@ -18,5 +17,11 @@ class MovimientoRepository
     }
     function getById(int $id) : Movimiento | null {
         return $this->model::find($id);
+    }
+    function getLastByNumber(string $type) : Movimiento | null {
+        return $this->model::where('tipoMov', $type)->orderBy('numero', 'desc')->first();
+    }
+    function getPaginate(string $type) {
+        return $this->model->where('tipoMov', $type)->paginate(10);
     }
 }

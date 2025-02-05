@@ -3,20 +3,211 @@
 namespace App\Service;
 
 use App\Models\Movimiento;
+use App\Repository\AlmacenRepository;
+use App\Repository\EmpleadoRepository;
+use App\Repository\MovimientoDetalleRepository;
 use App\Repository\MovimientoRepository;
+use App\Repository\SaldoRepository;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class MovimientoService
 {
     private MovimientoRepository $repository;
+    private EmpleadoRepository $empleadoRepository;
+    private MovimientoDetalleRepository $movimientoDetalleRepository;
+    private SaldoRepository $saldoRepository;
+    private AlmacenRepository $almacenRepository;
 
-    public function __construct(MovimientoRepository $repository)
-    {
+    public function __construct(
+        MovimientoRepository $repository, 
+        EmpleadoRepository $empleadoRepository,
+        MovimientoDetalleRepository $movimientoDetalleRepository,
+        SaldoRepository $saldoRepository,
+        AlmacenRepository $almacenRepository
+    ){
         $this->repository = $repository;
+        $this->empleadoRepository = $empleadoRepository;
+        $this->movimientoDetalleRepository = $movimientoDetalleRepository;
+        $this->saldoRepository = $saldoRepository;
+        $this->almacenRepository = $almacenRepository;
     }
     function getInstance() : Movimiento {
         return $this->repository->getInstance();
     }
     function getById(int $id) : Movimiento | null {
         return $this->repository->getById($id);
+    }
+    function getDetallesById(int $id) : array {
+        return $this->movimientoDetalleRepository->getDetallesByIdMovimiento($id)->map(function($item){
+            $resp['id']             = $item->id;
+            $resp['idMovimiento']   = $item->idMovimiento;
+            $resp['idProducto']     = $item->idProducto;
+            $resp['nombre']         = $item->producto->descripcion;
+            $resp['codigo']         = $item->producto->codigo;
+            $resp['tipo']           = $item->tipoProducto->descripcion;
+            $resp['idTipoProducto'] = $item->idTipoProducto;
+            $resp['idUnidadMedida'] = $item->idUnidadMedida;
+            $resp['unidadMedida']   = $item->unidadMedida->descripcion;
+            $resp['marca']          = $item->marca;
+            $resp['cantidad']       = $item->cantidad;
+            $resp['precio']         = $item->precio;
+            $resp['total']          = $item->total;
+            $resp['item']           = $item->item;
+            $resp['saldo']          = null;
+
+            return $resp;
+        })->toArray();
+    }
+    function getNext(string $type) : int {
+        $last = $this->repository->getLastByNumber($type);
+        if(!is_null($last))
+            return $last->numero + 1;
+        return 1;
+    }
+    /* function enStock(Movimiento $movimiento, array $item, $initialiIdMovimiento) : void {
+        $idAlmacen = $movimiento->tipoMov == 'S' ? $movimiento->idAlmacenOrigen : $movimiento->idAlmacenDestino;
+        $stock = $this->saldoRepository->getSaldo($idAlmacen, $item['idProducto']);
+        //si existe el producto en el almacen se actualiza la cantidad
+        if(!is_null($stock)){
+            if($movimiento->tipoMov == 'S'){
+                $cantidad = $stock->cantidad - $item['cantidad'];
+            }else{
+                $cantidad = $stock->cantidad + $item['cantidad'];
+            }
+            $stock->cantidad = $cantidad;
+            $stock->save();
+        }else{//si no existe el producto en el almacen se registra el producto
+            $this->saldoRepository->create([
+                'idAlmacen'         => $idAlmacen, 
+                'idProducto'        => $item['idProducto'],
+                'idUnidadMedida'    => $item['idUnidadMedida'],
+                'idTipoProducto'    => $item['idTipoProducto'],
+                'marca'             => $item['marca'],
+                'precio'            => $item['precio'],
+                'cantidad'          => $item['cantidad'],
+            ]);
+        }
+        //cuando el movimiento es distribucion se debe restar la cantidad del almacen origen 
+        // y sumarlo en el almacen destino
+        $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
+        if($movimiento->tipoMov == 'S' && $movimiento->idTipoMovimiento == 2 && $almacenDestino->saldos == 1){ //tambien se valida que el almacen destino maneje saldos
+            $stock2 = $this->saldoRepository->getSaldo($movimiento->idAlmacenDestino, $item['idProducto']);
+            if(!is_null($stock2)){
+                $stock2->cantidad = $stock2->cantidad + $item['cantidad'];
+                $stock2->save();
+            }else{
+                $this->saldoRepository->create([
+                    'idAlmacen'         => $movimiento->idAlmacenDestino, 
+                    'idProducto'        => $item['idProducto'],
+                    'idUnidadMedida'    => $item['idUnidadMedida'],
+                    'idTipoProducto'    => $item['idTipoProducto'],
+                    'marca'             => $item['marca'],
+                    'precio'            => $item['precio'],
+                    'cantidad'          => $item['cantidad'],
+                ]);
+            }
+        }
+    } */
+   function enStock(int $idAlmacen, array $item, string $tipoMov, int $cantidad) : void {
+        $where = [
+            'idAlmacen' => $idAlmacen,
+            'idProducto' => $item['idProducto']
+        ];
+        $this->saldoRepository->updateOrCreate(
+            $where,
+            [
+                'idUnidadMedida'    => $item['idUnidadMedida'],
+                'idTipoProducto'    => $item['idTipoProducto'],
+                'marca'             => $item['marca'],
+                'precio'            => $item['precio'],
+                'cantidad'          => $tipoMov == 'S' ? DB::raw('cantidad - '.$cantidad) : DB::raw('cantidad + '.$cantidad)
+            ]
+        );
+   }
+    function storeDetalles(Movimiento $movimiento, array $detalles, int | null $initialiIdMovimiento) : void {
+
+        if(!is_null($initialiIdMovimiento))
+            $this->movimientoDetalleRepository->deleteRemovedItems($movimiento->id, collect($detalles)->pluck('id')->filter()->toArray());
+
+        foreach ($detalles as $i => $value) {
+            $item = [
+                'idMovimiento'      => $movimiento->id,
+                'idProducto'        => $value['idProducto'],
+                'idUnidadMedida'    => $value['idUnidadMedida'],
+                'idTipoProducto'    => $value['idTipoProducto'],
+                'marca'             => $value['marca'],
+                'cantidad'          => $value['cantidad'],
+                'precio'            => $value['precio'],
+                'total'             => $value['total'],
+                'item'              => ($i + 1)
+            ];
+
+            if(empty($value['id'])){
+                
+                if($movimiento->tipoMov == 'S'){
+                    $idAlmacen = $movimiento->idAlmacenOrigen;    
+                    //si el movimiento es distribucion
+                    if($movimiento->idTipoMovimiento == 2){
+                        $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
+                        if($almacenDestino->saldos == 1){ //si el almacen destino maneja saldos
+                            $this->enStock($almacenDestino->id, $value, 'E', $value['cantidad']);            
+                        }
+                    }
+                }else{
+                    $idAlmacen = $movimiento->idAlmacenDestino;
+                }
+                $this->enStock($idAlmacen, $value, $movimiento->tipoMov, $value['cantidad']);
+            }else{
+                $itemRegistrado = $this->movimientoDetalleRepository->getById($value['id']);
+                $cantidad = abs($value['cantidad']- $itemRegistrado->cantidad);
+                if($movimiento->tipoMov == 'S'){
+
+                }else{
+                    
+                }
+            }
+
+            $whereUpdate = ['id' => ($value['id'] == '' ? null : $value['id'])];
+            $this->movimientoDetalleRepository->updateOrCreate($whereUpdate, $item);
+            //$this->enStock($movimiento, $item, $initialiIdMovimiento);
+        }
+    }
+    function store(Movimiento $movimiento, array $detalles) : array {
+        DB::beginTransaction();
+
+        try {
+            $initialiIdMovimiento = null;
+            if(!is_null($movimiento->id) && $movimiento->id != ""){
+                $message = "Actualizado con exito";
+                $initialiIdMovimiento = $movimiento->id;
+            }else{
+                $empleado = $this->empleadoRepository->findByUserId(Auth()->user()->id);
+                $message = "Registrado con exito";
+                $movimiento->esActivo = 1;
+                /* $movimiento->idOtm = null; */
+                $movimiento->idRegistra = $empleado->id;
+                $movimiento->numero = $this->getNext($movimiento->tipoMov);
+            }
+
+            $movimiento->observaciones = $movimiento->observaciones ?? '';
+            $movimiento->total = collect($detalles)->sum('total');
+            $movimiento->save();
+
+            $this->storeDetalles($movimiento, $detalles, $initialiIdMovimiento);
+
+            $resp["type"] = 'success';
+            $resp["message"] = $message;
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $resp["type"] = 'error';
+            $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
+        }
+        return $resp;
+    }
+    function getPaginate(string $type){
+        return $this->repository->getPaginate($type);
     }
 }

@@ -16,16 +16,16 @@ class ProductoRepository{
         $this->saldo = $saldo;
     }
 
-    function buscarProductoFromSaldo($servicio, $buscar) : Collection {
+    function buscarProductoFromSaldo($buscar, $idAlmacen) : Collection {
         $productos = $this->saldo::where('cantidad', '<>', 0)
-                            ->whereHas('almacen', function($q) use ($servicio){
-                                $q->where('idServicio', $servicio);
-                            })->whereHas('producto', function($q) use ($buscar){
+                            ->where('idAlmacen', $idAlmacen)
+                            ->whereHas('producto', function($q) use ($buscar){
                                 $q->search($buscar);
                             })
                             ->with(['tipoProducto','unidadMedida','producto' => function($q) use ($buscar){
                                 $q->search($buscar);
-                            }])->get();
+                            }])
+                            ->limit(100)->get();
         return $productos;
     }
     function searchProduct($search) : Collection {
@@ -33,6 +33,7 @@ class ProductoRepository{
                                 $q->search($search);
                             })
                             ->with('unidadMedida','tipo')
+                            ->limit(100)
                             ->get();
     }
 }
