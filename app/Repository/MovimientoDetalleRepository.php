@@ -19,10 +19,13 @@ class MovimientoDetalleRepository
         return $this->model->where('idMovimiento', $id)->with(['producto','unidadMedida','tipoProducto'])->get();
     }
     function getById($id) : MovimientoDetalle | null {
-        return $this->model->find($id)->with(['producto','unidadMedida','tipoProducto']);
+        return $this->model->with(['producto','unidadMedida','tipoProducto'])->find($id);
     }
-    function deleteRemovedItems($idMovimiento, $idsDetalle) : void {
-        $this->model->where('idMovimiento', $idMovimiento)
-        ->whereNotIn('id', $idsDetalle)->delete();
+    function deleteByIdMovimiento(int $id) : void {
+        $this->model->where('idMovimiento', $id)->delete();
+    }
+    function getRemovedItemsFromForm($idMovimiento, $idsDetalle) : array {
+        return $this->model->where('idMovimiento', $idMovimiento)
+        ->whereNotIn('id', $idsDetalle)->get()->toArray();
     }
 }

@@ -127,8 +127,10 @@ class MovimientoService
    }
     function storeDetalles(Movimiento $movimiento, array $detalles, int | null $initialiIdMovimiento) : void {
 
-        if(!is_null($initialiIdMovimiento))
-            $this->movimientoDetalleRepository->deleteRemovedItems($movimiento->id, collect($detalles)->pluck('id')->filter()->toArray());
+        if(!is_null($initialiIdMovimiento)){
+            $removedItems = $this->movimientoDetalleRepository->getRemovedItemsFromForm($movimiento->id, collect($detalles)->pluck('id')->filter()->toArray());
+            $this->removeItemsForStock($movimiento, $removedItems);
+        }
 
         foreach ($detalles as $i => $value) {
             $item = [
@@ -144,28 +146,36 @@ class MovimientoService
             ];
 
             if(empty($value['id'])){
+                $idAlmacen = $movimiento->tipoMov == 'S' ? $movimiento->idAlmacenOrigen : $movimiento->idAlmacenDestino;
+                $this->enStock($idAlmacen, $value, $movimiento->tipoMov, $value['cantidad']);
+                //si el movimiento es distribucion y este movimiento solo esta habilitado para salidas
+                if($movimiento->idTipoMovimiento == 2){
+                    $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
+                    if($almacenDestino->saldos == 1){ //si el almacen destino maneja saldos
+                        $this->enStock($almacenDestino->id, $value, 'E', $value['cantidad']);            
+                    }
+                }
                 
-                if($movimiento->tipoMov == 'S'){
-                    $idAlmacen = $movimiento->idAlmacenOrigen;    
-                    //si el movimiento es distribucion
+            }else{
+                $itemRegistrado = $this->movimientoDetalleRepository->getById($value['id']);
+                $cantidad = abs($value['cantidad'] - $itemRegistrado->cantidad);
+
+                if($cantidad != 0){
+                    $tipoMov = $movimiento->tipoMov;
+                    if($itemRegistrado->cantidad > $value['cantidad']){
+                        $tipoMov = $tipoMov == 'S' ? 'E' : 'S';
+                    }
+                    $idAlmacen = $movimiento->tipoMov == 'S' ? $movimiento->idAlmacenOrigen : $movimiento->idAlmacenDestino;
+                    $this->enStock($idAlmacen, $value, $tipoMov, $cantidad);
+                    //si el movimiento es distribucion y este movimiento solo esta habilitado para salidas
                     if($movimiento->idTipoMovimiento == 2){
                         $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
                         if($almacenDestino->saldos == 1){ //si el almacen destino maneja saldos
-                            $this->enStock($almacenDestino->id, $value, 'E', $value['cantidad']);            
+                            $this->enStock($almacenDestino->id, $value, ($tipoMov == 'E' ? 'S' : 'E'), $cantidad);            
                         }
                     }
-                }else{
-                    $idAlmacen = $movimiento->idAlmacenDestino;
                 }
-                $this->enStock($idAlmacen, $value, $movimiento->tipoMov, $value['cantidad']);
-            }else{
-                $itemRegistrado = $this->movimientoDetalleRepository->getById($value['id']);
-                $cantidad = abs($value['cantidad']- $itemRegistrado->cantidad);
-                if($movimiento->tipoMov == 'S'){
 
-                }else{
-                    
-                }
             }
 
             $whereUpdate = ['id' => ($value['id'] == '' ? null : $value['id'])];
@@ -204,6 +214,48 @@ class MovimientoService
             DB::rollback();
             $resp["type"] = 'error';
             $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
+        }
+        return $resp;
+    }
+    function removeItemsForStock(Movimiento $movimiento, array $detalles) : void {
+        foreach ($detalles as $item) {
+            $idAlmacen = $movimiento->tipoMov == 'S' ? $movimiento->idAlmacenOrigen : $movimiento->idAlmacenDestino;
+            $tipoMov = $movimiento->tipoMov == 'E' ? 'S' : 'E';
+            $this->enStock($idAlmacen, $item, $tipoMov, $item['cantidad']);
+            //si el movimiento es distribucion y este movimiento solo esta habilitado para salidas
+            if($movimiento->idTipoMovimiento == 2){
+                $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
+                if($almacenDestino->saldos == 1){ //si el almacen destino maneja saldos
+                    $this->enStock($almacenDestino->id, $item, ($tipoMov == 'E' ? 'S' : 'E'), $item['cantidad']);
+                }
+            }
+        }
+    }
+    function delete($id) : array {
+        DB::beginTransaction();
+
+        try {
+            $movimiento = $this->repository->getById($id);
+
+            if(is_null($movimiento)){
+                $resp["type"] = 'error';
+                $resp["message"] = 'No encontrado';
+            }else{
+                $detalles = $this->movimientoDetalleRepository->getDetallesByIdMovimiento($id)->toArray();
+                $this->removeItemsForStock($movimiento, $detalles);
+
+                $this->movimientoDetalleRepository->deleteByIdMovimiento($id);
+                $movimiento->esActivo = 0;
+                $movimiento->save();
+                $resp["type"] = 'success';
+                $resp["message"] = 'Eliminado con exito';
+            }
+            DB::commit();
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            $resp["type"] = 'error';
+            $resp["message"] = 'No se pudo eliminar';
         }
         return $resp;
     }

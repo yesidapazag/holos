@@ -22,6 +22,6 @@ class MovimientoRepository
         return $this->model::where('tipoMov', $type)->orderBy('numero', 'desc')->first();
     }
     function getPaginate(string $type) {
-        return $this->model->where('tipoMov', $type)->paginate(10);
+        return $this->model->where('tipoMov', $type)->orderBy('id', 'desc')->paginate(10);
     }
 }

@@ -58,23 +58,26 @@
                                             <td>{{ $item->total }}</td>
                                             <td>
                                                 <div class="btn-group">
-                                                    @if ($crud['editar'])
-                                                        <button type="button" 
-                                                            class="btn btn-icon btn-flat-primary btn-sm waves-effect pt-0 pb-0" 
-                                                            title="Editar"
-                                                            wire:click='showModal({{ $item->id }})'
-                                                        >
-                                                            <i class="fa-solid fa-pen-to-square"></i>
-                                                        </button>
-                                                    @endif
-                                                    @if ($crud['eliminar'])
-                                                        <button type="button" 
-                                                            class="btn btn-icon btn-flat-danger btn-sm waves-effect pt-0 pb-0" 
-                                                            title="Eliminar"
-                                                            onclick="confirmar({{ $item->id }})"
-                                                        >
-                                                            <i class="fa-solid fa-trash-can"></i>
-                                                        </button>
+                                                    @if ($item->esActivo == 1)
+                                                        @if ($crud['editar'])
+                                                            <button type="button" 
+                                                                class="btn btn-icon btn-flat-primary btn-sm waves-effect"
+                                                                style="padding-top: 3px; padding-bottom: 3px;"
+                                                                title="Editar"
+                                                                wire:click='showModal({{ $item->id }})'
+                                                            >
+                                                                <x-icon icon="edit"/>
+                                                            </button>
+                                                        @endif
+                                                        @if ($crud['eliminar'])
+                                                            <button type="button" 
+                                                                class="btn btn-icon btn-flat-danger btn-sm waves-effect pt-0 pb-0" 
+                                                                title="Eliminar"
+                                                                onclick="confirmar({{ $item->id }})"
+                                                            >
+                                                                <x-icon icon="ban"/>
+                                                            </button>
+                                                        @endif
                                                     @endif
                                                 </div>
                                             </td>
@@ -125,7 +128,8 @@
                     <x-form-select label="Origen" 
                         :datas="$origenes" 
                         model="movimiento.idAlmacenOrigen" 
-                        wire:model.live="movimiento.idAlmacenOrigen" 
+                        wire:model="movimiento.idAlmacenOrigen" 
+                        wire:change="changeAlmacenOrigen"
                         lcol="0"
                     />
                 </fieldset>
@@ -253,7 +257,7 @@
 
         }).then((result) => {
             if (result.isConfirmed) {
-                @this.eliminar(id);
+                @this.delete(id);
             }
         });
     }
@@ -318,9 +322,12 @@
             });
 
             
-            if(datas[i].idProducto != null){
+            if(datas[i].idProducto != null && datas[i].idProducto != ''){
                 var newOption = new Option('('+datas[i].codigo+') '+datas[i].nombre, datas[i].idProducto, true, true);
                 selectItem.append(newOption).trigger('change');
+            }
+            if(datas[i].id != null){
+                selectItem.prop('disabled', true);
             }
         }
     }

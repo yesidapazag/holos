@@ -114,6 +114,12 @@ class Movimiento extends Component
             }
         }
     }
+    function changeAlmacenOrigen() : void {
+        if($this->movimiento->tipoMov == 'S'){
+            $this->detalles = [];
+            $this->dispatch('initSelect2itemsProducto', $this->detalles);
+        }
+    }
 
 
     function showModal($id = "") : void {
@@ -221,6 +227,9 @@ class Movimiento extends Component
         if($resp['type'] == 'success') $this->hideModal();
 
         $this->dispatch('alert', $resp);
+    }
+    function delete($id){
+        $this->dispatch('alert', $this->service->delete($id));
     }
 
     public function render()
