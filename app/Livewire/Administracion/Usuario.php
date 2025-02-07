@@ -4,6 +4,7 @@ namespace App\Livewire\Administracion;
 
 use App\Models\Empleado;
 use App\Models\User;
+use App\Service\AlmacenService;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -18,13 +19,23 @@ class Usuario extends Component
     public $empleado, $usuario, $actualizaCredenciales, $usuarioPassword;
     public $selectedRoles;
     public $crud;
-    public $search;
+    public $search, $idDepartamento;
+    public array $departamentos, $almacenes, $selectedAlmacenes;
+    public $modalAlmanesTitle, $modalAlmacenesId;
+
+    private AlmacenService $almacenService;
+    function boot(AlmacenService $almacenService) : void {
+        $this->almacenService = $almacenService;
+    }
 
     function mount(HttpRequest $request) : void {
         $this->crud = $request->attributes->get('permisos');
         $this->servicios = collect();
-
+        $this->departamentos = select_values('departamento_hospital', 'descripcion', [], ["descripcion", "asc"]);
         $this->search = "";
+        $this->modalAlmanesTitle = "Asignar almacenes";
+        $this->modalAlmacenesId = "mdlAlmacenes";
+        $this->almacenes = $this->almacenService->getAlmacenWithStockControl();
 
         $this->reseteaDatos();
     }
@@ -59,6 +70,13 @@ class Usuario extends Component
     function cierraModal(){
         $this->dispatch('closeModal');
     }
+    function showMdlAlmacenes(int $id) : void {
+        $this->selectedAlmacenes = [];
+        $this->dispatch('openModal', $this->modalAlmacenesId);
+    }
+    function hideMdlAlmacenes(){
+        $this->dispatch('closeModal', $this->modalAlmacenesId);
+    }
     function changeDepartamento($departamentoId, $init = false) : void {
         $this->servicios = select_values('servicio', 'descripcion', ['departamentoId', $departamentoId], ['descripcion', 'asc']);
         /* $this->servicios = Servicio::where('departamentoId', $departamentoId)->get(); */
@@ -84,6 +102,7 @@ class Usuario extends Component
             'empleado.servicioId'       => 'required',
             'usuario.username'          => '',
             'usuarioPassword'           => '',
+            'selectedAlmacenes'         => '',
         ];
         if($this->actualizaCredenciales){
             $rules['usuario.username'] = ['required', 'unique:users,username'.(!is_null($this->usuario->id) ? ','.$this->usuario->id : '')];
@@ -175,7 +194,10 @@ class Usuario extends Component
     public function render()
     {
         $empleados      = Empleado::search($this->search)
-                                ->with(['area','servicio'])
+                                ->with(['area','servicio','user'])
+                                ->when(!empty($this->idDepartamento), function($query){
+                                    return $query->where('departamentoId', $this->idDepartamento);
+                                })
                                 ->where('id', '<>', 1)
                                 ->orderBy('id', 'desc')
                                 ->paginate(10);

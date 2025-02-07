@@ -75,10 +75,8 @@ class AlmacenService{
     function getAlmacenWithStockControl() : array {
         $almacenes = $this->almacenRepository->getAlmacenWithStockControl();
         $resp = [];
-
         foreach ($almacenes as $almacen)
             $resp[$almacen->id] = $almacen->descripcion;
-
         return $resp;
     }
 }

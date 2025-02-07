@@ -47,7 +47,7 @@
                             <tbody>
                                 @if ($movimientos->count())
                                     @foreach ($movimientos as $item)
-                                        <tr @class(['text-decoration-line-through text-danger' => $item->esActivo === 0])>
+                                        <tr @class(['text-decoration-line-through text-danger' => !is_null($item->deleted_at)])>
                                             <td>{{ $item->fecha }}</td>
                                             <td>{{ $item->getNumberStr() }}</td>
                                             @if ($type == 'S')
@@ -58,7 +58,7 @@
                                             <td>{{ $item->total }}</td>
                                             <td>
                                                 <div class="btn-group">
-                                                    @if ($item->esActivo == 1)
+                                                    @if (is_null($item->deleted_at))
                                                         @if ($crud['editar'])
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-primary btn-sm waves-effect"
@@ -116,12 +116,14 @@
         </div>
         <div class="row mb-1">
             <div class="col-sm-4">
-                <x-form-select label="Tipo movimiento" 
-                    :datas="$tiposMovimiento" 
-                    model="movimiento.idTipoMovimiento" 
-                    wire:model.live="movimiento.idTipoMovimiento" 
-                    lcol="0"
-                />
+                <fieldset @disabled(!is_null($movimiento->id))>
+                    <x-form-select label="Tipo movimiento" 
+                        :datas="$tiposMovimiento" 
+                        model="movimiento.idTipoMovimiento" 
+                        wire:model.live="movimiento.idTipoMovimiento"
+                        lcol="0"
+                    />
+                </fieldset>
             </div>
             <div class="col-sm-4">
                 <fieldset @disabled($toggleOrigen)>
@@ -249,7 +251,7 @@
 <script>
     function confirmar(id = "") {
         Swal.fire({
-            text: '¿Seguro que desea eliminar el producto?',
+            text: '¿Seguro que desea anular el movimiento?',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Si, eliminar',

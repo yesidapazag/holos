@@ -16,10 +16,10 @@
                             <label class="form-label" for="basicInput">Buscar usuario</label>
                             <input type="text" class="form-control form-control-sm" id="basicInput" placeholder="Buscar..." wire:model.live.debounce.500ms="search">
                         </div>
-                        {{-- <div class="col-md-3">
+                        <div class="col-md-3">
                             <label class="form-label" for="basicInput">Departamento</label>
                             <x-select :datas="$departamentos" wire:model.live="idDepartamento"/>
-                        </div> --}}
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
@@ -32,8 +32,8 @@
                                     <th>Apellido Materno</th>
                                     <th>Nombres</th>
                                     <th>Profesión</th>
-                                    <th>Departamento</th>
-                                    <th>Servicio</th>
+                                    {{-- <th>Departamento</th>
+                                    <th>Servicio</th> --}}
                                     <th></th>
                                 </tr>
                             </thead>
@@ -46,22 +46,31 @@
                                             <td>{{ $item->apellidoMaterno }}</td>
                                             <td>{{ $item->nombres }}</td>
                                             <td>{{ $item->profesion?->descripcion }}</td>
-                                            <td>{{ $item->departamento?->descripcion }}</td>
-                                            <td>{{ $item->servicio?->descripcion }}</td>
+                                            {{-- <td>{{ $item->departamento?->descripcion }}</td>
+                                            <td>{{ $item->servicio?->descripcion }}</td> --}}
                                             <td>
                                                 <div class="btn-group">
                                                     @if ($crud['editar'])
                                                         <button type="button" 
-                                                            class="btn btn-icon btn-flat-success waves-effect" 
+                                                            class="btn btn-icon btn-flat-success waves-effect btn-sm" 
                                                             title="Editar"
                                                             wire:click='muestraModal({{ $item->id }})'
                                                         >
                                                             <i class="fa-solid fa-pen-to-square"></i>
                                                         </button>
+                                                        @if($item->user?->hasRole('Almacenero'))
+                                                            <button
+                                                                class="btn btn-icon btn-flat-dark waves-effect btn-sm" 
+                                                                title="Almacenes"
+                                                                wire:click='showMdlAlmacenes({{ $item->id }})'
+                                                            >
+                                                                <x-icon icon="database"/>
+                                                            </button>
+                                                        @endif
                                                     @endif
                                                     @if ($crud['eliminar'])
                                                         <button type="button" 
-                                                            class="btn btn-icon btn-flat-danger waves-effect" 
+                                                            class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                             title="Eliminar"
                                                             onclick="confirmar({{ $item->id }})"
                                                         >
@@ -221,8 +230,40 @@
 
             </div>
         </div>
-        
-
+    </x-modal>
+    <x-modal :modalTitulo="$modalAlmanesTitle" :modalId="$modalAlmacenesId" guardar="storeAlmacenes">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Almacén</th>
+                                <th style="width: 10px">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (count($almacenes) > 0)
+                                @foreach ($almacenes as $i => $item)
+                                    <tr>
+                                        <td>{{ $item }}</td>
+                                        <td class="text-center">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox{{ $i }}" wire:model="selectedAlmacenes" value="{{ $i }}">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach    
+                            @else
+                                <tr>
+                                    <td colspan="2">No se encontraron datos</td>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </x-modal>
 </x-content-body>
 

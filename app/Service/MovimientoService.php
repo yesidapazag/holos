@@ -18,6 +18,7 @@ class MovimientoService
     private MovimientoDetalleRepository $movimientoDetalleRepository;
     private SaldoRepository $saldoRepository;
     private AlmacenRepository $almacenRepository;
+    private $currentEmployee;
 
     public function __construct(
         MovimientoRepository $repository, 
@@ -31,6 +32,7 @@ class MovimientoService
         $this->movimientoDetalleRepository = $movimientoDetalleRepository;
         $this->saldoRepository = $saldoRepository;
         $this->almacenRepository = $almacenRepository;
+        $this->currentEmployee = $this->empleadoRepository->findByUserId(Auth()->user()->id);
     }
     function getInstance() : Movimiento {
         return $this->repository->getInstance();
@@ -191,12 +193,11 @@ class MovimientoService
             if(!is_null($movimiento->id) && $movimiento->id != ""){
                 $message = "Actualizado con exito";
                 $initialiIdMovimiento = $movimiento->id;
+                $movimiento->idModifica = $this->currentEmployee->id;
             }else{
-                $empleado = $this->empleadoRepository->findByUserId(Auth()->user()->id);
                 $message = "Registrado con exito";
-                $movimiento->esActivo = 1;
                 /* $movimiento->idOtm = null; */
-                $movimiento->idRegistra = $empleado->id;
+                $movimiento->idRegistra = $this->currentEmployee->id;
                 $movimiento->numero = $this->getNext($movimiento->tipoMov);
             }
 
@@ -245,8 +246,10 @@ class MovimientoService
                 $this->removeItemsForStock($movimiento, $detalles);
 
                 $this->movimientoDetalleRepository->deleteByIdMovimiento($id);
-                $movimiento->esActivo = 0;
+                $movimiento->idAnula = $this->currentEmployee->id;
                 $movimiento->save();
+                
+                $movimiento->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';
             }
