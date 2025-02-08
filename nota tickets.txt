@@ -74,3 +74,8 @@ ALTER TABLE otm_tickets
 ADD COLUMN numero integer unique DEFAULT NULL AFTER id;
 
 creacion de migracion y seeder para tablas de otm, esto para manejar de manera mas facil la creacion y modificacion de tablas
+
+ALTER TABLE movimiento MODIFY COLUMN nroRegistro VARCHAR(255) NULL DEFAULT NULL;
+ALTER TABLE movimiento MODIFY COLUMN proveedorRuc VARCHAR(255) NULL DEFAULT NULL;
+ALTER TABLE movimiento MODIFY COLUMN proveedorDesc VARCHAR(255) NULL DEFAULT NULL;
+ALTER TABLE movimiento MODIFY COLUMN idOtm bigint unsigned NULL DEFAULT NULL;
