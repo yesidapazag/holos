@@ -343,6 +343,8 @@ class MovimientoService
                 'salida' => $item->movimiento->tipoMov == 'S' ? $item->cantidad : '',
                 'ingreso' => $item->movimiento->tipoMov == 'E' ? $item->cantidad : '',
                 'saldo' => $saldo,
+                'tipo' => $item->movimiento->tipo->descripcion,
+                'origenDestino' => ($item->movimiento->origen->descripcion ?? '---').' / '.($item->movimiento->destino->descripcion ?? '---'),
                 /* 'observaciones' => $item->observaciones,
                 'idAlmacenOrigen' => $item->idAlmacenOrigen,
                 'idAlmacenDestino' => $item->idAlmacenDestino,

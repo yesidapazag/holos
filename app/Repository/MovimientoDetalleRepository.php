@@ -36,7 +36,7 @@ class MovimientoDetalleRepository
     
     function getKardex($idAlmacen, $idProducto, $from, $to) : EloquentCollection {
         return $this->model
-        ->with('movimiento.origen', 'movimiento.destino','producto')
+        ->with('movimiento.origen', 'movimiento.destino','movimiento.tipo','producto')
         ->whereHas('movimiento', function($q) use ($from, $to, $idAlmacen){
             $q->whereBetween('created_at', [$from, $to])
                 ->whereNull('deleted_at')

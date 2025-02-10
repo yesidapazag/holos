@@ -42,8 +42,8 @@
     </div>
     <div class="row mt-1">
         <div class="table-responsive" style="min-height: 300px">
-            <table class="table table-striped table-sm table-bordered table-hover">
-                <thead>
+            <table class="table table-striped table-sm table-bordered table-hover" style="font-size: 10px">
+                <thead class="table-dark">
                     <tr>
                         <th>FECHA</th>
                         <th>N° REGISTRO</th>
@@ -51,6 +51,8 @@
                         <th>SALIDA</th>
                         <th>SALDO</th>
                         <th>TIPO</th>
+                        <th>CONCEPTO</th>
+                        <th>ORIGEN/DESTINO</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -72,11 +74,13 @@
                                 <td>{{ $item['salida'] }}</td>
                                 <td>{{ $item['saldo'] }}</td>
                                 <td>{{ $item['tipoMov'] }}</td>
+                                <td>{{ $item['tipo'] }}</td>
+                                <td>{{ $item['origenDestino'] }}</td>
                             </tr>
                         @endforeach
                     @else
                         <tr>
-                            <td>No se encontraron registros</td>
+                            <td colspan="8">No se encontraron registros</td>
                         </tr>
                     @endif
                 </tbody>

@@ -30,4 +30,7 @@ class Movimiento extends Model
     function detalles() : HasMany {
         return $this->hasMany(MovimientoDetalle::class, 'idMovimiento');
     }
+    function tipo() : BelongsTo {
+        return $this->belongsTo(TipoMovimiento::class, 'idTipoMovimiento');
+    }
 }
