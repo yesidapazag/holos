@@ -79,3 +79,13 @@ ALTER TABLE movimiento MODIFY COLUMN nroRegistro VARCHAR(255) NULL DEFAULT NULL;
 ALTER TABLE movimiento MODIFY COLUMN proveedorRuc VARCHAR(255) NULL DEFAULT NULL;
 ALTER TABLE movimiento MODIFY COLUMN proveedorDesc VARCHAR(255) NULL DEFAULT NULL;
 ALTER TABLE movimiento MODIFY COLUMN idOtm bigint unsigned NULL DEFAULT NULL;
+
+--------------------------------
+
+insert into menu (`name`,`routeName`, `slug`, `icon`,`parentId`, `order`, `enabled`)
+values ('Reportes','reportes','reportes','bar-chart',null,99,1);
+
+insert into menu (`name`,`routeName`, `slug`, `icon`,`parentId`, `order`, `enabled`)
+values ('Almacen','reportes.almacen','reportes/almacen','circle',37,1,1);
+
+consultas para agregar menu, y tambien se tiene que agregar los permisos a admin y almacenero
