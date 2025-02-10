@@ -24,6 +24,7 @@ class Usuario extends Component
     public $modalAlmanesTitle, $modalAlmacenesId;
 
     private AlmacenService $almacenService;
+
     function boot(AlmacenService $almacenService) : void {
         $this->almacenService = $almacenService;
     }
@@ -36,7 +37,6 @@ class Usuario extends Component
         $this->modalAlmanesTitle = "Asignar almacenes";
         $this->modalAlmacenesId = "mdlAlmacenes";
         $this->almacenes = $this->almacenService->getAlmacenWithStockControl();
-
         $this->reseteaDatos();
     }
     function reseteaDatos() : void {
@@ -71,7 +71,8 @@ class Usuario extends Component
         $this->dispatch('closeModal');
     }
     function showMdlAlmacenes(int $id) : void {
-        $this->selectedAlmacenes = [];
+        $this->empleado = Empleado::find($id);
+        $this->selectedAlmacenes = $this->empleado->almacenes->pluck('id')->toArray();
         $this->dispatch('openModal', $this->modalAlmacenesId);
     }
     function hideMdlAlmacenes(){
@@ -156,6 +157,26 @@ class Usuario extends Component
             DB::commit();
             
             $this->cierraModal();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $resp["type"] = 'error';
+            $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
+        }
+        $this->dispatch('alert', $resp);
+    }
+    function storeAlmacenes() : void {
+        DB::beginTransaction();
+
+        try {
+            $this->empleado->almacenes()->sync($this->selectedAlmacenes);
+
+            $message = "Actualizado con exito";
+            $resp["type"] = 'success';
+            $resp["message"] = $message;
+
+            DB::commit();
+            
+            $this->hideMdlAlmacenes();
         } catch (\Exception $e) {
             DB::rollback();
             $resp["type"] = 'error';

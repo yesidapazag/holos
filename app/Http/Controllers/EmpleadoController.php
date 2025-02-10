@@ -21,6 +21,16 @@ class EmpleadoController extends Controller
             'results' => $this->empleadoService->buscarEmpleado($buscar)
         ]);
     }
+    function searchEmployee(Request $request) {
+        $search = is_null($request->get('q')) ? '' : $request->get('q');
+        
+        $items = $this->empleadoService->buscarEmpleado($search);
+
+        return response()->json([
+            'items' => $items,
+            'total_count' => count($items)
+        ]);
+    }
     function empleadosOtm() : array {
         return $this->empleadoService->empleadosOtm();
     }

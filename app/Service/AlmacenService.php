@@ -4,13 +4,17 @@ namespace App\Service;
 
 use App\Models\Almacen;
 use App\Repository\AlmacenRepository;
+use App\Repository\EmpleadoRepository;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class AlmacenService{
     private $almacenRepository;
+    private $empleadoRepository;
 
-    public function __construct(AlmacenRepository $repository){
+    public function __construct(AlmacenRepository $repository, EmpleadoRepository $empleadoRepository){
         $this->almacenRepository = $repository;
+        $this->empleadoRepository = $empleadoRepository;
     }
 
     public function getIntance(){
@@ -72,8 +76,27 @@ class AlmacenService{
         }
         return $resp;
     }
+    public function getAlmacenesForEmployee() : array {
+
+        $employee = $this->empleadoRepository->findByUserId(Auth()->user()->id);
+        $ids = $employee->almacenes->pluck('id')->toArray();
+
+        $almacenes = $this->almacenRepository->getAlmacenWithStockControl();
+        
+        if(!$employee->user->hasRole('Administrador')){
+            $almacenes = $almacenes->filter(function($item) use ($ids){
+                return in_array($item->id, $ids);
+            });
+        }
+
+        $resp = [];
+        foreach ($almacenes as $almacen)
+            $resp[$almacen->id] = $almacen->descripcion;
+        return $resp;
+    }
     function getAlmacenWithStockControl() : array {
         $almacenes = $this->almacenRepository->getAlmacenWithStockControl();
+        
         $resp = [];
         foreach ($almacenes as $almacen)
             $resp[$almacen->id] = $almacen->descripcion;

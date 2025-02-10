@@ -1,2 +1,2 @@
 @props(['icon'])
-<i class="fa-solid fa-{{ $icon }}"></i>
+<i {{ $attributes->merge(['class' => 'fa-solid fa-'.$icon]) }}></i>

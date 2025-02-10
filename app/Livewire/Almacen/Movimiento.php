@@ -4,25 +4,42 @@ namespace App\Livewire\Almacen;
 
 use App\Models\Movimiento as ModelsMovimiento;
 use App\Service\AlmacenService;
+use App\Service\EmpleadoService;
 use App\Service\MovimientoService;
+use Carbon\Carbon;
+use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Movimiento extends Component
 {
+    use WithPagination;
+
     public string $type;
     public string $pageTitle, $modalTitle;
     public array $crud, $tiposMovimiento, $origenes, $destinos, $detalles;
     public bool $toggleOrigen, $toggleDestino;
     public ModelsMovimiento $movimiento;
-    
+
+    public $startDate, $endDate, $filAlmacenId;
 
     //inyecciones
     private MovimientoService $service;
     private AlmacenService $almacenService;
+    private EmpleadoService $empleadoService;
 
-    function boot(MovimientoService $service, AlmacenService $almacenService) : void {
+    function boot(MovimientoService $service, AlmacenService $almacenService, EmpleadoService $empleadoService) : void {
         $this->service = $service;
         $this->almacenService = $almacenService;
+        $this->empleadoService = $empleadoService;
+
+        $this->withValidator(function ($validator) {
+            $validator->after(function ($validator) {
+                if(count($this->detalles) < 1){
+                    $validator->errors()->add('detalles', 'Debe agregar productos.');
+                }
+            });
+        });
     }
 
     function mount(string $type, $crud) : void {
@@ -32,9 +49,19 @@ class Movimiento extends Component
         $this->tiposMovimiento  = $this->getTiposMovimiento();
         $this->origenes  = $this->getAlmacenOrigen();
         $this->destinos  = $this->getAlmacenesDestino();
+
+        $this->startDate = $this->endDate = Carbon::now()->format('Y-m-d');
         
         $this->resetData();
         
+    }
+
+    #[On('update-range')]
+    public function updateDateRange($start, $end)
+    {
+        $this->startDate = $start;
+        $this->endDate = $end;
+        $this->resetPage();
     }
     function getTiposMovimiento() : array {
         $tipos = select_values('tipo_movimiento', 'descripcion', ['tipoMov', $this->type], ['descripcion', 'asc']);
@@ -50,7 +77,7 @@ class Movimiento extends Component
     function getAlmacenesDestino():array {
         //para entradas
         if($this->type == 'E'){
-            $destino = $this->almacenService->getAlmacenWithStockControl();
+            $destino = $this->almacenService->getAlmacenesForEmployee();
         }else{ //para salidas
             $destino = select_values('almacen', 'descripcion', ['esActivo', 1], ['descripcion', 'asc']);
         }
@@ -61,7 +88,7 @@ class Movimiento extends Component
         if($this->type == 'E'){
             $destino = select_values('almacen', 'descripcion', ['esActivo', 1], ['descripcion', 'asc']);
         }else{ //para salidas
-            $destino = $this->almacenService->getAlmacenWithStockControl();
+            $destino = $this->almacenService->getAlmacenesForEmployee();
         }
         return $destino;
     }
@@ -72,6 +99,7 @@ class Movimiento extends Component
         $this->movimiento->tipoMov = $this->type;
         $this->toggleDestino = $this->toggleOrigen = true;
         $this->detalles = [];
+        $this->dispatch('selectedEmpleado', []);
     }
 
     function initData($id) : void {
@@ -83,6 +111,13 @@ class Movimiento extends Component
             $this->movimiento = $this->service->getById($id);
             $this->detalles = $this->service->getDetallesById($id);
             $this->dispatch('initSelect2itemsProducto', $this->detalles);
+            $selEmpleado = [];
+            if(!is_null($this->movimiento->idEmpleado)){
+                $empleado = $this->empleadoService->findById($this->movimiento->idEmpleado);
+                $selEmpleado = ['id' => $empleado->id, 'text' => $empleado->nombreCompleto()];
+            }
+            $this->dispatch('selectedEmpleado', $selEmpleado);
+            $this->toggleDestino = $this->toggleOrigen = true;
         }
     }
     function updatedMovimientoIdTipoMovimiento($value) : void {
@@ -139,22 +174,40 @@ class Movimiento extends Component
             'movimiento.idTipoMovimiento'   => 'required',
             'movimiento.idAlmacenOrigen'    => '',
             'movimiento.idAlmacenDestino'   => '',
+            'movimiento.idEmpleado'         => '',
             'movimiento.observaciones'      => '',
             'movimiento.tipoMov'            => '',
+            
         ];
+        if(count($this->detalles) > 0){
+            $rules['detalles.*.idProducto']     = 'required';
+            $rules['detalles.*.cantidad']     = 'required|numeric|gt:0';
+            $rules['detalles.*.precio']       = 'required|numeric|gt:0';
+            $rules['detalles.*.total']        = 'required|numeric|gt:0';
+        }
         if($this->type == 'E'){
-            $rules['movimiento.idAlmacenDestino'] = 'required';
+            $rules['movimiento.idAlmacenDestino'] = 'required|different:movimiento.idAlmacenOrigen';
         }else{
-            $rules['movimiento.idAlmacenOrigen'] = 'required';
+            $rules['movimiento.idAlmacenOrigen'] = 'required|different:movimiento.idAlmacenDestino';
         }
         return $rules;
     }
     function validationAttributes() : array {
-        return [
+        $attributes = [
             'movimiento.idAlmacenOrigen'    => 'almacen origen',
             'movimiento.idAlmacenDestino'   => 'almacen destino',
             'movimiento.idTipoMovimiento'   => 'tipo de movimiento',
         ];
+
+        foreach ($this->detalles as $index => $value) {
+            $attributes['detalles.'.$index.'.idProducto'] = '['.($index + 1).'] producto';
+            $attributes['detalles.'.$index.'.cantidad'] = '['.($index + 1).'] cantidad';
+            $attributes['detalles.'.$index.'.precio'] = '['.($index + 1).'] precio';
+            $attributes['detalles.'.$index.'.total'] = '['.($index + 1).'] total';
+            
+        }
+
+        return $attributes;
     }
     function addItem() : void {
         $item = [
@@ -219,6 +272,9 @@ class Movimiento extends Component
         $this->detalles[$index]['saldo']       = $data['saldo'];
         $this->updateRowProd($index);
     }
+    function selectedEmpleado($id) : void {
+        $this->movimiento->idEmpleado = $id;
+    }
     function store() : void {
         $this->validate();
         
@@ -234,7 +290,7 @@ class Movimiento extends Component
 
     public function render()
     {
-        $movimientos = $this->service->getPaginate($this->type);
+        $movimientos = $this->service->getPaginate($this->type, $this->startDate, $this->endDate, $this->filAlmacenId);
         return view('livewire.almacen.movimiento', compact('movimientos'));
     }
 }

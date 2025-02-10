@@ -89,3 +89,7 @@
 .select2-container--default .select2-selection--single .select2-selection__arrow {
     height: 16px;
 }
+.select2-dropdown, .select2-container .select2-selection--single {
+    font-size: 0.857rem;
+}
+

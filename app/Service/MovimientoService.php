@@ -64,7 +64,7 @@ class MovimientoService
     function getNext(string $type) : int {
         $last = $this->repository->getLastByNumber($type);
         if(!is_null($last))
-            return $last->numero + 1;
+            return ($last->numero + 1);
         return 1;
     }
     /* function enStock(Movimiento $movimiento, array $item, $initialiIdMovimiento) : void {
@@ -131,7 +131,7 @@ class MovimientoService
 
         if(!is_null($initialiIdMovimiento)){
             $removedItems = $this->movimientoDetalleRepository->getRemovedItemsFromForm($movimiento->id, collect($detalles)->pluck('id')->filter()->toArray());
-            $this->removeItemsForStock($movimiento, $removedItems);
+            $this->removeItemsForStock($movimiento, $removedItems, true);
         }
 
         foreach ($detalles as $i => $value) {
@@ -146,17 +146,17 @@ class MovimientoService
                 'total'             => $value['total'],
                 'item'              => ($i + 1)
             ];
-
+            
             if(empty($value['id'])){
                 $idAlmacen = $movimiento->tipoMov == 'S' ? $movimiento->idAlmacenOrigen : $movimiento->idAlmacenDestino;
                 $this->enStock($idAlmacen, $value, $movimiento->tipoMov, $value['cantidad']);
                 //si el movimiento es distribucion y este movimiento solo esta habilitado para salidas
-                if($movimiento->idTipoMovimiento == 2){
+                /* if($movimiento->idTipoMovimiento == 2){
                     $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
                     if($almacenDestino->saldos == 1){ //si el almacen destino maneja saldos
                         $this->enStock($almacenDestino->id, $value, 'E', $value['cantidad']);            
                     }
-                }
+                } */
                 
             }else{
                 $itemRegistrado = $this->movimientoDetalleRepository->getById($value['id']);
@@ -170,19 +170,18 @@ class MovimientoService
                     $idAlmacen = $movimiento->tipoMov == 'S' ? $movimiento->idAlmacenOrigen : $movimiento->idAlmacenDestino;
                     $this->enStock($idAlmacen, $value, $tipoMov, $cantidad);
                     //si el movimiento es distribucion y este movimiento solo esta habilitado para salidas
-                    if($movimiento->idTipoMovimiento == 2){
+                    /* if($movimiento->idTipoMovimiento == 2){
                         $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
                         if($almacenDestino->saldos == 1){ //si el almacen destino maneja saldos
                             $this->enStock($almacenDestino->id, $value, ($tipoMov == 'E' ? 'S' : 'E'), $cantidad);            
                         }
-                    }
+                    } */
                 }
 
             }
 
             $whereUpdate = ['id' => ($value['id'] == '' ? null : $value['id'])];
             $this->movimientoDetalleRepository->updateOrCreate($whereUpdate, $item);
-            //$this->enStock($movimiento, $item, $initialiIdMovimiento);
         }
     }
     function store(Movimiento $movimiento, array $detalles) : array {
@@ -207,6 +206,48 @@ class MovimientoService
 
             $this->storeDetalles($movimiento, $detalles, $initialiIdMovimiento);
 
+            //si el movimiento es una distribucion
+            if($movimiento->idTipoMovimiento == 2){
+                //si la distribucion es un registro
+                if(is_null($initialiIdMovimiento)){
+                    $movimientoEspejo = $this->repository->create([
+                        'numero'            => $this->getNext('E'),
+                        'fecha'             => $movimiento->fecha,
+                        'nroRegistro'       => $movimiento->nroRegistro,
+                        'proveedorRuc'      => $movimiento->proveedorRuc,
+                        'proveedorDesc'     => $movimiento->proveedorDesc,
+                        'idTipoMovimiento'  => 6, //es el tipo de movimiento pero para ingreso
+                        'tipoMov'           => 'E',
+                        'idAlmacenOrigen'   => $movimiento->idAlmacenOrigen,
+                        'idAlmacenDestino'  => $movimiento->idAlmacenDestino,
+                        'observaciones'     => $movimiento->observaciones,
+                        'total'             => $movimiento->total,
+                        'idOtm'             => $movimiento->idOtm,
+                        'idRegistra'        => $movimiento->idRegistra,
+                        'idEmpleado'        => $movimiento->idEmpleado,
+                    ]);
+    
+                    $this->storeDetalles($movimientoEspejo, $detalles, $initialiIdMovimiento);
+                }else{//si la distribucion es una actualizacion
+                    $movimientoEspejo = $this->repository->getMovimientoEspejo($movimiento->created_at, $movimiento->idRegistra, $movimiento->idAlmacenOrigen, 
+                                                                                $movimiento->idAlmacenDestino, $movimiento->id);
+                    if(!is_null($movimientoEspejo)){
+                        $movimientoEspejo->observaciones = $movimiento->observaciones;
+                        $movimientoEspejo->idEmpleado = $movimiento->idEmpleado;
+                        $movimientoEspejo->total = $movimiento->total;
+                        $movimientoEspejo->save();
+
+                        $detallesEspejo = array_map(function($item) {
+                            $item['id'] = null;
+                            return $item;
+                        }, $detalles);
+                        
+                        $this->storeDetalles($movimientoEspejo, $detallesEspejo, $movimientoEspejo->id);
+                    }
+                }
+            }
+            
+
             $resp["type"] = 'success';
             $resp["message"] = $message;
 
@@ -218,18 +259,19 @@ class MovimientoService
         }
         return $resp;
     }
-    function removeItemsForStock(Movimiento $movimiento, array $detalles) : void {
+    function removeItemsForStock(Movimiento $movimiento, array $detalles, bool $delete = false) : void {
         foreach ($detalles as $item) {
             $idAlmacen = $movimiento->tipoMov == 'S' ? $movimiento->idAlmacenOrigen : $movimiento->idAlmacenDestino;
             $tipoMov = $movimiento->tipoMov == 'E' ? 'S' : 'E';
             $this->enStock($idAlmacen, $item, $tipoMov, $item['cantidad']);
+            if($delete) $this->movimientoDetalleRepository->deleteById($item['id']);
             //si el movimiento es distribucion y este movimiento solo esta habilitado para salidas
-            if($movimiento->idTipoMovimiento == 2){
+            /* if($movimiento->idTipoMovimiento == 2){
                 $almacenDestino = $this->almacenRepository->findById($movimiento->idAlmacenDestino);
                 if($almacenDestino->saldos == 1){ //si el almacen destino maneja saldos
                     $this->enStock($almacenDestino->id, $item, ($tipoMov == 'E' ? 'S' : 'E'), $item['cantidad']);
                 }
-            }
+            } */
         }
     }
     function delete($id) : array {
@@ -245,11 +287,25 @@ class MovimientoService
                 $detalles = $this->movimientoDetalleRepository->getDetallesByIdMovimiento($id)->toArray();
                 $this->removeItemsForStock($movimiento, $detalles);
 
+                if($movimiento->idTipoMovimiento == 2){
+                    $movimientoEspejo = $this->repository->getMovimientoEspejo($movimiento->created_at, $movimiento->idRegistra, $movimiento->idAlmacenOrigen, 
+                                                                                    $movimiento->idAlmacenDestino, $movimiento->id);
+                    if(!is_null($movimientoEspejo)){
+                        $movimientoEspejo->idAnula = $this->currentEmployee->id;
+                        $movimientoEspejo->deleted_at = now();
+                        $movimientoEspejo->save();
+
+                        $detallesEspejo = $this->movimientoDetalleRepository->getDetallesByIdMovimiento($movimientoEspejo->id)->toArray();
+                        
+                        $this->removeItemsForStock($movimientoEspejo, $detallesEspejo);
+                    }
+                }
+
                 $this->movimientoDetalleRepository->deleteByIdMovimiento($id);
                 $movimiento->idAnula = $this->currentEmployee->id;
+                $movimiento->deleted_at = now();
                 $movimiento->save();
-                
-                $movimiento->delete();
+
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';
             }
@@ -262,7 +318,46 @@ class MovimientoService
         }
         return $resp;
     }
-    function getPaginate(string $type){
-        return $this->repository->getPaginate($type);
+    function getPaginate(string $type, $from, $to, $idAlmacen){
+        $user = $this->empleadoRepository->findByIdWith($this->currentEmployee->id, ['user'])->user;
+
+        $esAdmin = $user->hasRole('Administrador');
+        
+        return $this->repository->getPaginate($type, $from, $to, $idAlmacen, $esAdmin, $esAdmin);
+    }
+    function kardex($idAlmacen, $idProducto, $from, $to) : array {
+        $movimientos = $this->movimientoDetalleRepository->getKardex($idAlmacen, $idProducto, $from, $to);
+        
+        $totales = $this->movimientoDetalleRepository->getTotalesByAlmacenLimitDates($idAlmacen, $from, $to);
+        $totales->totalIngresos = $totales->totalIngresos ?? 0;
+        $totales->totalSalidas = $totales->totalSalidas ?? 0;
+        $resp = [];
+        $saldo = $totales->totalIngresos - $totales->totalSalidas;
+        foreach ($movimientos as $item) {
+            $saldo += $item->movimiento->tipoMov == 'S' ? $item->cantidad * -1 : $item->cantidad;
+            $resp[] = [
+                'id' => $item->id,
+                'fecha' => date('d/m/Y H:i', strtotime($item->movimiento->created_at)),
+                'tipoMov' => $item->movimiento->tipoMov,
+                'nroRegistro' => $item->movimiento->getNumberStr(),
+                'salida' => $item->movimiento->tipoMov == 'S' ? $item->cantidad : '',
+                'ingreso' => $item->movimiento->tipoMov == 'E' ? $item->cantidad : '',
+                'saldo' => $saldo,
+                /* 'observaciones' => $item->observaciones,
+                'idAlmacenOrigen' => $item->idAlmacenOrigen,
+                'idAlmacenDestino' => $item->idAlmacenDestino,
+                'idProducto' => $item->idProducto,
+                'idUnidadMedida' => $item->idUnidadMedida,
+                'idTipoProducto' => $item->idTipoProducto,
+                'marca' => $item->marca,
+                'precio' => $item->precio,
+                'total' => $item->total,
+                'item' => $item->item, */
+            ];
+        }
+        return [
+            'movimientos' => $resp,
+            'totales' => $totales
+        ];
     }
 }

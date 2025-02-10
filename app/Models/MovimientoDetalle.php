@@ -21,4 +21,7 @@ class MovimientoDetalle extends Model
     function tipoProducto() : BelongsTo {
         return $this->belongsTo(TipoProducto::class, 'idTipoProducto');
     }
+    function movimiento() : BelongsTo {
+        return $this->belongsTo(Movimiento::class, 'idMovimiento');
+    }
 }
