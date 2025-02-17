@@ -89,3 +89,6 @@ insert into menu (`name`,`routeName`, `slug`, `icon`,`parentId`, `order`, `enabl
 values ('Almacen','reportes.almacen','reportes/almacen','circle',37,1,1);
 
 consultas para agregar menu, y tambien se tiene que agregar los permisos a admin y almacenero
+
+///// para limite de registros mt y gd por mes
+insert into parametros (descripcion, valor, created_at, updated_at) values ('cantidad de turnos MT y GD por mes', 10, now(), now());

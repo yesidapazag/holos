@@ -38,12 +38,14 @@ class VariacionRol extends Component
     public $turnosMT = 0;
     public $registros = 0;
     public $limiteRegistrosPorMes;
+    public $limiteTurnoMTGD;
 
     public function mount(Request $request)
     {
         $this->user = Empleado::where('userId', auth()->user()->id)->first();
         $this->crud = $request->attributes->get('permisos');
         $this->limiteRegistrosPorMes = intval(Parametros::find(7)->valor);
+        $this->limiteTurnoMTGD = intval(Parametros::find(8)->valor);
         $this->tituloPagina = "Solicitud de variacion de rol de trabajo";
         $this->modalDetalleId = 'mdl-detalle';
         $this->turnos = select_values('turno', 'abrev', [], ['abrev', 'asc']);
@@ -71,7 +73,8 @@ class VariacionRol extends Component
     }
     function changeYearMonth() {
         $this->turnosProgramados = $this->turnosProgramados();
-        $this->turnosMT = $this->turnosProgramados->where('turno', 'MT')->count();
+        $this->turnosMT = $this->turnosProgramados->whereIn('turno', ['MT', 'GD'])->count();
+
         $this->registros = RolVariacion::where([
                 'anio' => $this->variacion->anio, 
                 'mes' => $this->variacion->mes,
@@ -165,9 +168,9 @@ class VariacionRol extends Component
         if(empty($this->turnoCambioId)){
             $mensaje[] = "Debe seleccionar un turno de cambio";
         }
-        if($this->turnos[$this->turnoCambioId] == 'MT'){
-            if(($this->turnosMT + 1) > 10){
-                $mensaje[] = "No puede agregar mas de 10 turnos MT";
+        if(in_array($this->turnos[$this->turnoCambioId], ['MT', 'GD'])){
+            if(($this->turnosMT + 1) > $this->limiteTurnoMTGD){
+                $mensaje[] = "No puede agregar mas de ". $this->turnosMT ." turnos MT y/o GD";
             }
         }
         if($this->turnos[$this->turnoCambioId] == $this->turnos[$this->turnoActualId]){
@@ -196,9 +199,9 @@ class VariacionRol extends Component
                 'turnoCambio'       => $this->turnos[$this->turnoCambioId]
             ];
 
-            if($item['turnoCambio'] == 'MT')
+            if(in_array($item['turnoCambio'], ['MT', 'GD']))
                 $this->turnosMT++;
-            if($item['turnoActual'] == 'MT')
+            if(in_array($item['turnoActual'], ['MT', 'GD']))
                 $this->turnosMT--;
             
             array_push($this->detalle, $item);
@@ -212,9 +215,9 @@ class VariacionRol extends Component
         }
     }
     function eliminaItemDetalle($index) : void {
-        if($this->detalle[$index]['turnoCambio'] == 'MT')
+        if(in_array($this->detalle[$index]['turnoCambio'], ['MT', 'GD']))
             $this->turnosMT--;
-        if($this->detalle[$index]['turnoActual'] == 'MT')
+        if(in_array($this->detalle[$index]['turnoActual'], ['MT', 'GD']))
             $this->turnosMT++;
 
         unset($this->detalle[$index]);
@@ -305,7 +308,7 @@ class VariacionRol extends Component
     function guardar() : void {
         
         $this->validate();
-        if($this->turnosMT <= 10){
+        if($this->turnosMT <= $this->limiteTurnoMTGD){
             DB::beginTransaction();
 
             try {
@@ -350,7 +353,7 @@ class VariacionRol extends Component
             }
         }else{
             $resp["type"] = 'error';
-            $resp["message"] = 'El numero maximo de turnos MT son 10';
+            $resp["message"] = 'El numero maximo de turnos MT y/o GD son '.$this->turnosMT;
         }
 
         $this->dispatch('alert', $resp);

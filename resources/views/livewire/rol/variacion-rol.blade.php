@@ -172,7 +172,7 @@
                         </li>
                         @if ($turnosMT > 0)
                             <li>
-                                <small>La <b>cantidad maxima de turnos MT</b> por mes es de <b>10</b>, Turnos MT actuales: {{ $turnosMT }}</small><br/>
+                                <small>La <b>cantidad maxima de turnos MT y/o GD</b> por mes es de <b>{{ $this->limiteTurnoMTGD }}</b>, Turnos MT y/o GD actuales: {{ $turnosMT }}</small><br/>
                             </li>
                         @endif
                     </ul>
