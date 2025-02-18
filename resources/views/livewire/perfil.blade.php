@@ -53,7 +53,7 @@
         <div class="col-sm-8">
             <div class="card">
                 <div class="card-body">
-                    <ul class="nav nav-pills justify-content-center">
+                    <ul class="nav nav-pills justify-content-center" wire:ignore>
                         <li class="nav-item">
                             <a class="nav-link active" id="security-tab-center" data-bs-toggle="pill"
                                 href="#profile-center" aria-expanded="false">
@@ -61,9 +61,16 @@
                                 Seguridad
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="security-tab-center" data-bs-toggle="pill"
+                                href="#profile-sign" aria-expanded="false">
+                                <x-icon icon="signature" />
+                                Firma
+                            </a>
+                        </li>
                     </ul>
                     <div class="tab-content">
-                        <div class="tab-pane active" id="profile-center" role="tabpanel" aria-labelledby="security-tab-center" aria-expanded="false">
+                        <div class="tab-pane active" id="profile-center" role="tabpanel" aria-labelledby="security-tab-center" aria-expanded="false" wire:ignore.self>
                             @if ($errors->any())
                                 <div class="alert alert-danger mb-2" role="alert">
                                     <div class="alert-body fw-normal">          
@@ -128,6 +135,50 @@
                                         <button type="submit"
                                             class="btn btn-primary me-2 waves-effect waves-float waves-light">
                                             Cambiar contraseña
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="tab-pane" id="profile-sign" role="tabpanel" aria-labelledby="security-tab-center" aria-expanded="false" wire:ignore.self>
+                            @if ($errors->any())
+                                <div class="alert alert-danger mb-2" role="alert">
+                                    <div class="alert-body fw-normal">          
+                                    @foreach ($errors->all() as $error)
+                                        <span>{{ $error }}</span><br>
+                                    @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                            <form id="formChangeSignature" wire:submit="guardarFirma" novalidate="novalidate">
+                                <div class="row">
+                                    
+                                </div>
+                                <div class="row">
+                                    @php
+                                        $col = empty($empleado->firma) ? 12 : 9;
+                                    @endphp
+                                    @if (!empty($empleado->firma))
+                                        <div class="col-sm-3">
+                                            <img style="max-height: 50px" src="{{ asset('storage/'.$empleado->firma) }}" alt="">
+                                        </div>
+                                    @endif
+                                    <div class="mb-2 col-md-{{ $col }}">
+                                        <label class="form-label" for="signatureF">Subir Firma</label>
+                                        <div class="input-group input-group-merge">
+                                            <input class="form-control" type="file" id="signatureF"
+                                                name="signatureF" wire:model="signature" wire:key={{ $signatureKey }}>
+                                        </div>
+                                        <small class="text-danger">* La imagen debe ser en formato PNG, y con un alto maximo de 100px</small>
+                                        @if ($signature)
+                                            <img style="max-height: 300px" src="{{ $signature->temporaryUrl() }}" alt="">
+                                        @endif
+                                    </div>
+                                    <div>
+                                        <button type="submit" class="btn btn-relief-primary me-2 waves-effect waves-float waves-light" wire:loading.attr="disabled">
+                                            <span wire:loading wire:target="guardarFirma" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                            <x-icon icon="floppy-disk"/> 
+                                            Guardar Firma
                                         </button>
                                     </div>
                                 </div>
