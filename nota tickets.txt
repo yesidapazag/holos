@@ -92,3 +92,6 @@ consultas para agregar menu, y tambien se tiene que agregar los permisos a admin
 
 ///// para limite de registros mt y gd por mes
 insert into parametros (descripcion, valor, created_at, updated_at) values ('cantidad de turnos MT y GD por mes', 10, now(), now());
+
+//ejecutar las migraciones y tambien enlazar el storage con public
+php artisan storage:link
