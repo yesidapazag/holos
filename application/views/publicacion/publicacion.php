@@ -81,7 +81,7 @@
 				<h3>Clasificador SIGA</h3>
 				<p>	
 				</p>
-				<a href="https://sistemasyestrategias.com/catalogo/public/">Ingresar</a>
+				<a href="app5.mineco.gob.pe/siga/catalogo/Busqueda/BuscarItem.aspx">Ingresar</a>
 			</div>
 		</div>
 		<div class="box">
