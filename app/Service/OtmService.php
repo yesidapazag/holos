@@ -50,15 +50,15 @@ class OtmService{
 
         return is_null($otm) ? 1 : $otm->numero + 1;
     }
-    function getEmptyOtmFromTicket($ticket, $servicio) : OtmRegistro {
+    function getEmptyOtmFromTicket($ticket) : OtmRegistro {
         $otm = $this->otmRepository->createModelInstance();
         
         $otm->fecha                 = date('Y-m-d');
         $otm->idSolicita            = $ticket->idSolicita;
         $otm->idServSolicita        = $ticket->idServicio;
         $otm->fechaSolicita         = date('Y-m-d H:i', strtotime($ticket->fechaCreacion));
-        $otm->idServAtiende         = $servicio;
-        $otm->numero                = $this->getNext($servicio);
+        $otm->idServAtiende         = $ticket->idServicioAtiende;
+        $otm->numero                = $this->getNext($ticket->idServicioAtiende);
         $otm->descripcionProblema   = $ticket->detalleProblema;
         $otm->idTicket              = $ticket->id;
         $otm->esFinalizado          = true;

@@ -13,4 +13,9 @@ class UnidadMedida extends Model
         'descripcion', 'abreviatura'
     ];
     public $timestamps = false;
+
+    
+    function nombreCompleto() : string {
+        return '('.$this->attributes['abreviatura'].') '.$this->attributes['descripcion'];
+    }
 }

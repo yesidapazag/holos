@@ -16,7 +16,8 @@ class SaldoRepository{
         return $this->model->where(['idAlmacen' => $idAlmacen, 'idProducto' => $idProducto])->first();
     }
     function getSaldosByAlmacen(int $idAlmacen, bool $saldosCero) : Collection{
-        return $this->model->with(['almacen','producto'])->where(['idAlmacen' => $idAlmacen])
+        return $this->model->with(['almacen','producto'])
+            ->where(['idAlmacen' => $idAlmacen])
             ->when($saldosCero, function($q){
                 $q->where('cantidad', '<>', 0);
             })

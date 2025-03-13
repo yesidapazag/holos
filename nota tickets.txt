@@ -95,3 +95,8 @@ insert into parametros (descripcion, valor, created_at, updated_at) values ('can
 
 //ejecutar las migraciones y tambien enlazar el storage con public
 php artisan storage:link
+
+//10/03/2025
+agrega item en menu para conversion
+INSERT INTO menu (name,routeName,slug,icon,parentId,`order`,enabled,created_at,updated_at) VALUES
+	 ('Conversión','almacen.conversion','almacen/conversion','circle',28,6,1,now(),now());

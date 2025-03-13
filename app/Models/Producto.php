@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 class Producto extends Model
@@ -29,5 +30,8 @@ class Producto extends Model
     }
     function saldo() : BelongsTo {
         return $this->belongsTo(Saldo::class, 'idProducto');
+    }
+    function conversiones() : HasMany {
+        return $this->hasMany(Conversion::class, 'idProducto');
     }
 }

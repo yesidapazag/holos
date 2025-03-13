@@ -379,7 +379,7 @@
                                             <th></th>
                                             <th style="width: 500px">DESCRIPCION DEL BIEN</th>
                                             <th>TIPO</th>
-                                            <th>MARCA</th>
+                                            {{-- <th>MARCA</th> --}}
                                             <th>U.M.</th>
                                             <th style="width: 100px">CANT</th>
                                             <th style="width: 100px">C/U. S/</th>
@@ -392,7 +392,7 @@
                                             @foreach ($itemsProducto as $index => $item)
                                                 <tr>
                                                     <td>{{ ($index + 1) }}</td>
-                                                    {{-- <td>
+                                                    <td>
                                                         <div wire:ignore>
                                                             <select class="form-select form-select-sm select2-procedure" 
                                                                 wire:model.blur='itemsProducto.{{$index}}.idProducto' 
@@ -401,16 +401,17 @@
                                                                 <option></option>
                                                             </select>
                                                         </div>
-                                                    </td> --}}
-                                                    <td>
+                                                    </td>
+                                                    {{-- <td>
                                                         <input type="text" min="0" class="form-control form-control-sm"
                                                             wire:model='itemsProducto.{{$index}}.productoNombre'
                                                         />
-                                                    </td>
+                                                    </td> --}}
                                                     <td>
                                                         <select class="form-select form-select-sm" 
                                                             wire:model.blur='itemsProducto.{{$index}}.idTipoProducto'
-                                                            {{-- @disabled(empty($itemsProducto[$index]['idProducto'])) --}}
+                                                            @disabled(empty($itemsProducto[$index]['idProducto']))
+                                                            disabled
                                                         >
                                                             <option>- seleccione -</option>
                                                             @foreach ($tiposProducto as $idt => $tipo)
@@ -418,35 +419,43 @@
                                                             @endforeach
                                                         </select>
                                                     </td>
-                                                    <td>
+                                                    {{-- <td>
                                                         <input type="text" min="0" class="form-control form-control-sm"
                                                             wire:model='itemsProducto.{{$index}}.marca'
+                                                            @disabled(empty($itemsProducto[$index]['idProducto']))
+                                                            disabled
                                                         />
-                                                    </td>
+                                                    </td> --}}
                                                     <td>
                                                         <select class="form-select form-select-sm" 
-                                                            wire:model.blur='itemsProducto.{{$index}}.idUndMed'
-                                                            {{-- @disabled(empty($itemsProducto[$index]['idProducto'])) --}}
+                                                            wire:model.live='itemsProducto.{{$index}}.idUndMed'
+                                                            wire:change='updateRowProd({{ $index }})'
+                                                            @disabled(empty($itemsProducto[$index]['idProducto']))
                                                         >
-                                                            <option>- seleccione -</option>
+                                                            <option value="">- seleccione -</option>
                                                             @foreach ($unidadMedida as $idx => $und)
-                                                                <option value="{{ $idx }}">{{ $und }}</option>
+                                                                @if (in_array($idx, $itemsProducto[$index]['tiposUnidad']))
+                                                                    <option value="{{ $idx }}">{{ $und }}</option>
+                                                                @endif
                                                             @endforeach
                                                         </select>
                                                     </td>
+                                                    <pre>
+                                                        {{ print_r($itemsProducto[$index]) }}
+                                                    </pre>
                                                     <td>
                                                         <input type="number" min="0" class="form-control form-control-sm text-end" 
-                                                            wire:change='updateRowProd({{ $index }})' 
+                                                            wire:change='updateRowProd({{ $index }})'
                                                             wire:model='itemsProducto.{{$index}}.cantidad'
-                                                            {{-- @disabled(empty($itemsProducto[$index]['idProducto'])) --}}
+                                                            @disabled(empty($itemsProducto[$index]['idProducto']) || empty($itemsProducto[$index]['idUndMed']))
                                                         />
                                                     </td>
                                                     <td>
                                                         <input type="text" min="0" class="form-control form-control-sm text-end" 
                                                             wire:change='updateRowProd({{ $index }})' 
                                                             wire:model='itemsProducto.{{$index}}.precio'
-                                                            {{-- value='{{ price($itemsProducto[$index]['precio']) }}' --}}
-                                                            {{-- disabled --}}
+                                                            value='{{ price($itemsProducto[$index]['precio']) }}'
+                                                            disabled
                                                             >
                                                     </td>
                                                     <td>
@@ -600,7 +609,6 @@
     })
     document.addEventListener('livewire:init', () => {
         Livewire.on('initSelect2itemsManoObra', (event) => {
-            console.log(event);
             setTimeout(() => {
                 for (let i = 0; i < event[0]; i++) {
                     initSelect2(i);
@@ -651,7 +659,7 @@
                 //containerCssClass: 'rounded-0',
                 language: "es",
                 //dropdownParent: $('#mdl-otm .modal-body'),
-                minimumInputLength: 3,
+                minimumInputLength: 0,
                 ajax: {
                     url: "{{ route('producto.buscar') }}",
                     dataType: 'json',
@@ -676,12 +684,26 @@
                 },
                 templateResult: function(data){
                     if (!data.id) { return data.text; }
-
+                    
                     var $state = $(
+                            /* `<table class="table table-bordered table-sm mb-0">
+                                <tr>
+                                    <th colspan="2">${data.text}</th>
+                                </tr>
+                                <tr>
+                                    <td><b>Tipo:</b> ${data.tipo}</td>
+                                    <td><b>Marca:</b> ${data.marca}</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Und. Med.:</b> ${data.unidadMedida}</td>
+                                    <td><b>Saldo:</b> ${data.saldo}</td>
+                                </tr>
+                            </table>`+ */
                             `<span><b> ${data.text} </b></br>` +
                             '<b>Marca</b>: ' + data.marca + '</br>'+
-                            '<b>Und Med</b>:  ' + data.unidadMedida + '</br>'+
                             '<b>Tipo</b>:  ' + data.tipo + '</br>'+
+                            '<b>Und Med</b>:  ' + data.unidadMedida + '</br>'+
+                            `<b>Saldo</b>: ${data.saldo}</br>`+
                             '</span>'
                         );
                     return $state;

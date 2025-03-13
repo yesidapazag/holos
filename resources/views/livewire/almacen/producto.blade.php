@@ -96,7 +96,9 @@
         <x-form-input type="text" label="Nombre" model="producto.descripcion" wire:model="producto.descripcion" />
         <x-form-input type="text" label="Marca" model="producto.marca" wire:model="producto.marca" />
         <x-form-select label="Tipo" :datas="$tipo" model="producto.idTipoProducto" wire:model="producto.idTipoProducto" />
-        <x-form-select label="Unidad Medida" :datas="$unidadMedida" model="producto.idUnidadMedida" wire:model="producto.idUnidadMedida" />
+        <fieldset {{ !empty($producto->id) ? 'disabled' : '' }}>
+            <x-form-select label="Unidad Medida" :datas="$unidadMedida" model="producto.idUnidadMedida" wire:model="producto.idUnidadMedida" />
+        </fieldset>
         <x-form-input type="number" step='0.5' label="Precio" model="producto.precio" wire:model="producto.precio" />
     </x-modal>
 </x-content-body>

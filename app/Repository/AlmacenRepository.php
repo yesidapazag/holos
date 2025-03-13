@@ -18,6 +18,9 @@ class AlmacenRepository{
     public function findById(int $id): Almacen | null{
         return $this->model::find($id);
     }
+    public function findByServicioId(int $id): Almacen | null{
+        return $this->model::where("idServicio", $id)->first();
+    }
     function listPaginate(string $search) {
         $almacenes = $this->model::when(!empty($search), function($q) use ($search){
             $q->where('descripcion', 'like', '%'.$search.'%');

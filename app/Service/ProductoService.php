@@ -2,21 +2,29 @@
 
 namespace App\Service;
 
+use App\Models\Producto;
+use App\Repository\AlmacenRepository;
 use App\Repository\ProductoRepository;
 use Illuminate\Database\Eloquent\Collection;
 
 class ProductoService{
 
-    protected $productoRepository;
+    protected ProductoRepository $productoRepository;
+    protected AlmacenRepository $almacenRepository;
 
-    public function __construct(ProductoRepository $repository)
+    public function __construct(ProductoRepository $repository, AlmacenRepository $almacenRepository)
     {
         $this->productoRepository = $repository;
+        $this->almacenRepository = $almacenRepository;
+    }
+    function getProductById(int $id) : Producto | null {
+        return $this->productoRepository->findById($id);
     }
 
     function buscarProducto($servicio, $buscar) : array {
 
-        $productos = $this->productoRepository->buscarProductoFromSaldo($servicio, $buscar);
+        $almacen = $this->almacenRepository->findByServicioId($servicio);
+        $productos = $this->productoRepository->buscarProductoFromSaldo($buscar, $almacen->id);
         
         $productos = $productos->map(function($item){
                                 $resp['id']             = $item->producto->id;
@@ -27,10 +35,11 @@ class ProductoService{
                                 $resp['idUnidadMedida'] = $item->unidadMedida->id;
                                 $resp['unidadMedida']   = $item->unidadMedida->descripcion;
                                 $resp['idTipo']         = $item->tipoProducto->id;
+                                $resp['esConsumible']   = $item->tipoProducto->esConsumible;
                                 $resp['tipo']           = $item->tipoProducto->descripcion;
                                 $resp['precio']         = $item->precio;
                                 $resp['saldo']          = $item->cantidad;
-
+                                $resp['conversiones']   = $item->producto->conversiones->toArray();
                                 return $resp;
                             })->toArray();
         /* $productos = $this->productoRepository->searchProduct($servicio, $buscar);
@@ -50,11 +59,10 @@ class ProductoService{
         })->toArray(); */
         return $productos;
     }
-    function searchProducto($buscar, string $type, int | null $idAlmacen) : array {
+    function searchProducto($buscar, string $type = "", int | null $idAlmacen = null) : array {
 
         if($type == 'S'){
             $productos = $this->productoRepository->buscarProductoFromSaldo($buscar, $idAlmacen);
-            
             $productos = $productos->map(function($item){
                 $resp['id']             = $item->producto->id;
                 $resp['text']           = '('.$item->producto->codigo.') '.$item->producto->descripcion;
@@ -71,7 +79,7 @@ class ProductoService{
                 return $resp;
             })->toArray();
         }else{
-            $productos = $this->productoRepository->searchProduct($buscar, $idAlmacen);
+            $productos = $this->productoRepository->searchProduct($buscar);
             $productos = $productos->map(function($item){
                 $resp['id']             = $item->id;
                 $resp['text']           = '('.$item->codigo.') '.$item->descripcion;

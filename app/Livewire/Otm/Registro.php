@@ -89,8 +89,7 @@ class Registro extends Component
             if(!empty($tkt)){
                 $this->ticket = OtmTicket::find($tkt);
             }
-            
-            $this->otm = $this->otmService->getEmptyOtmFromTicket($this->ticket, $this->empleado->servicioId);
+            $this->otm = $this->otmService->getEmptyOtmFromTicket($this->ticket);
 
         }else{
             $this->title = "Editar OTM";
@@ -203,7 +202,9 @@ class Registro extends Component
             'marca'         => '',
             'cantidad'      => 0,
             'precio'        => 0,
-            'total'         => 0
+            'total'         => 0,
+            'tiposUnidad'   => [],
+            'conversiones'  => []
         ];
         array_push($this->itemsProducto, $item);
 
@@ -218,7 +219,7 @@ class Registro extends Component
     function updateRowProd($index) : void {
         
         $item = $this->itemsProducto[$index];
-
+        dd($item);
         $precio = $item['precio'];
         $cantidad = $item['cantidad'];
 
@@ -226,18 +227,24 @@ class Registro extends Component
         $this->updateTotal();
     }
     function selectedProducto($data, $index) : void {
-
+        dd($data);
         $item = $this->itemsProducto[$index];
+        $conversiones = array_map(fn($item) => $item, $data['conversiones']);
+        
+        $this->itemsProducto[$index]['tiposUnidad'] = array_merge([$data['idUnidadMedida']], array_column($conversiones, 'idUnidadOrigen'));
         
         $this->itemsProducto[$index]['idProducto']  = $data['id'];
         $this->itemsProducto[$index]['idTipoProducto']  = $data['idTipo'];
         $this->itemsProducto[$index]['marca']       = $data['marca'];
-        $this->itemsProducto[$index]['idUndMed']    = $data['idUnidadMedida'];
-        $this->itemsProducto[$index]['precio']      = $data['precio'];
-        $this->itemsProducto[$index]['cantidad']    = $item['cantidad'] == 0 ? 1 : $item['cantidad'];
+        //$this->itemsProducto[$index]['idUndMed']    = $data['idUnidadMedida'];
+        $this->itemsProducto[$index]['precio']      = $data['esConsumible'] == 1 ? $data['precio'] : 0;
+        //$this->itemsProducto[$index]['cantidad']    = $item['cantidad'] == 0 ? 1 : $item['cantidad'];
 
         $this->itemsProducto[$index]['nombre']      = $data['nombre'];
         $this->itemsProducto[$index]['codigo']      = $data['codigo'];
+        $this->itemsProducto[$index]['codigo']      = $data['codigo'];
+        $this->itemsProducto[$index]['conversiones']  = $data['conversiones'];
+        
         $this->updateRowProd($index);
     }
 
@@ -387,9 +394,6 @@ class Registro extends Component
         }
     }
     function store() : void {
-        //dd($this->otm, $this->itemsManoObra, $this->itemsTrabajo, $this->itemsProducto);
-        
-        
         $this->validate();
 
         DB::beginTransaction();

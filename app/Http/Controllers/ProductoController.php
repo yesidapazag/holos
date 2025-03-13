@@ -26,9 +26,9 @@ class ProductoController extends Controller
     }
     function searchProducto(Request $request) {
         $buscar = $request->get('q');
-        $tipo = $request->get('t');
-        $idAlmacen = $request->get('a');
-
+        $tipo = $request->get('t') ?? "";
+        $idAlmacen = $request->get('a') ?? null;
+        
         $productos = $this->productoService->searchProducto($buscar, $tipo, $idAlmacen);
 
         return response()->json([

@@ -131,6 +131,7 @@ Route::group(['middleware'=> 'auth'],function() {
         Route::get('productos', App\Livewire\Almacen\Producto::class)->name('almacen.productos');
         Route::get('entradas', App\Livewire\Almacen\Entradas::class)->name('almacen.entradas');
         Route::get('salidas', App\Livewire\Almacen\Salidas::class)->name('almacen.salidas');
+        Route::get('conversion', App\Livewire\Almacen\Conversion::class)->name('almacen.conversion');
         Route::get('movimiento/pdf/{idMovimiento}', [App\Http\Controllers\MovimientoController::class, 'pdf'])->name('almacen.movimiento.pdf');
     });
     Route::prefix('reportes')->group(function () {
