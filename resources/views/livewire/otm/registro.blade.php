@@ -321,8 +321,7 @@
                                         @endif
                                         <tr>
                                             <th class="text-end" colspan="5">Total S/</th>
-                                            <th class="text-end">{{ price($otm->costoManoObra) }}</th>
-                                            <th></th>
+                                            <th class="text-end">{{ price($otm->costoManoObra, 4) }}</th>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -434,15 +433,14 @@
                                                         >
                                                             <option value="">- seleccione -</option>
                                                             @foreach ($unidadMedida as $idx => $und)
-                                                                @if (in_array($idx, $itemsProducto[$index]['tiposUnidad']))
-                                                                    <option value="{{ $idx }}">{{ $und }}</option>
-                                                                @endif
+                                                                <option 
+                                                                    class="{{ (!in_array($idx, $itemsProducto[$index]['tiposUnidad'])? 'hidden' : '') }}" 
+                                                                    {{ (!in_array($idx, $itemsProducto[$index]['tiposUnidad'])? 'disabled' : '') }}
+                                                                    value="{{ $idx }}">{{ $und }}
+                                                                </option>
                                                             @endforeach
                                                         </select>
                                                     </td>
-                                                    <pre>
-                                                        {{ print_r($itemsProducto[$index]) }}
-                                                    </pre>
                                                     <td>
                                                         <input type="number" min="0" class="form-control form-control-sm text-end" 
                                                             wire:change='updateRowProd({{ $index }})'
@@ -454,13 +452,13 @@
                                                         <input type="text" min="0" class="form-control form-control-sm text-end" 
                                                             wire:change='updateRowProd({{ $index }})' 
                                                             wire:model='itemsProducto.{{$index}}.precio'
-                                                            value='{{ price($itemsProducto[$index]['precio']) }}'
+                                                            value='{{ price($itemsProducto[$index]['precio'],4) }}'
                                                             disabled
                                                             >
                                                     </td>
                                                     <td>
                                                         <input type="text" min="0" class="form-control form-control-sm text-end" 
-                                                            value='{{ price($itemsProducto[$index]['total']) }}'
+                                                            value='{{ price($itemsProducto[$index]['total'],4) }}'
                                                             disabled
                                                         />
                                                     </td>
@@ -479,8 +477,7 @@
                                         @endif
                                         <tr>
                                             <th class="text-end" colspan="7">Total S/</th>
-                                            <th class="text-end">{{ price($otm->costoMateriales) }}</th>
-                                            <th></th>
+                                            <th class="text-end">{{ price($otm->costoMateriales,4) }}</th>
                                         </tr>
                                     </tbody>
                                 </table>

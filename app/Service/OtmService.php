@@ -40,9 +40,10 @@ class OtmService{
         $otm->productos = $otm->productos->map(function($item){
             $item->codigo = $item->producto?->codigo;
             $item->nombre = $item->producto?->descripcion;
+            $item->conversiones = $item->producto?->conversiones;
+            $item->tiposUnidad = array_merge([$item->producto?->idUnidadMedida], $item->producto?->conversiones->pluck('idUnidadOrigen')->toArray());
             return $item;
         });
-
         return $otm;
     }
     function getNext(int $servicioId) : int {
