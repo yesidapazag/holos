@@ -60,13 +60,13 @@ class MovimientoController extends Controller
         foreach ($movimiento->detalles as $key => $item) {
             $pdf->Cell(110, $h, encoding('('.$item->producto->codigo.') '.$item->producto->descripcion), 'B');
             $pdf->Cell(30, $h, encoding($item->unidadMedida->descripcion), 'B',0,'C');
-            $pdf->Cell(15, $h, $item->cantidad, 'B',0,'C');
-            $pdf->Cell(15, $h, number_format($item->precio, 2), 'B',0,'R');
-            $pdf->Cell(20, $h, number_format($item->total, 2), 'B',0,'R');
+            $pdf->Cell(15, $h, format_decimales($item->cantidad), 'B',0,'C');
+            $pdf->Cell(15, $h, format_decimales($item->precio), 'B',0,'R');
+            $pdf->Cell(20, $h, format_decimales($item->total), 'B',0,'R');
             $pdf->Ln();
         }
         $pdf->Cell(170, $h, '');
-        $pdf->Cell(20, $h, 'S/ '.number_format($movimiento->total, 2), 1,0,'R');
+        $pdf->Cell(20, $h, 'S/ '.format_decimales($movimiento->total), 1,0,'R');
         $pdf->Ln();
 
         /* $pdf->SetXY(10,-35);

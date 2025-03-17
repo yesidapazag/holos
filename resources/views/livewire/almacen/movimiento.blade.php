@@ -72,7 +72,7 @@
                                                     >
                                                         <x-icon icon="file-pdf"/>
                                                     </a>
-                                                    @if (is_null($item->deleted_at))
+                                                    @if (is_null($item->deleted_at) && is_null($item->idOtm))
                                                         @if ($crud['editar'])
                                                             @if ($item->tipoMov == 'S' || ($item->tipoMov == 'E' && $item->count_exist == 0))
                                                                 <button type="button" 

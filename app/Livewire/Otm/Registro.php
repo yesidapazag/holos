@@ -2,13 +2,17 @@
 
 namespace App\Livewire\Otm;
 
+use App\Models\Almacen;
+use App\Models\Movimiento;
 use App\Models\OtmManoObra;
 use App\Models\OtmProducto;
 use App\Models\OtmRegistro;
 use App\Models\OtmTicket;
 use App\Models\OtmTrabajoRealizado;
 use App\Models\Parametros;
+use App\Models\TipoProducto;
 use App\Service\EmpleadoService;
+use App\Service\MovimientoService;
 use App\Service\OtmService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -25,10 +29,12 @@ class Registro extends Component
 
     private EmpleadoService $empleadoService;
     private OtmService $otmService;
+    private MovimientoService $movimientoService;
 
-    public function boot(EmpleadoService $empleadoService, OtmService $otmService) : void {
+    public function boot(EmpleadoService $empleadoService, OtmService $otmService, MovimientoService $movimientoService) : void {
         $this->empleadoService = $empleadoService;
         $this->otmService = $otmService;
+        $this->movimientoService = $movimientoService;
 
         $this->withValidator(function ($validator) {
             $validator->after(function ($validator) {
@@ -102,6 +108,10 @@ class Registro extends Component
             $this->itemsManoObra = $this->otm->manoObra->toArray();
             $this->itemsTrabajo = $this->otm->trabajoRealizado->toArray();
             $this->itemsProducto = $this->otm->productos->toArray();
+
+            foreach ($this->itemsProducto as $i => $item) $this->itemsProducto[$i]['cantidad'] = format_decimales($item['cantidad']);
+
+
 
             $this->dispatch('initSelect2itemsManoObra', count($this->itemsManoObra));
             $this->dispatch('initSelect2itemsProducto', $this->itemsProducto);
@@ -414,9 +424,79 @@ class Registro extends Component
             ]);
         }
     }
+    function storeMovimientoProductos() {
+        
+        $tiposProducttoConsumibles = TipoProducto::where('esConsumible', 1)->get()->pluck('id')->toArray();
+
+        $productos = [];
+        $total = 0;
+        foreach ($this->itemsProducto as $producto) {
+            if(in_array($producto['idTipoProducto'], $tiposProducttoConsumibles)){
+                $productos[] = [
+                    "id" => null,
+                    "idMovimiento" => null,
+                    "idProducto" => $producto['idProducto'],
+                    "idUnidadMedida" => $producto['idUnidadMedidaOriginal'],
+                    "idTipoProducto" => $producto['idTipoProducto'],
+                    "marca" => $producto['marca'],
+                    "cantidad" => $producto['cantidadReal'],
+                    "precio" => $producto['precio'],
+                    "total" => $producto['total'],
+                ];
+                $total += $producto['total'];
+            }
+        }
+
+        
+
+        if($this->otm->idMovimiento != null){
+            $movimiento = Movimiento::withTrashed()->find($this->otm->idMovimiento);
+            $movimiento->total = $total;
+            
+            //solo deberia entrar si hay productos
+            //y el movimiento fue anulado
+            if(!empty($productos) && !is_null($movimiento->deleted_at)){
+                $movimiento->deleted_at = Null;
+                $movimiento->idAnula = null;
+            }
+        }else{
+            $almacen = Almacen::where('idServicio', $this->otm->idServAtiende)->first();
+            $movimiento = new Movimiento();
+            if(!is_null($almacen)){
+                
+                $movimiento->id = null;
+                $movimiento->numero = 0;
+                $movimiento->fecha = date('Y-m-d');
+                $movimiento->nroRegistro = null;
+                $movimiento->proveedorRuc = null;
+                $movimiento->proveedorDesc = null;
+                $movimiento->idTipoMovimiento = 3; //salida por OT;
+                $movimiento->tipoMov = "S";
+                $movimiento->idAlmacenOrigen = $almacen->id;
+                $movimiento->idAlmacenDestino = null;
+                $movimiento->observaciones = "";
+                $movimiento->total = $total;
+                $movimiento->idOtm = $this->otm->id;
+                $movimiento->idRegistra = $this->empleado->id;
+                $movimiento->idModifica = null;
+                $movimiento->idAnula = null;
+                $movimiento->idEmpleado = null;
+            }
+        }
+
+        if(!empty($productos)){
+            $resp = $this->movimientoService->store($movimiento, $productos);
+            if($resp['type'] == 'success' && is_null($this->otm->idMovimiento)){
+                $this->otm->idMovimiento = $resp['idMovimiento'];
+                OtmRegistro::where('id', $this->otm->id)->update(['idMovimiento' => $resp['idMovimiento']]);
+            }
+        }else if(empty($productos) && $this->otm->idMovimiento != null){
+            $this->movimientoService->delete($this->otm->idMovimiento);
+        }
+    }
     function store() : void {
         $this->validate();
-
+        
         DB::beginTransaction();
 
             try {
@@ -446,6 +526,8 @@ class Registro extends Component
             $this->storeManoObra($this->otm->id);
             $this->storeTrabajo($this->otm->id);
             $this->storeProductos($this->otm->id);
+
+            $this->storeMovimientoProductos($this->otm);
 
 
             $resp["type"] = 'success';

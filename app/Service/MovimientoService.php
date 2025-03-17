@@ -111,21 +111,19 @@ class MovimientoService
             }
         }
     } */
-   function enStock(int $idAlmacen, array $item, string $tipoMov, int $cantidad) : void {
+   function enStock(int $idAlmacen, array $item, string $tipoMov, float $cantidad) : void {
         $where = [
             'idAlmacen' => $idAlmacen,
             'idProducto' => $item['idProducto']
         ];
-        $this->saldoRepository->updateOrCreate(
-            $where,
-            [
-                'idUnidadMedida'    => $item['idUnidadMedida'],
-                'idTipoProducto'    => $item['idTipoProducto'],
-                'marca'             => $item['marca'],
-                'precio'            => $item['precio'],
-                'cantidad'          => $tipoMov == 'S' ? DB::raw('cantidad - '.$cantidad) : DB::raw('cantidad + '.$cantidad)
-            ]
-        );
+        $data = [
+            'idUnidadMedida'    => $item['idUnidadMedida'],
+            'idTipoProducto'    => $item['idTipoProducto'],
+            'marca'             => $item['marca'],
+            'precio'            => $item['precio'],
+            'cantidad'          => $tipoMov == 'S' ? DB::raw('cantidad - '.$cantidad) : DB::raw('cantidad + '.$cantidad)
+        ];
+        $this->saldoRepository->updateOrCreate($where, $data);
    }
     function storeDetalles(Movimiento $movimiento, array $detalles, int | null $initialiIdMovimiento) : void {
 
@@ -250,6 +248,7 @@ class MovimientoService
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+            $resp['idMovimiento'] = $movimiento->id;
 
             DB::commit();
         } catch (\Exception $e) {
@@ -287,6 +286,7 @@ class MovimientoService
                 $detalles = $this->movimientoDetalleRepository->getDetallesByIdMovimiento($id)->toArray();
                 $this->removeItemsForStock($movimiento, $detalles);
 
+                //si el movimiento es distribucion
                 if($movimiento->idTipoMovimiento == 2){
                     $movimientoEspejo = $this->repository->getMovimientoEspejo($movimiento->created_at, $movimiento->idRegistra, $movimiento->idAlmacenOrigen, 
                                                                                     $movimiento->idAlmacenDestino, $movimiento->id);
@@ -301,7 +301,7 @@ class MovimientoService
                     }
                 }
 
-                $this->movimientoDetalleRepository->deleteByIdMovimiento($id);
+                //$this->movimientoDetalleRepository->deleteByIdMovimiento($id);
                 $movimiento->idAnula = $this->currentEmployee->id;
                 $movimiento->deleted_at = now();
                 $movimiento->save();

@@ -429,7 +429,8 @@
                                                         <select class="form-select form-select-sm" 
                                                             wire:model.live='itemsProducto.{{$index}}.idUndMed'
                                                             wire:change='updateRowProd({{ $index }})'
-                                                            @disabled(empty($itemsProducto[$index]['idProducto']))
+                                                            {{-- @disabled(empty($itemsProducto[$index]['idProducto'])) --}}
+                                                            disabled
                                                         >
                                                             <option value="">- seleccione -</option>
                                                             @foreach ($unidadMedida as $idx => $und)
