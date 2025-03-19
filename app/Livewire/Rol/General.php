@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Rol;
 
+use App\Events\AuditLog;
 use App\Livewire\Configuracion\Departamento;
 use App\Models\DepartamentoHospital;
 use App\Models\Rol;
@@ -110,7 +111,7 @@ class General extends Component
         $this->departamentosRol = $departamentosRol;
         
 
-
+        
         $this->turnos = Rol::select('RD.turno')
                             ->from('rol_personal as R')
                             ->join('rol_personal_empleado as RE', 'RE.rolId', '=', 'R.id')
@@ -124,6 +125,9 @@ class General extends Component
                                 $item->cantidad = 0;
                                 return $item;
                             });
+        $logMessage = 'Busca roles de personal: anio ('.$this->anios[$this->filAnio].'), mes ('.$this->meses[$this->filMes].'), '.
+        'departamento ('.(!empty($this->filDepartamento) ? $this->departamentos[$this->filDepartamento] : 'todos').'), text ('.$this->filText.')';
+        AuditLog::dispatch('roles', null, 'R', $logMessage);
     }
     function descargarXls() {
         

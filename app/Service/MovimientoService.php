@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Events\AuditLog;
 use App\Models\Movimiento;
 use App\Repository\AlmacenRepository;
 use App\Repository\EmpleadoRepository;
@@ -189,18 +190,24 @@ class MovimientoService
             $initialiIdMovimiento = null;
             if(!is_null($movimiento->id) && $movimiento->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza movimiento '.$movimiento->numero;
                 $initialiIdMovimiento = $movimiento->id;
                 $movimiento->idModifica = $this->currentEmployee->id;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
                 /* $movimiento->idOtm = null; */
                 $movimiento->idRegistra = $this->currentEmployee->id;
                 $movimiento->numero = $this->getNext($movimiento->tipoMov);
+                $logMessage = 'Registra movimiento '.$movimiento->numero;
             }
 
             $movimiento->observaciones = $movimiento->observaciones ?? '';
             $movimiento->total = collect($detalles)->sum('total');
             $movimiento->save();
+
+            AuditLog::dispatch('almacen_movimiento', $movimiento->id, $logAction, $logMessage);
 
             $this->storeDetalles($movimiento, $detalles, $initialiIdMovimiento);
 
@@ -305,6 +312,8 @@ class MovimientoService
                 $movimiento->idAnula = $this->currentEmployee->id;
                 $movimiento->deleted_at = now();
                 $movimiento->save();
+
+                AuditLog::dispatch('almacen_movimiento', $movimiento->id, 'D', 'Anula movimiento '.$movimiento->numero);
 
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

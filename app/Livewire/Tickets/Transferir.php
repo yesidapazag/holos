@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Tickets;
 
+use App\Events\AuditLog;
 use App\Service\EmpleadoService;
 use App\Service\TicketService;
 use Livewire\Attributes\On;
@@ -57,10 +58,16 @@ class Transferir extends Component
         $this->ticket->tipoAtencion = null;
     }
     function store() : void {
+        
+
+
         $resp = $this->ticketService->store($this->ticket);
         if($resp['type'] = 'success'){
             $this->dispatch('closeModal', $this->modalId);
             $this->dispatch('update-page')->to('tickets.listar');
+
+            $index = array_search($this->ticket->idPersonalAtiende, array_column($this->empleados, 'id'));
+            AuditLog::dispatch('ticket', $this->ticket->id, 'U', 'Transfiere ticket ticket nro: '.$this->ticket->numero.' => '.$this->empleados[$index]['text']);
         }
     }
 

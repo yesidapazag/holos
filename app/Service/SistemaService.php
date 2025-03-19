@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Events\AuditLog;
 use App\Repository\SistemaRepository;
 use Illuminate\Support\Facades\DB;
 
@@ -25,13 +26,18 @@ class SistemaService{
         try {
             if(!is_null($sistema->id) && $sistema->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza sistema(otm): '.$sistema->descripcion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = 'Registra sistema(otm): '.$sistema->descripcion;
             }
             $sistema->save();
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+            AuditLog::dispatch('configuracion_sistema_otm', $sistema->id, $logAction, $logMessage);
 
             DB::commit();
         } catch (\Exception $e) {
@@ -52,6 +58,7 @@ class SistemaService{
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('configuracion_sistema_otm', $sistema->id, 'D', 'Elimina sistema (otm): '.$sistema->descripcion);
                 $this->sistemaRepository->delete($sistema);
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

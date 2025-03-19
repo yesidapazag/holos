@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Administracion;
 
+use App\Events\AuditLog;
 use App\Models\Empleado;
 use App\Models\User;
 use App\Service\AlmacenService;
@@ -31,6 +32,7 @@ class Usuario extends Component
 
     function mount(HttpRequest $request) : void {
         $this->crud = $request->attributes->get('permisos');
+        $this->tituloPagina = 'Usuarios';
         $this->servicios = collect();
         $this->departamentos = select_values('departamento_hospital', 'descripcion', [], ["descripcion", "asc"]);
         $this->search = "";
@@ -143,8 +145,13 @@ class Usuario extends Component
 
             if(!is_null($this->empleado->id) && $this->empleado->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza usuario';
             }else{
                 $message = "Registrado con exito";
+                $logMessage = 'Registra usuario';
+                $logAction = 'C';
+
                 $this->empleado->userId = $this->usuario->id;
             }
             $this->usuario->syncRoles(array_map('intval', $this->selectedRoles));
@@ -153,6 +160,7 @@ class Usuario extends Component
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+            AuditLog::dispatch('usuario', $this->empleado->id, $logAction, $logMessage);
 
             DB::commit();
             
@@ -194,10 +202,14 @@ class Usuario extends Component
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('usuario', $empleado->id, 'D', 'Elimina: '.$empleado->nombreCompleto());
                 $empleado->delete();
+                
+
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';
             }
+
             DB::commit();
 
         } catch (\Exception $e) {

@@ -17,7 +17,7 @@
                                 placeholder="Buscar nombres" wire:model.live.debounce.500ms="search"
                             >
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <select class="form-select form-select-sm" id="selectAnio" wire:model.live="filAnio">
                                 <option value="">- año -</option>
                                 @foreach ($anios as $key => $name)
@@ -25,10 +25,18 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <select class="form-select form-select-sm" id="selectMes" wire:model.live="filMes">
                                 <option value="">- mes -</option>
                                 @foreach ($meses as $key => $name)
+                                <option value="{{ $key }}">{{ $name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select form-select-sm" id="selectMes" wire:model.live="filEstado">
+                                <option value="">- estado -</option>
+                                @foreach ($estados as $key => $name)
                                 <option value="{{ $key }}">{{ $name }}</option>
                                 @endforeach
                             </select>

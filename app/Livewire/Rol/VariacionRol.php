@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Rol;
 
+use App\Events\AuditLog;
 use App\Models\Empleado;
 use App\Models\Parametros;
 use App\Models\Rol;
 use App\Models\RolDetalle;
 use App\Models\RolVariacion;
 use App\Models\RolVariacionDetalle;
+use App\Models\RolVariacionEstado;
 use App\Models\Turno;
 use App\Models\User;
 use Carbon\Carbon;
@@ -26,9 +28,9 @@ class VariacionRol extends Component
 
     public $variacion, $detalle;
 
-    public $anios, $meses, $turnos, $tipos, $minDate, $maxDate;
+    public $anios, $meses, $turnos, $tipos, $minDate, $maxDate, $estados;
 
-    public $search, $filMes, $filAnio;
+    public $search, $filMes, $filAnio, $filEstado;
 
     //detalle
     public $detaId, $detaFecha, $turnoActualId, $turnoCambioId;
@@ -50,12 +52,14 @@ class VariacionRol extends Component
         $this->modalDetalleId = 'mdl-detalle';
         $this->turnos = select_values('turno', 'abrev', [], ['abrev', 'asc']);
         $this->tipos = select_values('rol_variacion_tipo', 'descripcion', [], ['descripcion', 'asc']);
+        $this->estados = select_values('rol_variacion_estado', 'descripcion', [], ['descripcion', 'asc']);
         
         $this->anios = getAnios();
         $this->meses = getMeses();
         $this->filMes   = (int) date('m');
         $this->filAnio  = (int) date('Y');
         $this->search   = "";
+        $this->filEstado = "";
 
         $this->reseteaDatos();
         $this->detalleVariacion = new RolVariacion();
@@ -294,16 +298,16 @@ class VariacionRol extends Component
         }, $this->detalle);
 
         RolVariacionDetalle::whereNotIN('id', array_column($detalle, 'id'))->where('variacionId', $variacion->id)->delete();
-
-        foreach ($detalle as $deta) {
+        foreach ($detalle as $i => $deta) {
             if(isset($deta['id']) && !empty($deta['id'])){
 
             }else{
                 $deta['variacionId'] = $variacion->id;
             }
-
             RolVariacionDetalle::updateOrCreate(['id' => isset($deta['id']) && !empty($deta['id']) ? $deta['id'] : null], $deta);
+            
         }
+
     }
     function guardar() : void {
         
@@ -315,8 +319,10 @@ class VariacionRol extends Component
     
                 if(!is_null($this->variacion->id) && $this->variacion->id != ""){
                     $message = "Actualizado con exito";
+                    $logAction = 'U';
                 }else{
                     $message = "Registrado con exito";
+                    $logAction = 'C';
     
                     $this->variacion->estadoId = 1;
                     $this->variacion->empleadoId = $this->user->id;
@@ -334,6 +340,13 @@ class VariacionRol extends Component
                     }
                     
                     $this->variacion->save();
+
+                    $variacionStr = [];
+                    foreach ($this->detalle as $item) {
+                        $variacionStr[] = date('d/m/Y', strtotime($item['fechaVariacion'])).' '.$item['turnoActual'].' -> '.$item['turnoCambio'];
+                    }
+                    AuditLog::dispatch('variacion_rol', $this->variacion->id, $logAction, implode(', ', $variacionStr));
+
                     $this->guardarDetalles($this->variacion);
         
                     $resp["message"] = $message;
@@ -416,6 +429,9 @@ class VariacionRol extends Component
             }
             
             $variacion->save();
+
+            $estadoVariacion = RolVariacionEstado::find($estado);
+            AuditLog::dispatch('variacion_rol', $variacion->id, 'U', 'Actualiza estado ('.$estadoVariacion->descripcion.')');
             //RolVariacion::where('id', $id)->update(array_merge($datos, ['estadoId' => $estado]));
             /* } */
             DB::commit();
@@ -494,6 +510,9 @@ class VariacionRol extends Component
                                     })
                                     ->when(!empty($this->filMes), function($q){
                                         $q->where('mes', $this->filMes);
+                                    })
+                                    ->when(!empty($this->filEstado), function($q){
+                                        $q->where('estadoId', $this->filEstado);
                                     })
                                     ->orderBy('id', 'desc') 
                                     ->paginate(10);

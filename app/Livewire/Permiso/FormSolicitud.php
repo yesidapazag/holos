@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Permiso;
 
+use App\Events\AuditLog;
 use App\Models\Empleado;
 use App\Models\Permiso;
 use App\Models\TipoPermiso;
@@ -87,6 +88,7 @@ class FormSolicitud extends Component
             $resp["message"] = $message;
 
             DB::commit();
+            AuditLog::dispatch('permiso', $this->permiso->id, 'U', 'Solicita permiso');
             
             $this->reseteaDatos();
         } catch (\Exception $e) {

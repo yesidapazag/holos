@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Actividad;
 
+use App\Events\AuditLog;
 use App\Models\Actividad as ActividadMdl;
 use App\Models\Empleado;
 use App\Models\OtmTicket;
@@ -120,8 +121,10 @@ class Listado extends Component
     
                 if(!is_null($this->actividad->id) && $this->actividad->id != ""){
                     $message = "Actualizado con exito";
+                    $logAccion = 'U';
                 }else{
                     $message = "Registrado con exito";
+                    $logAccion = 'C';
                     $this->actividad->idRegistra    = $this->empleado->id;
                     $this->actividad->idServicio    = $this->empleado->servicioId;
                     $this->actividad->idDepartamento = $this->empleado->departamentoId;
@@ -131,10 +134,12 @@ class Listado extends Component
                         $this->ticket->fechaFinalizado = $this->actividad->fin;
                         $this->ticket->save();
                     }
+                    
                 }
                 //$this->actividad->esFinalizado = $this->actividad->esFinalizado ? 1 : 0;
                 
                 $this->actividad->save();
+                AuditLog::dispatch('actividad', $this->actividad->id, $logAccion, $message);
         
                 $resp["type"] = 'success';
                 $resp["message"] = $message;

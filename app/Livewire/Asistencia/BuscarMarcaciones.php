@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Asistencia;
 
+use App\Events\AuditLog;
 use App\Models\Empleado;
 use App\Models\MarcacionDetalle;
 use App\Models\RolEmpleado;
@@ -32,7 +33,7 @@ class BuscarMarcaciones extends Component
                             ->where('R.estadoId', 2) //solo rol aprobado
                             ->get()->toArray();
         $data = array_merge($marcaciones, $rol);
-        
+        AuditLog::dispatch('asistencia', $empleado->id, 'R', 'Busca marcaciones: => ('.$empleado->nombreCompleto().')');
         return $data;
     }
 

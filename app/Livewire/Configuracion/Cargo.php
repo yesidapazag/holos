@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Configuracion;
 
+use App\Events\AuditLog;
 use App\Models\Cargo as ModelsCargo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,13 +61,19 @@ class Cargo extends Component
         try {
             if(!is_null($this->cargo->id) && $this->cargo->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza cargo: '.$this->cargo->descripcion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = 'Registra cargo: '.$this->cargo->descripcion;
             }
             $this->cargo->save();
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+
+            AuditLog::dispatch('configuracion_cargos', $this->cargo->id, $logAction, $logMessage);
 
             DB::commit();
             
@@ -88,6 +95,7 @@ class Cargo extends Component
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('configuracion_cargos', $cargo->id, 'D', 'Elimina cargo: '.$cargo->descripcion);
                 $cargo->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

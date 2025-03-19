@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Events\AuditLog;
 use App\Models\Almacen;
 use App\Repository\AlmacenRepository;
 use App\Repository\EmpleadoRepository;
@@ -33,8 +34,12 @@ class AlmacenService{
 
             if(!is_null($almacen->id) && $almacen->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = "Actualiza almacen: ".$almacen->descripcion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = "Registra almacen: ".$almacen->descripcion;
             }
 
             $almacen->idServicio = $almacen->idServicio != '' ? $almacen->idServicio : null;
@@ -44,6 +49,8 @@ class AlmacenService{
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+
+            AuditLog::dispatch('almacen', $almacen->id, $logAction, $logMessage);
 
             DB::commit();
         } catch (\Exception $e) {
@@ -63,6 +70,7 @@ class AlmacenService{
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('almacen', $almacen->id, 'D', 'Elimina almacen: '.$almacen->descripcion);
                 $almacen->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Almacen;
 
+use App\Events\AuditLog;
 use App\Models\Empleado;
 use App\Models\Producto as ProductoMdl;
 use Illuminate\Http\Request;
@@ -87,14 +88,20 @@ class Producto extends Component
 
             if(!is_null($this->producto->id) && $this->producto->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza producto ('.$this->producto->codigo.') '.$this->producto->descripcion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = 'Registra producto ('.$this->producto->codigo.') '.$this->producto->descripcion;
             }
 
             $this->producto->save();
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+
+            AuditLog::dispatch('almacen_productos', $this->producto->id, $logAction, $logMessage);
 
             DB::commit();
             
@@ -116,6 +123,7 @@ class Producto extends Component
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('almacen_productos', $producto->id, 'D', 'Elimina producto: ('.$producto->codigo.') '.$producto->descripcion);
                 $producto->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

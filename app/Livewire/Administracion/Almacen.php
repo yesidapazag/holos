@@ -47,6 +47,7 @@ class Almacen extends Component
 
     function resetData() : void {
         $this->almacen = $this->almacenService->getIntance();
+        $this->almacen->esActivo = true;
     }
     function initData($id) : void {
         if (empty($id)) {

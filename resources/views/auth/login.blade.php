@@ -60,7 +60,6 @@
                                 @endif
 
                                 <form class="auth-login-form mt-2" method="POST" action="{{ route('login') }}">
-                                    @csrf
                                     <div class="mb-1">
                                         <label class="form-label" for="username">Usuario</label>
                                         <input class="form-control" 

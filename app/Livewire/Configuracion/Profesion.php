@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Configuracion;
 
+use App\Events\AuditLog;
 use App\Models\Profesion as ModelsProfesion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,13 +60,18 @@ class Profesion extends Component
         try {
             if(!is_null($this->profesion->id) && $this->profesion->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza profesion: '.$this->profesion->descripcion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = 'Registra profesion: '.$this->profesion->descripcion;
             }
             $this->profesion->save();
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+            AuditLog::dispatch('configuracion_profesiones', $this->profesion->id, $logAction, $logMessage);
 
             DB::commit();
             
@@ -87,6 +93,7 @@ class Profesion extends Component
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('configuracion_profesiones', $profesion->id, 'D', 'Elimina profesion: '.$profesion->descripcion);
                 $profesion->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

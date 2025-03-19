@@ -6,12 +6,15 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Events\AuditLog;
 use App\Models\Empleado;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
@@ -50,12 +53,15 @@ class FortifyServiceProvider extends ServiceProvider
         });
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('username', $request->username)->first();
+
             if($user && Hash::check($request->password, $user->password)){
                 $empleado = Empleado::where('userId', $user->id)->first();
 
                 $request->session()->put('nombre', $empleado->nombres);
                 $request->session()->put('cargo', $empleado->cargo->descripcion ?? '');
                 $request->session()->put('empleadoId', $empleado->id);
+
+                //AuditLog::dispatch($user, 'users', 'R', 'Inicio de sesión');
                 return $user;
             }
         });

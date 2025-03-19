@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Events\AuditLog;
 use App\Models\OtmTicket;
 use App\Repository\EmpleadoRepository;
 use App\Repository\TicketRepository;
@@ -37,19 +38,25 @@ class TicketService{
 
             if(!is_null($ticket->id) && $ticket->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza ticket nro: '.$ticket->numero;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
                 $ticket->idSolicita = $employee->id;
                 $ticket->idServicio = $employee->servicioId;
                 $ticket->idEstadoTicket = 1; //1 por defecto para pendiente
                 $ticket->fechaCreacion = now();
                 $ticket->numero = $this->getNextNumber();
+                $logMessage = 'Registra ticket nro: '.$ticket->numero;
 
             }
             $ticket->save();
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+            
+            AuditLog::dispatch('ticket', $ticket->id, $logAction, $logMessage);
 
             DB::commit();
         } catch (\Exception $e) {
@@ -66,6 +73,7 @@ class TicketService{
             $ticket->idEstadoTicket = 3;
             $ticket->save();
             $resp['type'] = 'success';
+            AuditLog::dispatch('ticket', $ticket->id, 'U', 'Asigna tipo de atencion a ticket: '.$ticket->numero.' ('.$tipo.')');
         }else{
             $resp['type'] = 'erro';
             $resp['message'] = 'No es posible actualizar';

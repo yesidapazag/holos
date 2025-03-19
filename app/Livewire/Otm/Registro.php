@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Otm;
 
+use App\Events\AuditLog;
 use App\Models\Almacen;
 use App\Models\Movimiento;
 use App\Models\OtmManoObra;
@@ -502,8 +503,12 @@ class Registro extends Component
             try {
                 if(!is_null($this->otm->id) && $this->otm->id != ""){
                 $message = "Actualizado con exito";
+                $logAccion = 'U';
+                $logMessage = 'Actualiza Otm nro: '.$this->otm->numero;
             }else{
                 $message = "Registrado con exito";
+                $logAccion = 'C';
+                $logMessage = 'Registra Otm: '.$this->otm->numero;
                 $this->otm->idRegistra = $this->empleado->id;
             }
 
@@ -529,6 +534,7 @@ class Registro extends Component
 
             $this->storeMovimientoProductos($this->otm);
 
+            AuditLog::dispatch('OTM', $this->otm->id, $logAccion, $message);
 
             $resp["type"] = 'success';
             $resp["message"] = $message;

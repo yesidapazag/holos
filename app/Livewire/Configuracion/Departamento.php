@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Configuracion;
 
+use App\Events\AuditLog;
 use App\Models\DepartamentoHospital;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,13 +55,19 @@ class Departamento extends Component
         try {
             if(!is_null($this->departamento->id) && $this->departamento->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza departamento: '.$this->departamento->descripcion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = 'Registra departamento: '.$this->departamento->descripcion;
             }
             $this->departamento->save();
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+
+            AuditLog::dispatch('configuracion_departamentos', $this->departamento->id, $logAction, $logMessage);
 
             DB::commit();
             
@@ -82,6 +89,7 @@ class Departamento extends Component
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('configuracion_departamentos', $departamento->id, 'D', 'Elimina departamento: '.$departamento->descripcion);
                 $departamento->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

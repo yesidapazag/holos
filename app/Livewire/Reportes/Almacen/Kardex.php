@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Reportes\Almacen;
 
+use App\Events\AuditLog;
 use App\Service\AlmacenService;
 use App\Service\MovimientoService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -49,6 +51,7 @@ class Kardex extends Component
         $kardex = $this->movimientoService->kardex($this->idAlmacen, $this->idProducto, $from, $to);
         $this->movimientos = $kardex['movimientos'];
         $this->totales = $kardex['totales'];
+        AuditLog::dispatch('reportes',null , 'R', 'Genera reporte kardex');
     }
     function resetData() : void {
         $this->fromDate = Carbon::now()->subDays(7)->toDateString();

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Tickets;
 
+use App\Events\AuditLog;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\OtmTicket as TicketModel;

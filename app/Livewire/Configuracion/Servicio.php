@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Configuracion;
 
+use App\Events\AuditLog;
 use App\Models\DepartamentoHospital;
 use App\Models\Servicio as ServicioModel;
 use Illuminate\Http\Request;
@@ -69,13 +70,18 @@ class Servicio extends Component
         try {
             if(!is_null($this->servicio->id) && $this->servicio->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza servicio: '.$this->servicio->descripcion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = 'Registra servicio: '.$this->servicio->descripcion;
             }
             $this->servicio->save();
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+            AuditLog::dispatch('configuracion_servicios', $this->servicio->id, $logAction, $logMessage);
 
             DB::commit();
             
@@ -97,6 +103,7 @@ class Servicio extends Component
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('configuracion_servicios', $servicio->id, 'D', 'Elimina servicio: '.$servicio->descipcion);
                 $servicio->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

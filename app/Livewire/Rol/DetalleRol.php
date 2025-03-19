@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Rol;
 
+use App\Events\AuditLog;
 use App\Models\EstadoRol;
 use App\Models\Parametros;
 use App\Models\Rol;
@@ -242,6 +243,9 @@ class DetalleRol extends Component
         $resp["type"] = 'success';
         $resp["message"] = 'Actualizado con exito';
 
+        $estado = EstadoRol::find($this->rol->estadoId);
+        AuditLog::dispatch('rol', $this->rol->id, 'U', 'Actualiza estado => ('.$estado->descripcion.')');
+
         $this->dispatch('alert', $resp);
 
         $this->dispatch('refresh')->to(Administracion::class);
@@ -253,6 +257,8 @@ class DetalleRol extends Component
         $this->rol->publicaId = session()->get('empleadoId');
         $this->rol->fechaHoraPublica = now();
         $this->rol->save();
+
+        AuditLog::dispatch('rol', $this->rol->id, 'U', 'Actualiza estado => (pendiente)');
 
         $this->cierraDetalle();
         $this->dispatch('closeModal', $this->idModalEstado);

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Tickets;
 
+use App\Events\AuditLog;
 use App\Models\Actividad;
 use App\Models\DepartamentoHospital;
 use App\Models\Empleado;
@@ -122,15 +123,17 @@ class Listar extends Component
             $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio ticket']);
         }else{
             $datos = [];
-    
+            //ticket asignado
             if($estado == 2){
                 $datos['idPersonalAtiende'] = $empleado->id;
                 $datos['idServicioAtiende'] = $empleado->servicioId;
                 $datos['fechaAsignado'] = now();
-            }else if($estado == 6){
+                AuditLog::dispatch('ticket', $ticket->id, 'U', 'Se asigno el ticket nro: '.$ticket->numero);
+            }else if($estado == 6){ //recepcion de ticket
                 $datos['idRecepciona'] = $empleado->id;
                 $datos['fechaValida'] = now();
 
+                AuditLog::dispatch('ticket', $ticket->id, 'U', 'Recepciona ticket nro: '.$ticket->numero);
 
                 //verifica si tiene una otm relacionada
                 $otm = OtmRegistro::where('idTicket', $ticket->id)->first();
@@ -138,6 +141,7 @@ class Listar extends Component
                     $otm->idRecepciona = $empleado->id;
                     $otm->fechaRecepciona = now();
                     $otm->save();
+                    AuditLog::dispatch('otm', $otm->id, 'U', 'Recepciona otm mediante ticket nro: '.$ticket->numero);
                 }else{
                     //verifica si tiene actividad relacionada
                     $actividad = Actividad::where('idTicket', $ticket->id)->first();
@@ -145,12 +149,15 @@ class Listar extends Component
                         $actividad->idRecepciona = $empleado->id;
                         $actividad->fechaRecepciona = now();
                         $actividad->save();
+
+                        AuditLog::dispatch('actividad', $actividad->id, 'U', 'Recepcion actividad mediante el ticket nro: '.$ticket->numero);
                     }
                 }
 
-            }else if($estado == 5){
+            }else if($estado == 5){ // ticket anulado
                 $datos['idEstadoTicket'] = $estado;
                 $datos['fechaValida'] = now();
+                AuditLog::dispatch('ticket', $ticket->id, 'U', 'Anula ticket nro: '.$ticket->numero);
             }
             
             Ticket::where('id', $id)->update(array_merge($datos, ['idEstadoTicket' => $estado]));
@@ -158,7 +165,6 @@ class Listar extends Component
     }
 
     function setTipo ($id, $tipo) : void {
-
         $resp = $this->ticketService->setTipo($id, $tipo);
         if($resp['type'] == 'error')
             $this->dispatch('alert', $resp);

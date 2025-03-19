@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Almacen;
 
+use App\Events\AuditLog;
 use App\Models\Equipo as EquipoMld;
 use App\Models\User;
 use App\Service\UserService;
@@ -134,8 +135,12 @@ class Equipo extends Component
 
             if(!is_null($this->equipo->id) && $this->equipo->id != ""){
                 $message = "Actualizado con exito";
+                $logAction = 'U';
+                $logMessage = 'Actualiza equipo '.$this->equipo->denominacion;
             }else{
                 $message = "Registrado con exito";
+                $logAction = 'C';
+                $logMessage = 'Registra equipo '.$this->equipo->denominacion;
                 if(empty($this->equipo->idServicio))
                     $this->equipo->idServicio = $this->employee->servicioId;
                 
@@ -153,6 +158,8 @@ class Equipo extends Component
 
             $resp["type"] = 'success';
             $resp["message"] = $message;
+
+            AuditLog::dispatch('almacen_equipos', $this->equipo->id, $logAction, $logMessage);
 
             DB::commit();
             
@@ -175,6 +182,7 @@ class Equipo extends Component
                 $resp["type"] = 'error';
                 $resp["message"] = 'No encontrado';
             }else{
+                AuditLog::dispatch('almacen_equipos', $this->equipo->id, 'D', 'Elimina equipo: '.$equipo->denominacion);
                 $equipo->delete();
                 $resp["type"] = 'success';
                 $resp["message"] = 'Eliminado con exito';

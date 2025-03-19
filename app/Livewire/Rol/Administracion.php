@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Rol;
 
+use App\Events\AuditLog;
 use App\Models\DepartamentoHospital;
 use App\Models\Rol;
 use App\Models\User;
@@ -110,8 +111,10 @@ class Administracion extends Component
     
                 if(!is_null($this->rol->id) && $this->rol->id != ""){
                     $message = "Actualizado con exito";
+                    $logAction = 'U';
                 }else{
                     $message = "Registrado con exito";
+                    $logAction = 'C';
                     $this->rol->registraId = $this->empleado->id;
                 }
                 $this->rol->save();
@@ -120,6 +123,10 @@ class Administracion extends Component
                 $resp["message"] = $message;
     
                 DB::commit();
+
+                $messageLog = "Rol ".$this->departamentos[$this->rol->departamentoId].' - '.$this->servicios[$this->rol->servicioId].
+                ', anio('.$this->anios[$this->rol->anio].'), mes('.$this->meses[$this->rol->mes].')';
+                AuditLog::dispatch('rol', $this->rol->id, $logAction, $messageLog);
                 
                 $this->cierraModal();
             } catch (\Exception $e) {

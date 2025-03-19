@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Rol;
 
+use App\Events\AuditLog;
 use App\Models\Empleado;
 use App\Models\Rol;
 use App\Models\RolDetalle;
@@ -78,7 +79,8 @@ class SubirRol extends Component
             }
             
             $filePath = $this->archivo->storeAs($path, $newName);
-
+            AuditLog::dispatch('rol', $this->rol->id, 'U', 'Sube archivo: '.$newName);
+            
             $detalles = $this->guardaDetalles($filePath);
 
             if(empty($detalles)){

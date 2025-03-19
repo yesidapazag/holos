@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Permiso;
 
+use App\Events\AuditLog;
+use App\Models\EstadoPermiso;
 use App\Models\Permiso;
 use App\Models\User;
 use Carbon\Carbon;
@@ -63,6 +65,9 @@ class Solicitud extends Component
             }
             
             Permiso::where('id', $id)->update(array_merge($datos, ['estadoId' => $estado]));
+
+            $estadoPermiso = EstadoPermiso::find($estado);
+            AuditLog::dispatch('permiso', $permiso->id, 'U', 'Actualiza estado: => ('.$estadoPermiso->descripcion.')');
         }
 
     }
