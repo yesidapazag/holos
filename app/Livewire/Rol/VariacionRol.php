@@ -80,10 +80,12 @@ class VariacionRol extends Component
         $this->turnosMT = $this->turnosProgramados->whereIn('turno', ['MT', 'GD'])->count();
 
         $this->registros = RolVariacion::where([
-                'anio' => $this->variacion->anio, 
-                'mes' => $this->variacion->mes,
-                'empleadoId' => $this->user->id
-                ])->count();
+                    'anio' => $this->variacion->anio, 
+                    'mes' => $this->variacion->mes,
+                    'empleadoId' => $this->user->id
+                ])
+                ->whereNotIN('estadoId', [5,6,7,8])//no cuenta Rechazado Jefe, Rechazado RRHH, Rechazado Dirección, Anulado
+                ->count();
         $this->detalle = [];
 
         $this->minDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->startOfMonth()->toDateString();
