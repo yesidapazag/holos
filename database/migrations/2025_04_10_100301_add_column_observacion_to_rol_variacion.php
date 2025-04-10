@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('rol_variacion', function (Blueprint $table) {
-            $table->string('observacion', 255)->nullable()->default(null)->after('mes');
+            $table->text('observacion')->nullable()->default(null)->after('mes');
         });
     }
 
