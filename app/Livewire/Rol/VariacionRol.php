@@ -93,7 +93,8 @@ class VariacionRol extends Component
                 ->count();
         $this->detalle = [];
 
-        $this->minDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->startOfMonth()->toDateString();
+        //$this->minDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->startOfMonth()->toDateString();
+        $this->minDate = Carbon::now()->addDay()->toDateString();
         $this->maxDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->endOfMonth()->toDateString();
 
         $this->reseteDetalleItem();
