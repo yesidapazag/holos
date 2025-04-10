@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithPagination;
 use PhpParser\Builder\Param;
@@ -35,12 +36,14 @@ class VariacionRol extends Component
     //detalle
     public $detaId, $detaFecha, $turnoActualId, $turnoCambioId;
     public $turnosProgramados;
-    public $modalDetalleId, $detalleVariacion;
+    public $modalDetalleId, $detalleVariacion, $modalConfirmId, $modalConfirmTitle;
 
     public $turnosMT = 0;
     public $registros = 0;
     public $limiteRegistrosPorMes;
     public $limiteTurnoMTGD;
+
+    public $observacion, $confirmId, $confirmEstado;
 
     public function mount(Request $request)
     {
@@ -50,6 +53,8 @@ class VariacionRol extends Component
         $this->limiteTurnoMTGD = intval(Parametros::find(8)->valor);
         $this->tituloPagina = "Solicitud de variacion de rol de trabajo";
         $this->modalDetalleId = 'mdl-detalle';
+        $this->modalConfirmId = 'mdl-confirm';
+        $this->modalConfirmTitle = "";
         $this->turnos = select_values('turno', 'abrev', [], ['abrev', 'asc']);
         $this->tipos = select_values('rol_variacion_tipo', 'descripcion', [], ['descripcion', 'asc']);
         $this->estados = select_values('rol_variacion_estado', 'descripcion', [], ['descripcion', 'asc']);
@@ -373,14 +378,13 @@ class VariacionRol extends Component
 
         $this->dispatch('alert', $resp);
     }
-    function setEstado($id, $estado) {
+    function setEstado($id, $estado, $observacion = "") {
 
         DB::beginTransaction();
         try{
-
-
             $variacion = RolVariacion::find($id);
             $variacion->estadoId = $estado;
+            $variacion->observacion = $observacion;
 
             /* if(auth()->user()->id == $permiso->empleadoId && $estado != 6){
                 $this->dispatch('alert', ['type' => 'error', 'message' => 'No puedes actualizar tu propio permiso']);
@@ -443,7 +447,23 @@ class VariacionRol extends Component
             $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
         }
         $this->dispatch('alert', $resp);
+        if(!empty($observacion)){
+            $this->dispatch('closeModal', $this->modalConfirmId);    
+        }
     }
+    public function openConfirmModal($id, $estado)
+    {
+        $this->modalConfirmTitle = "Rechazar solicitud";
+        $this->observacion = ""; 
+        $this->confirmId = $id;
+        $this->confirmEstado = $estado;
+
+        $this->dispatch('openModal', $this->modalConfirmId);
+    }
+    function storeEstado() : void {
+        $this->setEstado($this->confirmId, $this->confirmEstado, $this->observacion);
+    }
+
     function updateTurns($variacion) : string {
         $message = 'Actualizado en rol de forma automatica';
         foreach ($variacion->detalle as $item) {

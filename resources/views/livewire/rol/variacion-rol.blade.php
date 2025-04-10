@@ -113,7 +113,7 @@
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                                 title="Rechazar"
-                                                                onclick="confirmar({{ $item->id }}, 5)"
+                                                                wire:click="openConfirmModal({{ $item->id }}, 5)"
                                                             >
                                                                 <i class="fa-solid fa-xmark"></i> Rechazar
                                                             </button>
@@ -130,7 +130,7 @@
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                                 title="Rechazar"
-                                                                onclick="confirmar({{ $item->id }}, 6)"
+                                                                wire:click="openConfirmModal({{ $item->id }}, 6)"
                                                             >
                                                                 <i class="fa-solid fa-xmark"></i> Rechazar
                                                             </button>
@@ -147,7 +147,7 @@
                                                             <button type="button" 
                                                                 class="btn btn-icon btn-flat-danger waves-effect btn-sm" 
                                                                 title="Rechazar"
-                                                                onclick="confirmar({{ $item->id }}, 7)"
+                                                                wire:click="openConfirmModal({{ $item->id }}, 7)"
                                                             >
                                                                 <i class="fa-solid fa-xmark"></i> Rechazar
                                                             </button>
@@ -349,13 +349,28 @@
                         {{ $detalleVariacion->justificante }}
                     </td>
                 </tr>
+                @if (!empty($detalleVariacion->observacion))
+                    <tr>
+                        <th>Observación</th>
+                        <td>
+                            {{ $detalleVariacion->observacion }}
+                        </td>
+                    </tr>
+                @endif
             </table>
         </div>
-
-
-
         @slot('modalFooter')
         @endslot
+    </x-modal>
+
+    <x-modal :modalTitulo="$modalConfirmTitle" :modalId="$modalConfirmId" guardar="storeEstado">
+        <x-form-text-area 
+            lcol=''
+            rows='4'
+            label='' 
+            model="observacion" 
+            wire:model='observacion'/>
+
     </x-modal>
     
 </x-content-body>
@@ -391,5 +406,6 @@
             }
         });
     }
+
 </script>
 @endpush
