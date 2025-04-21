@@ -88,7 +88,7 @@ class FormSolicitud extends Component
             $resp["message"] = $message;
 
             DB::commit();
-            AuditLog::dispatch('permiso', $this->permiso->id, 'U', 'Solicita permiso');
+            AuditLog::dispatch('permiso', $this->permiso->id, 'U', 'Solicita permiso', $this->permiso->empleado->userId);
             
             $this->reseteaDatos();
         } catch (\Exception $e) {

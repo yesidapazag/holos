@@ -21,9 +21,10 @@ class AuditLog
     public $detalle;
     public $ip;
     
-    public function __construct($modulo, $idRegistro, $accion, $detalle)
+    public function __construct($modulo, $idRegistro, $accion, $detalle, $idUsuario = null)
     {
-        $this->idUsuario    = auth()->user()->id;
+        $idUsuario = $idUsuario ?? auth()->user()->id;
+        $this->idUsuario    = $idUsuario;
         $this->modulo       = $modulo;
         $this->idRegistro   = $idRegistro;
         $this->accion       = $accion;
