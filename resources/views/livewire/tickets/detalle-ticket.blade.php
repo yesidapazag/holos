@@ -57,7 +57,7 @@
                                 {{  $i + 1 }}.- {{ $item->descripcion }}<br/>
                             @endforeach
                             <a  href="{{ route('otmactividad.otmpdf', ['idOtm' => $ticket->otm->id]) }}" 
-                                class="btn btn-relief-link btn-sm"
+                                class="btn btn-relief-info btn-sm"
                                 target="_blank"
                             >
                                 <x-icon icon="file-pdf"/>
