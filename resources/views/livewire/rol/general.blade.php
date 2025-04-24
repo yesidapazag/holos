@@ -175,6 +175,71 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        <table class="table-leyenda">
+                            <tbody>
+                                <tr>
+                                    <td colspan="10">Leyenda:</td>
+                                </tr>
+                                {{-- <tr>
+                                    <td class="red cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        RED Islay 1/2 Turno
+                                    </td>
+                                    <td class="hospital cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        Hospital Alto Inclan
+                                    </td>
+                                    <td class="lourdes cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        C.S. Villa Lourdes
+                                    </td>
+                                    <td class="mejia cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        C.S. Mejia
+                                    </td>
+                                    <td class="matarani cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        C.S. Matarani
+                                    </td>
+                                </tr> --}}
+                                <tr>
+                                    <td class="rojo cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        Emergencia
+                                    </td>
+                                    <td class="amarillo cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        Consulta Externa
+                                    </td>
+                                    <td class="verde cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        Hospitalización
+                                    </td>
+                                    <td class="celeste cube">
+                                        
+                                    </td>
+                                    <td class="text" >
+                                        Centro Quirúrgico
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

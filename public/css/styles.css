@@ -76,6 +76,18 @@
 .table-leyenda .red{
     background-color: #00B0F0;
 }
+.table-leyenda .celeste{
+    background-color: #00B0F0;
+}
+.table-leyenda .amarillo{
+    background-color: #FFFF00;
+}
+.table-leyenda .verde{
+    background-color: #00B050;
+}
+.table-leyenda .rojo{
+    background-color: #FF0000;
+}
 .main-menu.menu-dark .navigation > li ul .active {
     box-shadow: inherit !important;
 }
