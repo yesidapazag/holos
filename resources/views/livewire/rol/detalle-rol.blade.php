@@ -203,7 +203,7 @@
                 </table>
             </div>
             <div class="">
-                <div class="col-sm-8">
+                <div class="col-sm-12">
                     <table class="table-leyenda">
                         <tbody>
                             <tr>
@@ -242,29 +242,41 @@
                                 </td>
                             </tr> --}}
                             <tr>
-                                <td class="rojo cube">
-                                    
-                                </td>
+                                <td class="rojo cube"></td>
                                 <td class="text" >
                                     Emergencia
                                 </td>
-                                <td class="amarillo cube">
-                                    
-                                </td>
+                                <td class="amarillo cube"></td>
                                 <td class="text" >
                                     Consulta Externa
                                 </td>
-                                <td class="verde cube">
-                                    
-                                </td>
+                                <td class="verde cube"></td>
                                 <td class="text" >
                                     Hospitalización
                                 </td>
-                                <td class="celeste cube">
-                                    
-                                </td>
+                                <td class="celeste cube"></td>
                                 <td class="text" >
                                     Centro Quirúrgico
+                                </td>
+                                <td class="lourdes cube"></td>
+                                <td class="text" >
+                                    P.S. Villa Lourdes
+                                </td>
+                                <td class="mejia cube"></td>
+                                <td class="text" >
+                                    P.S. Mejia
+                                </td>
+                                <td class="manana-red cube"></td>
+                                <td class="text" >
+                                    Mañana red
+                                </td>
+                                <td class="guardia-administrativa cube"></td>
+                                <td class="text" >
+                                    Guardia Administrativa
+                                </td>
+                                <td class="manana-administrativa cube"></td>
+                                <td class="text" >
+                                    Mañana Administrativa
                                 </td>
                             </tr>
                         </tbody>

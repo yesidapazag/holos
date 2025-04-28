@@ -238,6 +238,28 @@
                                         Centro Quirúrgico
                                     </td>
                                 </tr>
+                                <tr class="mt-1">
+                                    <td class="lourdes cube"></td>
+                                    <td class="text" >
+                                        P.S. Villa Lourdes
+                                    </td>
+                                    <td class="mejia cube"></td>
+                                    <td class="text" >
+                                        P.S. Mejia
+                                    </td>
+                                    <td class="manana-red cube"></td>
+                                    <td class="text" >
+                                        Mañana red
+                                    </td>
+                                    <td class="guardia-administrativa cube"></td>
+                                    <td class="text" >
+                                        Guardia Administrativa
+                                    </td>
+                                    <td class="manana-administrativa cube"></td>
+                                    <td class="text" >
+                                        Mañana Administrativa
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

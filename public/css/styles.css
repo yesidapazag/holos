@@ -65,10 +65,10 @@
     background-color: #FFFFFF;
 }
 .table-leyenda .lourdes{
-    background-color: #FFFF00;
+    background-color: rgb(191, 191, 191);
 }
 .table-leyenda .mejia{
-    background-color: #00B050;
+    background-color: rgb(169, 208, 142);
 }
 .table-leyenda .matarani{
     background-color: #FFC000;
@@ -87,6 +87,15 @@
 }
 .table-leyenda .rojo{
     background-color: #FF0000;
+}
+.table-leyenda .manana-red{
+    background-color: rgb(255, 217, 102);
+}
+.table-leyenda .guardia-administrativa{
+    background-color: rgb(142, 169, 219);
+}
+.table-leyenda .manana-administrativa{
+    background-color: rgb(198, 89, 17);
 }
 .main-menu.menu-dark .navigation > li ul .active {
     box-shadow: inherit !important;

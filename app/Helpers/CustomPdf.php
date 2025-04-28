@@ -45,21 +45,41 @@ class CustomPdf extends Fpdf
             $this->Cell(20, 5, 'C.S. Matarani', 0, 0); */
             $this->SetFillColor(255,0,0);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
-            $this->Cell(20, 5, 'Emergencia', 0, 0);
+            $this->Cell(18, 5, 'Emergencia', 0, 0);
 
             $this->SetFillColor(255,255,0);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
-            $this->Cell(30, 5, 'Consulta Externa', 0, 0);
+            $this->Cell(24, 5, 'Consulta Externa', 0, 0);
 
             $this->SetFillColor(0,176,80);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
-            $this->Cell(30, 5, encoding('Hospitalización'), 0, 0);
+            $this->Cell(21, 5, encoding('Hospitalización'), 0, 0);
 
             $this->SetFillColor(0,176,240);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
-            $this->Cell(20, 5, encoding('Centro Quirúrgico'), 0, 0);
+            $this->Cell(25, 5, encoding('Centro Quirúrgico'), 0, 0);
 
-            $this->Cell(132, 5, $this->PageNo().'/{nb}', 0, 0, 'R');
+            $this->SetFillColor(191, 191, 191);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(25, 5, encoding('P.S. Villa Lourdes'), 0, 0);
+
+            $this->SetFillColor(169, 208, 142);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(15, 5, encoding('P.S. Mejía'), 0, 0);
+
+            $this->SetFillColor(255, 217, 102);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(20, 5, encoding('Mañana Red'), 0, 0);
+
+            $this->SetFillColor(142, 169, 219);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(33, 5, encoding('Guardia Administrativa'), 0, 0);
+
+            $this->SetFillColor(198, 89, 17);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(20, 5, encoding('Mañana Administrativa'), 0, 0);
+
+            $this->Cell(32, 5, $this->PageNo().'/{nb}', 0, 0, 'R');
         }
     }
 
