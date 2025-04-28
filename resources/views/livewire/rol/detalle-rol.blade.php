@@ -258,6 +258,8 @@
                                 <td class="text" >
                                     Centro Quirúrgico
                                 </td>
+                            </tr>
+                            <tr>
                                 <td class="lourdes cube"></td>
                                 <td class="text" >
                                     P.S. Villa Lourdes
