@@ -209,76 +209,82 @@
                             <tr>
                                 <td colspan="10">Leyenda:</td>
                             </tr>
-                            {{-- <tr>
-                                <td class="red cube">
-                                    
-                                </td>
+                            <tr>
+                                <td class="blanco cube"></td>
                                 <td class="text" >
-                                    RED Islay 1/2 Turno
+                                    C.E.
                                 </td>
-                                <td class="hospital cube">
-                                    
-                                </td>
-                                <td class="text" >
-                                    Hospital Alto Inclan
-                                </td>
-                                <td class="lourdes cube">
-                                    
-                                </td>
-                                <td class="text" >
-                                    C.S. Villa Lourdes
-                                </td>
-                                <td class="mejia cube">
-                                    
-                                </td>
-                                <td class="text" >
-                                    C.S. Mejia
-                                </td>
-                                <td class="matarani cube">
-                                    
-                                </td>
-                                <td class="text" >
-                                    C.S. Matarani
-                                </td>
-                            </tr> --}}
+                            </tr>
                             <tr>
                                 <td class="rojo cube"></td>
                                 <td class="text" >
                                     Emergencia
                                 </td>
-                                <td class="amarillo cube"></td>
+                            </tr>
+                            <tr>
+                                <td class="naranja cube"></td>
                                 <td class="text" >
-                                    Consulta Externa
-                                </td>
-                                <td class="verde cube"></td>
-                                <td class="text" >
-                                    Hospitalización
-                                </td>
-                                <td class="celeste cube"></td>
-                                <td class="text" >
-                                    Centro Quirúrgico
+                                    Hospi/C.E.
                                 </td>
                             </tr>
                             <tr>
-                                <td class="lourdes cube"></td>
+                                <td class="azul-claro cube"></td>
+                                <td class="text" >
+                                    Centro QX
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="morado cube"></td>
+                                <td class="text" >
+                                    Telemedicina
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="rosa cube"></td>
+                                <td class="text" >
+                                    Salud Ocup.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="verde cube"></td>
+                                <td class="text" >
+                                    Triaje
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="gris cube"></td>
                                 <td class="text" >
                                     P.S. Villa Lourdes
                                 </td>
-                                <td class="mejia cube"></td>
+                            </tr>
+                            <tr>
+                                <td class="verde-claro cube"></td>
                                 <td class="text" >
                                     P.S. Mejia
                                 </td>
-                                <td class="manana-red cube"></td>
+                            </tr>
+                            <tr>
+                                <td class="amarillo-claro cube"></td>
                                 <td class="text" >
-                                    Mañana red
+                                    Mañana Red
                                 </td>
-                                <td class="guardia-administrativa cube"></td>
+                            </tr>
+                            <tr>
+                                <td class="celeste cube"></td>
                                 <td class="text" >
-                                    Guardia Administrativa
+                                    Guardia Adm.
                                 </td>
-                                <td class="manana-administrativa cube"></td>
+                            </tr>
+                            <tr>
+                                <td class="cafe cube"></td>
                                 <td class="text" >
-                                    Mañana Administrativa
+                                    Mañana Adm.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="verde-limon cube"></td>
+                                <td class="text" >
+                                    Visita de seguimiento
                                 </td>
                             </tr>
                         </tbody>
