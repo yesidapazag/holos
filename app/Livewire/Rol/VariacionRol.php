@@ -433,8 +433,10 @@ class VariacionRol extends Component
                 }else{
                     $resp['message'] = 'Rechazado con exito';
                 }
+            } else if($estado == 8){
+                $resp['message'] = 'Anulado con exito';
+                $resp['type'] = 'success';
             }
-            
             $variacion->save();
 
             $estadoVariacion = RolVariacionEstado::find($estado);
@@ -448,6 +450,7 @@ class VariacionRol extends Component
             $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
         }
         $this->dispatch('alert', $resp);
+
         if(!empty($observacion)){
             $this->dispatch('closeModal', $this->modalConfirmId);    
         }
