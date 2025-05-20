@@ -94,8 +94,8 @@ class VariacionRol extends Component
         $this->detalle = [];
 
         //$this->minDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->startOfMonth()->toDateString();
-        $this->minDate = Carbon::now()->addDay()->toDateString();
-        $this->maxDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->endOfMonth()->toDateString();
+        $this->minDate = Carbon::now()->addDay();
+        $this->maxDate = Carbon::create($this->variacion->anio, $this->variacion->mes, 1)->endOfMonth();
 
         $this->reseteDetalleItem();
     }
@@ -196,6 +196,14 @@ class VariacionRol extends Component
         if($validaFechaExistente){
             $mensaje[] = "La fecha de variación ya fue seleccionada";
         }
+
+        $targetDate = Carbon::parse($this->detaFecha);
+        if(!$targetDate->between($this->minDate, $this->maxDate)){
+            $mensaje[] = "Segun tu eres hábil CTMR!";
+            AuditLog::dispatch('variacion_rol', null, 'U', 'Intento de registro fechas no validas ('.
+                $this->minDate->toDateString().' - '.$this->maxDate->toDateString().') -> '.$targetDate->toDateString());
+        }
+
         return $mensaje;
     }
     function agregaDetalleItem() : void {

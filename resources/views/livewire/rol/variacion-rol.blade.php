@@ -232,8 +232,8 @@
                             <input type="date" class="form-control form-control-sm" id="sFecha" 
                                 wire:model.blur='detaFecha' 
                                 wire:change='changeDate' 
-                                min="{{ $minDate }}"
-                                max="{{ $maxDate }}"
+                                min="{{ $minDate->toDateString() }}"
+                                max="{{ $maxDate->toDateString() }}"
                             >
                         </td>
                         <td>
