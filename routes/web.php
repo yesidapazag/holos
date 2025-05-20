@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 use App\Livewire\Cie10\Cie10;
 use App\Livewire\Configuracion\SubServicio;
 use App\Livewire\AnexoTelefonico\Anexo;
+use App\Livewire\Campana\Campana;
 /*------ticket---*/
 use App\Livewire\Tickets\Ticket;
 use App\Livewire\Tickets\Listar as TicketListar;
@@ -37,6 +38,10 @@ use App\Livewire\Otm\FormOtm;
 Route::get('/', function () {
     return view('welcome');
 });
+Route::get('/test-db', function () {
+    return config('database.connections');
+});
+
 /* Route::get('excel', function(){
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment;filename="myfile.xlsx"');
@@ -53,6 +58,7 @@ Route::get('/', function () {
 Route::get('permiso/solicita', FormSolicitud::class)->name('permiso.solicita');
 Route::get('cie10', Cie10::class)->name('cie10');
 Route::get('anexo', Anexo::class)->name('anexo');
+Route::get('campana', Campana::class)->name('campana');
 
 Route::group(['middleware'=> 'auth'],function() {
     Route::get('perfil', Perfil::class)->name('perfil');

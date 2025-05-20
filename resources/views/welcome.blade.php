@@ -46,6 +46,7 @@
                                         <li class="nav-item" role="presentation"><a class="nav-link" href="https://apps5.mineco.gob.pe/siga/catalogo/Busqueda/BuscarItem.aspx" ><img src="{{('img/permiso.jpg')}}" alt="" width="180" height="180"/><span>CODIGO SIGA</span></a></li>
                                         <li class="nav-item" role="presentation"><a class="nav-link" href="http://192.168.200.11/" target="_blank"><img src="{{('img/visorrx.jpg')}}" alt="" width="180" height="180"/><span>VISOR RX</span></a></li>
                                         <li class="nav-item" role="presentation"><a class="nav-link" href="http://192.168.200.18/" target="_blank"><img src="{{('img/permiso.jpg')}}" alt="" width="180" height="180"/><span>Tramite Documentario</span></a></li>
+                                        <li class="nav-item" role="presentation"><a class="nav-link" href="{{route('campana')}}" ><img src="{{('img/cie10black.jpg')}}" alt="" width="180" height="180"/><span>CAMPAÑA</span></a></li>
                                     </ul>
                                 </div>
                             </div>
