@@ -197,8 +197,9 @@ class VariacionRol extends Component
             $mensaje[] = "La fecha de variación ya fue seleccionada";
         }
 
-        $targetDate = Carbon::parse($this->detaFecha);
-        if(!$targetDate->between($this->minDate, $this->maxDate)){
+        $targetDate = Carbon::parse($this->detaFecha)->startOfDay();
+        
+        if(!$targetDate->between($this->minDate->startOfDay(), $this->maxDate->startOfDay())){
             $mensaje[] = "Los permisos son con 24 horas de anticipación";
             AuditLog::dispatch('variacion_rol', null, 'U', 'Intento de registro fechas no validas ('.
                 $this->minDate->toDateString().' - '.$this->maxDate->toDateString().') -> '.$targetDate->toDateString());
