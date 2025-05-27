@@ -109,6 +109,9 @@
 .table-leyenda .verde-claro{
     background-color: rgb(235,241,222);
 }
+.table-leyenda .verde-canela{
+    background-color: rgb(148,138,84);
+}
 .table-leyenda .rojo{
     background-color: #FF0000;
 }

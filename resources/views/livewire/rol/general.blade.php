@@ -235,6 +235,12 @@
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td class="verde-canela cube"></td>
+                                    <td class="text" >
+                                        C.S. Matarani
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td class="amarillo-claro cube"></td>
                                     <td class="text" >
                                         Mañana Red

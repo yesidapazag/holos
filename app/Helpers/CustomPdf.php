@@ -48,11 +48,11 @@ class CustomPdf extends Fpdf
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
             $this->Cell(30, 5, encoding('Salud Ocup.'), 0, 0);
 
-            $this->ln();
-
             $this->SetFillColor(0,176,80);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
             $this->Cell(30, 5, encoding('Triaje'), 0, 0);
+
+            $this->ln();
 
             $this->SetFillColor(166,166,166);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
@@ -61,6 +61,10 @@ class CustomPdf extends Fpdf
             $this->SetFillColor(235,241,222);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
             $this->Cell(30, 5, encoding('P.S. Mejia'), 0, 0);
+
+            $this->SetFillColor(148,138,84);
+            $this->Cell(5, 5, '', 1, 0, 'C', 1);
+            $this->Cell(30, 5, encoding('C.S. Matarani'), 0, 0);
 
             $this->SetFillColor(255, 255, 204);
             $this->Cell(5, 5, '', 1, 0, 'C', 1);
