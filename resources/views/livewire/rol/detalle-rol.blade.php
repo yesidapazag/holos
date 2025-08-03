@@ -345,9 +345,6 @@
         @endslot
     </x-modal>
     <x-modal :modalTitulo="$tituloModalEstado" :modalId="$idModalEstado" guardar="guardarEstado">
-        <pre>
-            {{ $rol->estadoId }}
-        </pre>
         @if ($rol->estadoId == 2)
             <x-form-text-area label="Observación aprueba" model="rol.validacion" wire:model="rol.validacion" lcol="3"/>
         @else

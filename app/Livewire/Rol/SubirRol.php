@@ -4,6 +4,7 @@ namespace App\Livewire\Rol;
 
 use App\Events\AuditLog;
 use App\Models\Empleado;
+use App\Models\Parametros;
 use App\Models\Rol;
 use App\Models\RolDetalle;
 use App\Models\RolEmpleado;
@@ -105,7 +106,8 @@ class SubirRol extends Component
     }
     function guardaDetalles($filePath) : array {
         $dias = getDiasMes($this->rol->anio, $this->rol->mes);
-        $turnosExistentes = Turno::get()->pluck('abrev')->toArray();
+        $parametros = Parametros::find(9);
+        $turnosExistentes = Turno::whereNotIn('abrev', explode(',', $parametros->valor))->get()->pluck('abrev')->toArray();
 
         
         $absolutePath = storage_path('app/' . $filePath);

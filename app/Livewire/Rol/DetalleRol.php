@@ -102,7 +102,8 @@ class DetalleRol extends Component
         $rol = $this->rol;
 
         $dias = getDiasMes($rol->anio, $rol->mes);
-        $turnos = Turno::all();
+        $parametros = Parametros::all();
+        $turnos = Turno::whereNotIn('abrev', explode(',', $parametros->where('id',9)->first()->valor))->get();
 
         $bodyStyle = [
             'borders' => [
