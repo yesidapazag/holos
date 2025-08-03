@@ -219,11 +219,13 @@ class DetalleRol extends Component
         $estado = EstadoRol::find($idEstado);
         $this->rol->estadoId = $idEstado;
         $this->tituloModalEstado = "¿Seguro que desea cambiar estado del rol a ".$estado->descripcion."?";
+        
         $this->dispatch('openModal', $this->idModalEstado);
     }
     function rules() : array {
         return [
             'rol.validacion' => '',
+            'rol.observacion_rechaza' => '',
             'rol.estadoId' => '',
             'rol.respetaFechaLimite' => '',
             'rolDetalle.rolEmpleadoId' => '',
@@ -237,11 +239,13 @@ class DetalleRol extends Component
         if($estado->id == 2){//aprobado
             $this->rol->revisaId = session()->get('empleadoId');
             $this->rol->fechaHoraRevisa = now();
+            $this->rol->observacion_rechaza = $this->rol->getOriginal('observacion_rechaza');
         }else if($estado->id == 3){//rechazado
             $this->rol->rechazaId = session()->get('empleadoId');
             $this->rol->fechaHoraRechaza = now();
+            $this->rol->validacion = $this->rol->getOriginal('validacion');
         }
-        
+
         $this->rol->save();
 
         $this->cierraDetalle();

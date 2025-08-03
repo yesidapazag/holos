@@ -43,16 +43,16 @@
                         </td>
                     </tr>
                     <tr>
-                        <th>Validado por:</th>
+                        <th>Aprobado por:</th>
                         <td>
                             {{ $rol->revisa?->nombreCompleto() }}
                         </td>
-                        <th>Fecha validación:</th>
+                        <th>Fecha aprueba:</th>
                         <td>
                             {{ $rol->fechaRevision() }}
                         </td>
-                        <th rowspan="2">Validación:</th>
-                        <td rowspan="2">
+                        <th>Observación aprueba:</th>
+                        <td>
                             {{ $rol->validacion }}
                         </td>
                     </tr>
@@ -64,6 +64,10 @@
                         <th>Fecha rechaza:</th>
                         <td class="text-danger">
                             {{ $rol->fechaRechazo() }}
+                        </td>
+                        <th>Observación rechazo:</th>
+                        <td>
+                            {{ $rol->observacion_rechaza }}
                         </td>
                     </tr>
                     <tr>
@@ -341,7 +345,14 @@
         @endslot
     </x-modal>
     <x-modal :modalTitulo="$tituloModalEstado" :modalId="$idModalEstado" guardar="guardarEstado">
-        <x-form-text-area label="Observación" model="rol.validacion" wire:model="rol.validacion" lcol="3"/>
+        <pre>
+            {{ $rol->estadoId }}
+        </pre>
+        @if ($rol->estadoId == 2)
+            <x-form-text-area label="Observación aprueba" model="rol.validacion" wire:model="rol.validacion" lcol="3"/>
+        @else
+            <x-form-text-area label="Observación rechaza" model="rol.observacion_rechaza" wire:model="rol.observacion_rechaza" lcol="3"/>
+        @endif
     </x-modal>
     <x-modal :modalTitulo="$tituloModalTurno" :modalId="$idModalTurno" guardar="guardarTurno" tipo="modal-lg">
         @if ($errors->any())
