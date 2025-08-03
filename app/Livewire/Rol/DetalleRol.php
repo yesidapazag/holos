@@ -232,9 +232,16 @@ class DetalleRol extends Component
         ];
     }
     function guardarEstado() : void {
+        $estado = EstadoRol::find($this->rol->estadoId);
 
-        $this->rol->revisaId = session()->get('empleadoId');
-        $this->rol->fechaHoraRevisa = now();
+        if($estado->id == 2){//aprobado
+            $this->rol->revisaId = session()->get('empleadoId');
+            $this->rol->fechaHoraRevisa = now();
+        }else if($estado->id == 3){//rechazado
+            $this->rol->rechazaId = session()->get('empleadoId');
+            $this->rol->fechaHoraRechaza = now();
+        }
+        
         $this->rol->save();
 
         $this->cierraDetalle();
@@ -242,8 +249,7 @@ class DetalleRol extends Component
 
         $resp["type"] = 'success';
         $resp["message"] = 'Actualizado con exito';
-
-        $estado = EstadoRol::find($this->rol->estadoId);
+        
         AuditLog::dispatch('rol', $this->rol->id, 'U', 'Actualiza estado => ('.$estado->descripcion.')');
 
         $this->dispatch('alert', $resp);

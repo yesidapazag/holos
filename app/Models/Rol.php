@@ -37,6 +37,9 @@ class Rol extends Model
     function revisa(): HasOne{
         return $this->hasOne(Empleado::class, 'id', 'revisaId');
     }
+    function rechaza(): HasOne{
+        return $this->hasOne(Empleado::class, 'id', 'rechazaId');
+    }
     function fechaPublicacion() : string {
         if(isset($this->attributes['fechaHoraPublica']))
             return date('d/m/Y H:i', strtotime($this->attributes['fechaHoraPublica']));
@@ -50,6 +53,11 @@ class Rol extends Model
     function fechaRevision() : string {
         if(isset($this->attributes['fechaHoraRevisa']))
             return date('d/m/Y H:i', strtotime($this->attributes['fechaHoraRevisa']));
+        return "";
+    }
+    function fechaRechazo() : string {
+        if(isset($this->attributes['fechaHoraRechaza']))
+            return date('d/m/Y H:i', strtotime($this->attributes['fechaHoraRechaza']));
         return "";
     }
     function empleados() : HasMany {

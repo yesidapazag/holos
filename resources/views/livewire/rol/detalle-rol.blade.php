@@ -51,15 +51,25 @@
                         <td>
                             {{ $rol->fechaRevision() }}
                         </td>
-                        <th>Validación:</th>
-                        <td>
+                        <th rowspan="2">Validación:</th>
+                        <td rowspan="2">
                             {{ $rol->validacion }}
                         </td>
                     </tr>
                     <tr>
-                        <th class="text-danger">Fecha Límite</th>
-                        {{-- <th colspan="5" class="text-danger">{{ date('d/m/Y', strtotime($fechaLimite)) }}</th> --}}
+                        <th>Rechazado por:</th>
                         <td class="text-danger">
+                            {{ $rol->rechaza?->nombreCompleto() }}
+                        </td>
+                        <th>Fecha rechaza:</th>
+                        <td class="text-danger">
+                            {{ $rol->fechaRechazo() }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="text-info">Fecha Límite</th>
+                        {{-- <th colspan="5" class="text-danger">{{ date('d/m/Y', strtotime($fechaLimite)) }}</th> --}}
+                        <td class="text-info">
                             <b>{{ $fechaLimite?->format('d/m/Y') }}</b>
                         </td>
                         <td colspan="4">
