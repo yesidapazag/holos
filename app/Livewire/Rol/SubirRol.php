@@ -108,7 +108,7 @@ class SubirRol extends Component
         $dias = getDiasMes($this->rol->anio, $this->rol->mes);
         $parametros = Parametros::find(9);
         $turnosExistentes = Turno::whereNotIn('abrev', explode(',', $parametros->valor))->get()->pluck('abrev')->toArray();
-
+        $turnosComp = Turno::all();
         
         $absolutePath = storage_path('app/' . $filePath);
         RolEmpleado::where('rolId', $this->rol->id)->delete();
@@ -150,14 +150,22 @@ class SubirRol extends Component
                             'cargoId'       => $empleado->cargoId,
                             'profesionId'   => $empleado->profesionId,
                         ]);
-                        
+
+                        $cantidadHoras = 0;
+
                         for ($j=3; $j < count($dias)+3; $j++) { 
                             $letra = numeroLetra($j);
                             $turno = $sheet->getCell($letra . $i)->getValue();
                             $color = $sheet->getStyle($letra . $i)->getFill()->getStartColor()->getARGB();
                             $dia = $sheet->getCell($letra . '5')->getValue();
+
                             if(!empty($turno)){
                                 if(in_array($turno, $turnosExistentes)){
+                                    $cantidadHoras += (int)$turnosComp->where('abrev', $turno)->first()->horas;
+                                    if($cantidadHoras > 150){
+                                        $errores[] = '('.$empleado->nombreCompleto().') supera las 150 horas';
+                                        break;
+                                    }
                                     $items[] = [
                                         'rolEmpleadoId' => $rolEmpleado->id,
                                         'turno' => $turno,
@@ -169,6 +177,8 @@ class SubirRol extends Component
                                 }
                             }
                         }
+
+
                         if($empleado->departamentoId != $this->rol->departamentoId || 
                             $empleado->servicioId != $this->rol->servicioId)
                         {
@@ -183,8 +193,9 @@ class SubirRol extends Component
                     $errores[] = '('.$nroDocumento.') '.$nombre.', no fue encontrado';
                 }
             }
-            if(empty($errores))
+            if(empty($errores)){
                 RolDetalle::insert($items);
+            }
             
         } else {
             $errores[] = "archivo no encontrado";
