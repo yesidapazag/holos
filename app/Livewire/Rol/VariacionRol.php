@@ -56,6 +56,7 @@ class VariacionRol extends Component
         $this->modalConfirmId = 'mdl-confirm';
         $this->modalConfirmTitle = "";
         $this->turnos = select_values('turno', 'abrev', [], ['abrev', 'asc']);
+        
         $this->tipos = select_values('rol_variacion_tipo', 'descripcion', [], ['descripcion', 'asc']);
         $this->estados = select_values('rol_variacion_estado', 'descripcion', [], ['descripcion', 'asc']);
         
@@ -326,61 +327,74 @@ class VariacionRol extends Component
         }
 
     }
+    function validaCantidadHoras(){
+        $detalles = collect($this->detalle);
+
+        $horasTurnoActual = Turno::whereIn('abrev', $detalles->pluck('turnoActual'))->sum('horas');
+        $horasTurnoCambio = Turno::whereIn('abrev', $detalles->pluck('turnoCambio'))->sum('horas');
+
+        return $horasTurnoActual == $horasTurnoCambio;
+    }
     function guardar() : void {
-        
         $this->validate();
         if($this->turnosMT <= $this->limiteTurnoMTGD){
-            DB::beginTransaction();
+            if($this->validaCantidadHoras()){
+                DB::beginTransaction();
 
-            try {
-    
-                if(!is_null($this->variacion->id) && $this->variacion->id != ""){
-                    $message = "Actualizado con exito";
-                    $logAction = 'U';
-                }else{
-                    $message = "Registrado con exito";
-                    $logAction = 'C';
-    
-                    $this->variacion->estadoId = 1;
-                    $this->variacion->empleadoId = $this->user->id;
-                    $this->variacion->departamentoId = $this->user->departamentoId;
-                    $this->variacion->servicioId = $this->user->servicioId;
-                }
-                if($this->variacion->estadoId == 1){
-    
-                    $user = User::find(auth()->user()->id);
-                    if($user->hasRole('Jefe departamento')){
-                        $this->variacion->fechaRevisaJefe = now();
-                        $this->variacion->jefeRevisaId = $this->user->id;
-                        $this->variacion->estadoId = 2; //aprobado por jefe
-                        $message = "Registrado con exito y aprobado como jefe de departamento";
-                    }
-                    
-                    $this->variacion->save();
-
-                    $variacionStr = [];
-                    foreach ($this->detalle as $item) {
-                        $variacionStr[] = date('d/m/Y', strtotime($item['fechaVariacion'])).' '.$item['turnoActual'].' -> '.$item['turnoCambio'];
-                    }
-                    AuditLog::dispatch('variacion_rol', $this->variacion->id, $logAction, implode(', ', $variacionStr));
-
-                    $this->guardarDetalles($this->variacion);
+                try {
         
-                    $resp["message"] = $message;
-                    $resp["type"] = 'success';
-                }else{
-                    $resp["message"] = 'Solo se puede actualizar una solicitud que este en estado PENDIENTE';
+                    if(!is_null($this->variacion->id) && $this->variacion->id != ""){
+                        $message = "Actualizado con exito";
+                        $logAction = 'U';
+                    }else{
+                        $message = "Registrado con exito";
+                        $logAction = 'C';
+        
+                        $this->variacion->estadoId = 1;
+                        $this->variacion->empleadoId = $this->user->id;
+                        $this->variacion->departamentoId = $this->user->departamentoId;
+                        $this->variacion->servicioId = $this->user->servicioId;
+                    }
+                    if($this->variacion->estadoId == 1){
+        
+                        $user = User::find(auth()->user()->id);
+                        if($user->hasRole('Jefe departamento')){
+                            $this->variacion->fechaRevisaJefe = now();
+                            $this->variacion->jefeRevisaId = $this->user->id;
+                            $this->variacion->estadoId = 2; //aprobado por jefe
+                            $message = "Registrado con exito y aprobado como jefe de departamento";
+                        }
+                        
+                        $this->variacion->save();
+
+                        $variacionStr = [];
+                        foreach ($this->detalle as $item) {
+                            $variacionStr[] = date('d/m/Y', strtotime($item['fechaVariacion'])).' '.$item['turnoActual'].' -> '.$item['turnoCambio'];
+                        }
+                        AuditLog::dispatch('variacion_rol', $this->variacion->id, $logAction, implode(', ', $variacionStr));
+
+                        $this->guardarDetalles($this->variacion);
+            
+                        $resp["message"] = $message;
+                        $resp["type"] = 'success';
+                    }else{
+                        $resp["message"] = 'Solo se puede actualizar una solicitud que este en estado PENDIENTE';
+                        $resp["type"] = 'error';
+                    }
+        
+                    DB::commit();
+                    
+                    $this->cierraModal();
+                } catch (\Exception $e) {
+                    DB::rollback();
                     $resp["type"] = 'error';
+                    $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
                 }
-    
-                DB::commit();
-                
-                $this->cierraModal();
-            } catch (\Exception $e) {
-                DB::rollback();
+            }else{
                 $resp["type"] = 'error';
-                $resp["message"] = 'No se pudo guardar los datos'. $e->getMessage();
+                $resp["message"] = 'Los turnos actual y de cambio deben ser equivalentes';
             }
+            
         }else{
             $resp["type"] = 'error';
             $resp["message"] = 'El numero maximo de turnos MT y/o GD son '.$this->turnosMT;
