@@ -330,8 +330,13 @@ class VariacionRol extends Component
     function validaCantidadHoras(){
         $detalles = collect($this->detalle);
 
-        $horasTurnoActual = Turno::whereIn('abrev', $detalles->pluck('turnoActual'))->sum('horas');
-        $horasTurnoCambio = Turno::whereIn('abrev', $detalles->pluck('turnoCambio'))->sum('horas');
+        $horasTurnoActual = 0;
+        $horasTurnoCambio = 0;
+
+        foreach ($variable as $item) {
+            $horasTurnoActual += Turno::where('abrev', $item['turnoActual'])->first()->horas;
+            $horasTurnoCambio += Turno::where('abrev', $item['turnoCambio'])->first()->horas;
+        }
 
         return $horasTurnoActual == $horasTurnoCambio;
     }
