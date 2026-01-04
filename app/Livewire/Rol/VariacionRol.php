@@ -333,7 +333,7 @@ class VariacionRol extends Component
         $horasTurnoActual = 0;
         $horasTurnoCambio = 0;
 
-        foreach ($variable as $item) {
+        foreach ($detalles as $item) {
             $horasTurnoActual += Turno::where('abrev', $item['turnoActual'])->first()->horas;
             $horasTurnoCambio += Turno::where('abrev', $item['turnoCambio'])->first()->horas;
         }

@@ -464,7 +464,6 @@ class RolController extends Controller
         $idDepartamento = $request->get('departamento');
 
         $diasMes = getDiasMes($anio, $mes);
-
         $departamentosRol = DepartamentoHospital::with([
                                     'servicios.roles' => function($q) use ($anio, $mes, $idDepartamento){
                                         $q->with('empleados.detalles.rTurno')
@@ -556,11 +555,16 @@ class RolController extends Controller
 
         $ini = 1;
 
-        $spreadsheet = new Spreadsheet();
+        if(ob_get_length()){
+            ob_end_clean();
+        }
+
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 
         $sheet = $spreadsheet->getActiveSheet();
 
         $sheet->setTitle('Rol');
+        
         $sheet->getColumnDimension('A')->setWidth(5);
         $sheet->getColumnDimension('B')->setWidth(10);
         $sheet->getColumnDimension('C')->setWidth(30);
@@ -570,14 +574,6 @@ class RolController extends Controller
             $sheet->getColumnDimension(numeroLetra($i))->setWidth(5);
         }
         $sheet->getStyle('A'.$ini.':'.numeroLetra(count($diasMes)+6).($ini+1))->applyFromArray($headerStyle);
-        
-
-        
-
-        /* $sheet->setCellValue('A'.$ini, 'N°')
-                ->setCellValue('B'.$ini, 'APELLIDOS Y NOMBRES')
-                ->setCellValue('C'.$ini, 'CARGO')
-                ->setCellValue('D'.$ini, 'CONTRATO'); */
 
         $sheet->mergeCells('A'.$ini.':A'.$ini+1)->setCellValue('A'.$ini,'N°');
         $sheet->mergeCells('A'.$ini.':A'.$ini+1)->setCellValue('B'.$ini,'Nro. Doc.');
@@ -597,7 +593,7 @@ class RolController extends Controller
                 ->setCellValue(numeroLetra($iniTurnos + count($diasMes) + 1).$ini,'TOTAL');         
 
         $ini += 2;
-
+        
         foreach ($departamentosRol as $departamento) {
             $sheet->mergeCells('A'.$ini.':'.numeroLetra(count($diasMes)+6).$ini)
                     ->setCellValue('A'.$ini, $departamento->descripcion)
@@ -635,13 +631,12 @@ class RolController extends Controller
             
         }
 
-
-
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.$titulo.'.xlsx"');
         header('Cache-Control: max-age=0');
 
         $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
         $writer->save('php://output');
+        exit;
     }
 }

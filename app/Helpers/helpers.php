@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Models\Sisgalen\TipoEdad;
@@ -86,7 +87,7 @@ if(!function_exists('getAnios')){
         $anioInicial = 2024;
         $anioActual = (int) date('Y');
         $mesActual = (int) date('m');
-        $rango = $mesActual == 12 ? 2 : 1;
+        $rango = $mesActual >= 10 ? 2 : 1;
         $anios = [];
         for ($i=$anioInicial; $i < $anioActual + $rango; $i++) { 
             $anios[$i] = $i;
